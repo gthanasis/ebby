@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>gthanasis/infra//renovate/default"],
   "description": "ebby's CI wants exactly one release:* label on every PR; a dependency update ships as a patch release.",
-  "addLabels": ["release:patch"]
+  "addLabels": ["release:patch"],
+  "packageRules": [
+    {
+      "description": "The image runs Node 24 (Dockerfile): the types describe that Node, so they move to a new major only together with it.",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<25"
+    }
+  ]
 }
