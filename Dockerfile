@@ -1,5 +1,5 @@
 # The web app is the same on every platform: build it once, natively, not under emulation.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS web
+FROM --platform=$BUILDPLATFORM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY web/ ./
 RUN npm run build
 
 # The server: TypeScript compiled to JavaScript, then only what it needs to run.
-FROM node:24-alpine AS server
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS server
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci
@@ -15,7 +15,7 @@ COPY server/tsconfig.json server/tsconfig.build.json ./
 COPY server/src src
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24-alpine
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 WORKDIR /app
 COPY --from=server /app/server/package.json server/package.json
 COPY --from=server /app/server/node_modules server/node_modules
