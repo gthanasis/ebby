@@ -1,8 +1,9 @@
 /**
  * Questions: what ebby can't tell on its own, asked once, its guess first.
  *
- * - bill: a payment that comes back most months at a steady amount. Is it a bill? Yes makes it one, so it leaves
- *   free spending; No is remembered and never asked again.
+ * - bill: a payment that comes back most months at a steady amount. Is it a bill (rent, power), or a subscription
+ *   (streaming, the gym)? Yes makes it a fixed cost of that kind, so it leaves free spending; No is remembered and
+ *   never asked again.
  * - same_bill: a bill with no payments yet, and a regular payee whose name looks like it (Gym, Gym Fitness Athletic).
  *   Yes links the payee to the bill.
  * - one_off: a big payment in this pay month or the last that looks like a one-off: about as much came out of a
@@ -36,6 +37,7 @@ const ONE_OFF_TIMES = 3;   // ... and it has to be this many times the biggest o
 
 export interface OpenQuestion {
   id: string; kind: "bill" | "same_bill" | "one_off"; name: string; amount: number; commitment: number | null; payment: string | null;
+  chosen: boolean;
   title: string; detail: string; choices: { id: string; label: string; primary: boolean }[];
 }
 
@@ -43,16 +45,19 @@ export interface OpenQuestion {
 const words = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
 
 /** Payments that look like bills: charged at a steady amount in at least 5 of the last 6 months (subscriptions,
- * power, the phone), or rent, loans and insurance paid as often. Already a bill's payee: left out. */
-async function looksLikeBills(conn: Conn, taken: Set<string>): Promise<{ service: string; monthly: number }[]> {
-  const out = new Map<string, number>();
+ * power, the phone), or rent, loans and insurance paid as often. chosen when it's in a category people choose
+ * (streaming, the gym) rather than one they must pay. Already a bill's payee: left out. */
+async function looksLikeBills(conn: Conn, taken: Set<string>): Promise<{ service: string; monthly: number; chosen: boolean }[]> {
+  const out = new Map<string, { monthly: number; chosen: boolean }>();
+  const seen = await servicesSeen(conn);
+  const categoryOf = new Map(seen.map((s) => [s.service, s.category]));
   for (const s of (await subscriptions(conn)).items) {
-    if (!s.stale && !s.varies && s.months >= STEADY) out.set(s.name, s.monthly);
+    if (!s.stale && !s.varies && s.months >= STEADY) out.set(s.name, { monthly: s.monthly, chosen: !BILL_CATEGORIES.has(categoryOf.get(s.name) ?? "bills") });
   }
-  for (const s of await servicesSeen(conn)) {
-    if (s.months >= STEADY && BILL_CATEGORIES.has(s.category) && !out.has(s.service)) out.set(s.service, pyRound(s.monthly * 6 / s.months, 2));
+  for (const s of seen) {
+    if (s.months >= STEADY && BILL_CATEGORIES.has(s.category) && !out.has(s.service)) out.set(s.service, { monthly: pyRound(s.monthly * 6 / s.months, 2), chosen: false });
   }
-  return [...out.entries()].filter(([n, m]) => m >= SMALLEST && !taken.has(n) && !n.startsWith("Card · ")).map(([service, monthly]) => ({ service, monthly }));
+  return [...out.entries()].filter(([n, v]) => v.monthly >= SMALLEST && !taken.has(n) && !n.startsWith("Card · ")).map(([service, v]) => ({ service, ...v }));
 }
 
 /** The questions still open, biggest first. */
@@ -67,17 +72,22 @@ export async function openQuestions(conn: Conn): Promise<OpenQuestion[]> {
       const id = `same_bill:${match.id}:${s.service}`;
       if (declined.has(id)) continue;
       out.push({
-        id, kind: "same_bill", name: s.service, amount: s.monthly, commitment: match.id, payment: null,
+        id, kind: "same_bill", name: s.service, amount: s.monthly, commitment: match.id, payment: null, chosen: match.kind === "chosen",
         title: `Is ${s.service} your ${match.name}?`,
-        detail: `Paid most months. Your ${match.name} bill has no payments linked to it yet.`,
+        detail: `Paid most months. Your ${match.name} ${match.kind === "chosen" ? "subscription" : "bill"} has no payments linked to it yet.`,
         choices: [{ id: "yes", label: `Yes, it's ${match.name}`, primary: true }, { id: "no", label: "No", primary: false }],
       });
       continue;
     }
     const id = `bill:${s.service}`;
     if (declined.has(id)) continue;
-    out.push({
-      id, kind: "bill", name: s.service, amount: s.monthly, commitment: null, payment: null,
+    out.push(s.chosen ? {
+      id, kind: "bill", name: s.service, amount: s.monthly, commitment: null, payment: null, chosen: true,
+      title: `Is ${s.service} a subscription you keep?`,
+      detail: "Paid most months. Subscriptions and memberships are taken out first, so they never count as spending.",
+      choices: [{ id: "yes", label: "Yes, a subscription", primary: true }, { id: "no", label: "No, it's spending", primary: false }],
+    } : {
+      id, kind: "bill", name: s.service, amount: s.monthly, commitment: null, payment: null, chosen: false,
       title: `Is ${s.service} a bill?`,
       detail: "Paid most months. Bills are taken out first, so they never count as spending.",
       choices: [{ id: "yes", label: "Yes, a bill", primary: true }, { id: "no", label: "No, it's spending", primary: false }],
@@ -96,7 +106,7 @@ async function oneOffQuestions(conn: Conn): Promise<OpenQuestion[]> {
   const asked = new Map<string, OpenQuestion>();
   for (const r of await transactionsRepo.looksFromSavings(conn, await savingsAccountIds(conn), from, to, SAVINGS_MIN)) {
     asked.set(r.id, {
-      id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id,
+      id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id, chosen: false,
       title: `Was ${name(r)} paid from savings?`,
       detail: `${r.savings} sent about as much ${r.moved_on === r.date ? "the same day" : "the day before"}. Paid from savings, it stays in ${label(r.category)} but leaves the month's budget, and what the month kept.`,
       choices: [{ id: "savings", label: "Yes, from savings", primary: true }, { id: "pay", label: "A one-off from this month's pay", primary: false },
@@ -106,7 +116,7 @@ async function oneOffQuestions(conn: Conn): Promise<OpenQuestion[]> {
   for (const r of await transactionsRepo.looksOneOff(conn, from, to, ONE_OFF_MIN, ONE_OFF_TIMES)) {
     if (asked.has(r.id)) continue;
     asked.set(r.id, {
-      id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id,
+      id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id, chosen: false,
       title: `Was ${name(r)} a one-off?`,
       detail: `Far bigger than anything else in ${label(r.category)} lately. A one-off stays in ${label(r.category)} but leaves the month's budget.`,
       choices: [{ id: "pay", label: "Yes, from this month's pay", primary: true }, { id: "savings", label: "Yes, from savings", primary: false },
@@ -133,7 +143,7 @@ export async function answer(conn: Conn, id: string, choice: string): Promise<vo
   }
   if (q.kind === "bill") {
     await commitmentsRepo.add(conn, {
-      name: q.name, kind: "fixed", monthly_limit: pyRound(q.amount, 2), note: "", services: pyDumps([q.name]),
+      name: q.name, kind: q.chosen ? "chosen" : "fixed", monthly_limit: pyRound(q.amount, 2), note: "", services: pyDumps([q.name]),
       off_bank: 0, every_months: 1, amount: null, next_date: null, created_at: isoUtc(clock.now()),
     });
   } else {

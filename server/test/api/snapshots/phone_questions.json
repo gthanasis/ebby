@@ -53,7 +53,7 @@
       "primary": false
      }
     ],
-    "detail": "Paid most months. Your Gym bill has no payments linked to it yet.",
+    "detail": "Paid most months. Your Gym subscription has no payments linked to it yet.",
     "id": "same_bill:1:Gym Fitness Athletic",
     "kind": "same_bill",
     "title": "Is Gym Fitness Athletic your Gym?"
@@ -82,7 +82,7 @@
     "choices": [
      {
       "id": "yes",
-      "label": "Yes, a bill",
+      "label": "Yes, a subscription",
       "primary": true
      },
      {
@@ -91,10 +91,10 @@
       "primary": false
      }
     ],
-    "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
+    "detail": "Paid most months. Subscriptions and memberships are taken out first, so they never count as spending.",
     "id": "bill:Claude (Anthropic)",
     "kind": "bill",
-    "title": "Is Claude (Anthropic) a bill?"
+    "title": "Is Claude (Anthropic) a subscription you keep?"
    }
   ]
  },

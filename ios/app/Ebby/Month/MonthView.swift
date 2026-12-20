@@ -50,8 +50,15 @@ private struct MonthContent: View {
 
             Section {
                 NavigationLink { BillsView(month: m.month) } label: {
-                    AmountRow(title: "Bills", detail: billsLine, amount: m.bills.left > 0 ? "\(Money.whole(m.bills.left)) left" : "All paid",
+                    AmountRow(title: "Bills", detail: line(m.bills), amount: m.bills.left > 0 ? "\(Money.whole(m.bills.left)) left" : "All paid",
                               amountTint: m.bills.left > 0 ? .primary : .accentColor)
+                }
+                if m.subscriptions.paidCount + m.subscriptions.toComeCount > 0 {
+                    NavigationLink { BillsView(month: m.month, chosen: true) } label: {
+                        AmountRow(title: "Subscriptions & memberships", detail: line(m.subscriptions),
+                                  amount: m.subscriptions.left > 0 ? "\(Money.whole(m.subscriptions.left)) left" : "All paid",
+                                  amountTint: m.subscriptions.left > 0 ? .primary : .accentColor)
+                    }
                 }
                 NavigationLink { StatementView(month: m.month) } label: {
                     AmountRow(title: "Kept so far", detail: keptLine, amount: Money.whole(m.kept.soFar),
@@ -119,9 +126,8 @@ private struct MonthContent: View {
         return min(1, max(0, (t.timeIntervalSince(a) + 86_400) / b.timeIntervalSince(a)))
     }
 
-    private var billsLine: String {
-        let paid = m.bills.paidCount, toCome = m.bills.toComeCount
-        return "\(paid) paid · \(toCome) to come"
+    private func line(_ due: MonthScreen.Bills) -> String {
+        due.paidCount + due.toComeCount == 0 ? "None yet" : "\(due.paidCount) paid · \(due.toComeCount) to come"
     }
 
     private var keptLine: String? {

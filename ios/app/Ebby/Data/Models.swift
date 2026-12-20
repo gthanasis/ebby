@@ -27,6 +27,7 @@ struct MonthScreen: Codable, Hashable {
     let left: Left?
     let spent: Double
     let bills: Bills
+    let subscriptions: Bills
     let kept: Kept
     let questions: Int
     let watch: [CategoryTotal]
@@ -40,6 +41,8 @@ struct Bill: Codable, Hashable, Identifiable {
     let id: Int
     let name: String
     let status: Status
+    /// A subscription or membership someone chose, not a bill they must pay.
+    let chosen: Bool
     let amount, usual: Double
     let overUsual: Bool
     let paidOn, dueOn: String?
@@ -50,10 +53,11 @@ struct Bill: Codable, Hashable, Identifiable {
 }
 
 struct BillsScreen: Codable, Hashable {
-    struct Suggested: Codable, Hashable, Identifiable { let name: String; let monthly: Double; let question: String; var id: String { question } }
+    struct Suggested: Codable, Hashable, Identifiable { let name: String; let monthly: Double; let chosen: Bool; let question: String; var id: String { question } }
     let month: String
     let left: Double
     let paidCount, toComeCount: Int
+    let subscriptions: MonthScreen.Bills
     let items: [Bill]
     let suggested: [Suggested]
 }

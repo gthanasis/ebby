@@ -2,9 +2,9 @@
  "body": {
   "accounts": 3,
   "bills": {
-   "left": 45,
+   "left": 0,
    "paid_count": 0,
-   "to_come_count": 1
+   "to_come_count": 0
   },
   "days_left": 3,
   "end": "2026-10-23",
@@ -25,6 +25,11 @@
   "questions": 5,
   "spent": 1704.49,
   "start": "2026-09-25",
+  "subscriptions": {
+   "left": 45,
+   "paid_count": 0,
+   "to_come_count": 1
+  },
   "today": "2026-10-20",
   "updated_at": "2026-10-20T06:00:00+00:00",
   "watch": [

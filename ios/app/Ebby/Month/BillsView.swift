@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// Every bill this pay month: what's still to come (late first), what's paid, and what's put aside for the ones paid
-/// every few months. Payments that look like bills can be added in one tap.
+/// Every bill this pay month, or every subscription and membership (chosen): what's still to come (late first), what's
+/// paid, and what's put aside for the ones paid every few months. Payments that look like one can be added in one tap.
 struct BillsView: View {
     let month: String
+    var chosen = false
 
     var body: some View {
         Screen(load: { try await $0.get("/api/phone/bills?month=\(month)", as: BillsScreen.self) }) { b in
-            BillsContent(b: b)
+            BillsContent(b: b, chosen: chosen)
         }
-        .navigationTitle("Bills")
+        .navigationTitle(chosen ? "Subscriptions" : "Bills")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -17,23 +18,27 @@ struct BillsView: View {
 private struct BillsContent: View {
     @Environment(API.self) private var api
     let b: BillsScreen
+    let chosen: Bool
     @State private var adding: String?
 
     var body: some View {
+        let due = chosen ? b.subscriptions : MonthScreen.Bills(left: b.left, paidCount: b.paidCount, toComeCount: b.toComeCount)
+        let items = b.items.filter { $0.chosen == chosen }
+        let suggested = b.suggested.filter { $0.chosen == chosen }
         List {
             Section {
-                Hero(caption: "Left to pay this month", number: b.left > 0 ? Money.whole(b.left) : "All paid",
-                     tint: b.left > 0 ? .primary : .accentColor, sentence: "\(b.paidCount) paid · \(b.toComeCount) to come")
+                Hero(caption: "Left to pay this month", number: due.left > 0 ? Money.whole(due.left) : "All paid",
+                     tint: due.left > 0 ? .primary : .accentColor, sentence: "\(due.paidCount) paid · \(due.toComeCount) to come")
             }
-            let toCome = b.items.filter { $0.status == .toCome || $0.status == .late }
+            let toCome = items.filter { $0.status == .toCome || $0.status == .late }
             if !toCome.isEmpty {
                 Section("To come") { ForEach(toCome) { BillRow(bill: $0) } }
             }
-            let paid = b.items.filter { $0.status == .paid }
+            let paid = items.filter { $0.status == .paid }
             if !paid.isEmpty {
                 Section("Paid") { ForEach(paid) { BillRow(bill: $0) } }
             }
-            let aside = b.items.filter { $0.status == .setAside }
+            let aside = items.filter { $0.status == .setAside }
             if !aside.isEmpty {
                 Section {
                     ForEach(aside) { BillRow(bill: $0) }
@@ -43,9 +48,9 @@ private struct BillsContent: View {
                     Text("Each counts its monthly share, so the month it's paid reads like any other.")
                 }
             }
-            if !b.suggested.isEmpty {
+            if !suggested.isEmpty {
                 Section {
-                    ForEach(b.suggested) { s in
+                    ForEach(suggested) { s in
                         HStack {
                             AmountRow(title: s.name, detail: "about \(Money.whole(s.monthly)) a month", amount: "")
                             Button(adding == s.question ? "Adding…" : "Add") { Task { await add(s) } }
@@ -54,9 +59,10 @@ private struct BillsContent: View {
                         }
                     }
                 } header: {
-                    Text("Looks like a bill")
+                    Text(chosen ? "Looks like a subscription" : "Looks like a bill")
                 } footer: {
-                    Text("Bills are taken out first, so they never count as spending.")
+                    Text(chosen ? "Subscriptions and memberships are taken out first, so they never count as spending."
+                                : "Bills are taken out first, so they never count as spending.")
                 }
             }
         }

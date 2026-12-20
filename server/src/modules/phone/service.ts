@@ -44,7 +44,7 @@ export async function month(conn: Conn) {
   const synced = (await db.connections(conn)).filter((x) => x.session_id && x.last_sync).map((x) => x.last_sync!).sort();
   return {
     month: t.month, start: t.start, end: t.end, today: t.today, days_left: daysLeft, left, spent: t.spent,
-    bills: { left: bills.left, paid_count: bills.paid_count, to_come_count: bills.to_come_count },
+    bills: { left: bills.left, paid_count: bills.paid_count, to_come_count: bills.to_come_count }, subscriptions: bills.subscriptions,
     kept: { so_far: current.kept, heading_for: current.projected, goal: (await getPlan(conn))?.keep ?? null },
     questions: (await openQuestions(conn)).length,
     watch: t.watch.map((w) => toCategoryTotal(w)),
@@ -67,13 +67,13 @@ export async function billsOf(conn: Conn, key: string) {
   const order = { late: 0, to_come: 1, paid: 2, set_aside: 3 };
   const ordered = sorted(items, (i) => [order[i.status], i.status === "paid" ? "" : i.due_on ?? "9999"]);
   const questions = await openQuestions(conn);
-  const suggested = questions.filter((q) => q.kind === "bill").map((q) => ({ name: q.name, monthly: q.amount, question: q.id }));
-  const due = ordered.filter((i) => i.status === "to_come" || i.status === "late");
-  return {
-    month: key, left: pyRound(sum(due.map((i) => i.amount)), 2),
-    paid_count: ordered.filter((i) => i.status === "paid").length, to_come_count: due.length,
-    items: ordered, suggested,
+  const suggested = questions.filter((q) => q.kind === "bill").map((q) => ({ name: q.name, monthly: q.amount, chosen: q.chosen, question: q.id }));
+  const summary = (chosen: boolean) => {
+    const mine = ordered.filter((i) => i.chosen === chosen);
+    const due = mine.filter((i) => i.status === "to_come" || i.status === "late");
+    return { left: pyRound(sum(due.map((i) => i.amount)), 2), paid_count: mine.filter((i) => i.status === "paid").length, to_come_count: due.length };
   };
+  return { month: key, ...summary(false), subscriptions: summary(true), items: ordered, suggested };
 }
 
 /** A pay month's free spending by category, against a usual month by the same day. */

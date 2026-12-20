@@ -30,7 +30,7 @@ export function toPhoneCategories() {
 export const toCategoryTotal = (c: { category: string; spent: number; count: number; usual: number }) =>
   ({ category: toPhoneCategory(c.category), amount: c.spent, count: c.count, usual: c.usual });
 
-export interface CycleCost { id: number; name: string; monthly_limit: number; every_months: number; set_aside?: number;
+export interface CycleCost { id: number; name: string; kind: string; monthly_limit: number; every_months: number; set_aside?: number;
   amount: number | null; next_date: string | null }
 
 /** A bill this month. A due date already behind today isn't a date to come: it's late, with the day it usually goes. */
@@ -39,6 +39,7 @@ export function toBill(item: FixedItem, today: string) {
   return {
     id: item.id, name: item.name, status: item.status === "paid" ? "paid" as const : late ? "late" as const : "to_come" as const,
     amount: item.status === "paid" ? item.paid : pyRound(Math.max(0, item.expected - item.paid), 2),
+    chosen: item.kind === "chosen",
     usual: item.expected, over_usual: item.status === "paid" && item.paid > item.expected * 1.1 + 1,
     paid_on: item.paid_on, due_on: late ? null : item.due_on, usual_day: late ? PyDate.fromisoformat(item.due_on!).day : null,
     every_months: 1, set_aside: null, next_amount: null, next_date: null,
@@ -48,7 +49,7 @@ export function toBill(item: FixedItem, today: string) {
 /** A cost paid every few months that isn't due this month: its monthly share, what's put aside by now, the next one. */
 export function toSetAside(c: CycleCost) {
   return {
-    id: c.id, name: c.name, status: "set_aside" as const, amount: c.monthly_limit, usual: c.monthly_limit, over_usual: false,
+    id: c.id, name: c.name, status: "set_aside" as const, chosen: c.kind === "chosen", amount: c.monthly_limit, usual: c.monthly_limit, over_usual: false,
     paid_on: null, due_on: null, usual_day: null, every_months: c.every_months, set_aside: c.set_aside ?? 0,
     next_amount: c.amount ?? pyRound(c.monthly_limit * c.every_months, 2), next_date: c.next_date,
   };

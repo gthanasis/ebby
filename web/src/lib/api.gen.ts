@@ -417,6 +417,11 @@ export interface PhoneMonth {
     paid_count: number;
     to_come_count: number;
   };
+  subscriptions: {
+    left: number;
+    paid_count: number;
+    to_come_count: number;
+  };
   kept: {
     so_far: number;
     heading_for: number | null;
@@ -432,6 +437,7 @@ export interface PhoneBill {
   id: number;
   name: string;
   status: "paid" | "to_come" | "late" | "set_aside";
+  chosen: boolean;
   amount: number;
   usual: number;
   over_usual: boolean;
@@ -446,6 +452,7 @@ export interface PhoneBill {
 export interface PhoneSuggestedBill {
   name: string;
   monthly: number;
+  chosen: boolean;
   question: string;
 }
 export interface PhoneBills {
@@ -453,6 +460,11 @@ export interface PhoneBills {
   left: number;
   paid_count: number;
   to_come_count: number;
+  subscriptions: {
+    left: number;
+    paid_count: number;
+    to_come_count: number;
+  };
   items: PhoneBill[];
   suggested: PhoneSuggestedBill[];
 }

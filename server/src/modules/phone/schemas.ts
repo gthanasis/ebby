@@ -17,6 +17,9 @@ export const PhoneLeft = z.strictObject({
 });
 
 /** The Month screen. left is null until there's a plan; days_left counts today. */
+/** What's left to pay this month, and how many are paid and to come. */
+const PhoneDue = z.strictObject({ left: z.number(), paid_count: z.number(), to_come_count: z.number() });
+
 /** A big payment said to be a one-off: spending in its category, but not in the month's budget. */
 export const PhoneOneOff = z.strictObject({
   id: z.string(), date: z.string(), name: z.string(), amount: z.number(), category: PhoneCategory,
@@ -26,7 +29,7 @@ export const PhoneOneOff = z.strictObject({
 export const PhoneMonth = z.strictObject({
   month: z.string(), start: z.string(), end: z.string(), today: z.string(), days_left: z.number(),
   left: PhoneLeft.nullable(), spent: z.number(),
-  bills: z.strictObject({ left: z.number(), paid_count: z.number(), to_come_count: z.number() }),
+  bills: PhoneDue, subscriptions: PhoneDue,
   kept: z.strictObject({ so_far: z.number(), heading_for: z.number().nullable(), goal: z.number().nullable() }),
   questions: z.number(),
   watch: z.array(PhoneCategoryTotal),
@@ -34,20 +37,24 @@ export const PhoneMonth = z.strictObject({
   updated_at: z.string().nullable(), accounts: z.number(),
 });
 
-/** A bill in a pay month. to_come: due later this month (around due_on); late: its usual day has passed (usual_day);
- * paid: paid_on; set_aside: paid every few months, with what should be put aside by now and the next payment. */
+/** A fixed cost in a pay month. chosen: a subscription or membership someone picked (the gym, streaming), not a bill
+ * they must pay (rent, power, insurance). to_come: due later this month (around due_on); late: its usual day has
+ * passed (usual_day); paid: paid_on; set_aside: paid every few months, with what should be put aside by now and the
+ * next payment. */
 export const PhoneBill = z.strictObject({
-  id: z.number(), name: z.string(), status: z.enum(["paid", "to_come", "late", "set_aside"]), amount: z.number(),
+  id: z.number(), name: z.string(), status: z.enum(["paid", "to_come", "late", "set_aside"]), chosen: z.boolean(), amount: z.number(),
   usual: z.number(), over_usual: z.boolean(),
   paid_on: z.string().nullable(), due_on: z.string().nullable(), usual_day: z.number().nullable(),
   every_months: z.number(), set_aside: z.number().nullable(), next_amount: z.number().nullable(), next_date: z.string().nullable(),
 });
 
-/** A payment that comes back most months and isn't a bill yet; question answers the matching question. */
-export const PhoneSuggestedBill = z.strictObject({ name: z.string(), monthly: z.number(), question: z.string() });
+/** A payment that comes back most months and isn't a bill yet; question answers the matching question. chosen: it
+ * looks like a subscription rather than a bill. */
+export const PhoneSuggestedBill = z.strictObject({ name: z.string(), monthly: z.number(), chosen: z.boolean(), question: z.string() });
 
+/** Bills (must pay) and subscriptions & memberships (chosen), each summed apart. */
 export const PhoneBills = z.strictObject({
-  month: z.string(), left: z.number(), paid_count: z.number(), to_come_count: z.number(),
+  month: z.string(), left: z.number(), paid_count: z.number(), to_come_count: z.number(), subscriptions: PhoneDue,
   items: z.array(PhoneBill), suggested: z.array(PhoneSuggestedBill),
 });
 
