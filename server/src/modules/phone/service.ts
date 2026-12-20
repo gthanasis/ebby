@@ -105,9 +105,12 @@ export async function categoryOf(conn: Conn, category: string, key: string) {
   };
 }
 
-/** What each of the last pay months kept, oldest first. */
+/** What each of the last pay months kept, oldest first, from the first month pay was seen: before it the history
+ * holds only the tail of some spending, which would read as a loss. */
 export async function keptOf(conn: Conn, count: number) {
   const k = await keptMonths(conn, count);
+  const first = k.months.findIndex((m) => m.income > 0);
+  k.months = first === -1 ? k.months.slice(-1) : k.months.slice(first);
   const finished = k.months.filter((m) => !m.partial && m.income > 0);
   return {
     goal: k.goal, total: pyRound(sum(finished.map((m) => m.kept)), 2), average: k.average, finished: finished.length,

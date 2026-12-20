@@ -15,7 +15,7 @@
       "primary": false
      }
     ],
-    "detail": "About €650 most months. Bills are taken out first, so they never count as spending.",
+    "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ",
     "kind": "bill",
     "title": "Is ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ a bill?"
@@ -34,7 +34,7 @@
       "primary": false
      }
     ],
-    "detail": "About €61 most months. Bills are taken out first, so they never count as spending.",
+    "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:ΔΕΗ",
     "kind": "bill",
     "title": "Is ΔΕΗ a bill?"
@@ -53,7 +53,7 @@
       "primary": false
      }
     ],
-    "detail": "About €45 most months. Your Gym bill has no payments linked to it yet.",
+    "detail": "Paid most months. Your Gym bill has no payments linked to it yet.",
     "id": "same_bill:1:Gym Fitness Athletic",
     "kind": "same_bill",
     "title": "Is Gym Fitness Athletic your Gym?"
@@ -72,7 +72,7 @@
       "primary": false
      }
     ],
-    "detail": "About €42 most months. Bills are taken out first, so they never count as spending.",
+    "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:Cosmote",
     "kind": "bill",
     "title": "Is Cosmote a bill?"
@@ -91,7 +91,7 @@
       "primary": false
      }
     ],
-    "detail": "About €21.60 most months. Bills are taken out first, so they never count as spending.",
+    "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:Claude (Anthropic)",
     "kind": "bill",
     "title": "Is Claude (Anthropic) a bill?"

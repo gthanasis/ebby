@@ -5,14 +5,6 @@
   "goal": 0,
   "months": [
    {
-    "end": "2026-04-24",
-    "kept": -276.52,
-    "month": "2026-04",
-    "partial": false,
-    "projected": null,
-    "start": "2026-03-25"
-   },
-   {
     "end": "2026-05-25",
     "kept": 251.51,
     "month": "2026-05",

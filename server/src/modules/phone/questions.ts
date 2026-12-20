@@ -29,8 +29,6 @@ export interface OpenQuestion {
   title: string; detail: string; choices: { id: string; label: string; primary: boolean }[];
 }
 
-const eur = (v: number) => `€${Number.isInteger(v) ? v : v.toFixed(2)}`;
-
 /** Lower case, accents and punctuation gone, so "Γυμναστήριο" and "ΓΥΜΝΑΣΤΗΡΙΟ" or "Gym" and "GYM." are one word. */
 const words = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
 
@@ -61,7 +59,7 @@ export async function openQuestions(conn: Conn): Promise<OpenQuestion[]> {
       out.push({
         id, kind: "same_bill", name: s.service, amount: s.monthly, commitment: match.id,
         title: `Is ${s.service} your ${match.name}?`,
-        detail: `About ${eur(s.monthly)} most months. Your ${match.name} bill has no payments linked to it yet.`,
+        detail: `Paid most months. Your ${match.name} bill has no payments linked to it yet.`,
         choices: [{ id: "yes", label: `Yes, it's ${match.name}`, primary: true }, { id: "no", label: "No", primary: false }],
       });
       continue;
@@ -71,7 +69,7 @@ export async function openQuestions(conn: Conn): Promise<OpenQuestion[]> {
     out.push({
       id, kind: "bill", name: s.service, amount: s.monthly, commitment: null,
       title: `Is ${s.service} a bill?`,
-      detail: `About ${eur(s.monthly)} most months. Bills are taken out first, so they never count as spending.`,
+      detail: "Paid most months. Bills are taken out first, so they never count as spending.",
       choices: [{ id: "yes", label: "Yes, a bill", primary: true }, { id: "no", label: "No, it's spending", primary: false }],
     });
   }
