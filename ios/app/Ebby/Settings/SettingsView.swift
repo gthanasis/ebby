@@ -33,6 +33,11 @@ struct SettingsView: View {
                 } footer: {
                     Text("The address of the ebby server your banks are connected to.")
                 }
+                if api.token != nil {
+                    Section {
+                        Button("Sign out", role: .destructive) { Task { await api.signOut(); dismiss() } }
+                    }
+                }
                 Section {
                     if let url = URL(string: api.server) {
                         Link(destination: url) { Label("Open ebby on the web", systemImage: "safari") }
