@@ -1,0 +1,102 @@
+{
+ "body": {
+  "items": [
+   {
+    "amount": 650,
+    "choices": [
+     {
+      "id": "yes",
+      "label": "Yes, a bill",
+      "primary": true
+     },
+     {
+      "id": "no",
+      "label": "No, it's spending",
+      "primary": false
+     }
+    ],
+    "detail": "About €650 most months. Bills are taken out first, so they never count as spending.",
+    "id": "bill:ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ",
+    "kind": "bill",
+    "title": "Is ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ a bill?"
+   },
+   {
+    "amount": 61,
+    "choices": [
+     {
+      "id": "yes",
+      "label": "Yes, a bill",
+      "primary": true
+     },
+     {
+      "id": "no",
+      "label": "No, it's spending",
+      "primary": false
+     }
+    ],
+    "detail": "About €61 most months. Bills are taken out first, so they never count as spending.",
+    "id": "bill:ΔΕΗ",
+    "kind": "bill",
+    "title": "Is ΔΕΗ a bill?"
+   },
+   {
+    "amount": 45,
+    "choices": [
+     {
+      "id": "yes",
+      "label": "Yes, it's Gym",
+      "primary": true
+     },
+     {
+      "id": "no",
+      "label": "No",
+      "primary": false
+     }
+    ],
+    "detail": "About €45 most months. Your Gym bill has no payments linked to it yet.",
+    "id": "same_bill:1:Gym Fitness Athletic",
+    "kind": "same_bill",
+    "title": "Is Gym Fitness Athletic your Gym?"
+   },
+   {
+    "amount": 42,
+    "choices": [
+     {
+      "id": "yes",
+      "label": "Yes, a bill",
+      "primary": true
+     },
+     {
+      "id": "no",
+      "label": "No, it's spending",
+      "primary": false
+     }
+    ],
+    "detail": "About €42 most months. Bills are taken out first, so they never count as spending.",
+    "id": "bill:Cosmote",
+    "kind": "bill",
+    "title": "Is Cosmote a bill?"
+   },
+   {
+    "amount": 21.6,
+    "choices": [
+     {
+      "id": "yes",
+      "label": "Yes, a bill",
+      "primary": true
+     },
+     {
+      "id": "no",
+      "label": "No, it's spending",
+      "primary": false
+     }
+    ],
+    "detail": "About €21.60 most months. Bills are taken out first, so they never count as spending.",
+    "id": "bill:Claude (Anthropic)",
+    "kind": "bill",
+    "title": "Is Claude (Anthropic) a bill?"
+   }
+  ]
+ },
+ "status": 200
+}

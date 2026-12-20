@@ -103,5 +103,7 @@ export interface MetaDocuments {
   alerts_sent: Record<string, Record<string, number>>;
   /** Commitment alerts sent: pay month → commitment ids. */
   commitment_alerts: Record<string, number[]>;
+  /** Questions answered No on the phone (phone/questions.ts ids), never asked again. */
+  declined_questions: string[];
 }
 export type MetaKey = keyof MetaDocuments;

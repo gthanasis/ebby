@@ -1,0 +1,140 @@
+{
+ "body": [
+  {
+   "id": "groceries",
+   "label": "Groceries",
+   "symbol": "cart"
+  },
+  {
+   "id": "eating_out",
+   "label": "Eating out",
+   "symbol": "fork.knife"
+  },
+  {
+   "id": "delivery",
+   "label": "Delivery",
+   "symbol": "takeoutbag.and.cup.and.straw"
+  },
+  {
+   "id": "coffee_bars",
+   "label": "Coffee & bars",
+   "symbol": "cup.and.saucer"
+  },
+  {
+   "id": "car",
+   "label": "Car & transport",
+   "symbol": "car"
+  },
+  {
+   "id": "subscriptions",
+   "label": "Subscriptions & tech",
+   "symbol": "laptopcomputer"
+  },
+  {
+   "id": "shopping",
+   "label": "Shopping",
+   "symbol": "bag"
+  },
+  {
+   "id": "bills",
+   "label": "Bills",
+   "symbol": "doc.text"
+  },
+  {
+   "id": "housing",
+   "label": "Rent & home",
+   "symbol": "house"
+  },
+  {
+   "id": "loans",
+   "label": "Loans & mortgage",
+   "symbol": "building.columns"
+  },
+  {
+   "id": "insurance",
+   "label": "Insurance",
+   "symbol": "checkmark.shield"
+  },
+  {
+   "id": "health",
+   "label": "Health & fitness",
+   "symbol": "heart"
+  },
+  {
+   "id": "personal_care",
+   "label": "Personal care",
+   "symbol": "scissors"
+  },
+  {
+   "id": "travel",
+   "label": "Travel",
+   "symbol": "airplane"
+  },
+  {
+   "id": "leisure",
+   "label": "Leisure",
+   "symbol": "ticket"
+  },
+  {
+   "id": "pets",
+   "label": "Pets",
+   "symbol": "pawprint"
+  },
+  {
+   "id": "kids",
+   "label": "Kids",
+   "symbol": "figure.and.child.holdinghands"
+  },
+  {
+   "id": "education",
+   "label": "Education",
+   "symbol": "graduationcap"
+  },
+  {
+   "id": "gifts",
+   "label": "Gifts & donations",
+   "symbol": "gift"
+  },
+  {
+   "id": "people",
+   "label": "Sent to people",
+   "symbol": "person.2"
+  },
+  {
+   "id": "cash",
+   "label": "Cash",
+   "symbol": "banknote"
+  },
+  {
+   "id": "fees",
+   "label": "Fees & taxes",
+   "symbol": "percent"
+  },
+  {
+   "id": "other",
+   "label": "Other",
+   "symbol": "ellipsis.circle"
+  },
+  {
+   "id": "income",
+   "label": "Income",
+   "symbol": "arrow.down.circle"
+  },
+  {
+   "id": "transfer",
+   "label": "Own transfers",
+   "symbol": "arrow.left.arrow.right"
+  },
+  {
+   "id": "investments",
+   "label": "Investments",
+   "symbol": "chart.line.uptrend.xyaxis"
+  },
+  {
+   "id": "card_payment",
+   "label": "Card repayments",
+   "symbol": "creditcard"
+  }
+ ],
+ "status": 200
+}

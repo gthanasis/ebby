@@ -1,0 +1,66 @@
+// The iPhone app's reads and its one write, checked the way the phone sees them.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { toBill } from "../../src/modules/phone/converters.js";
+import { contractApp } from "./contract.js";
+
+let api: Awaited<ReturnType<typeof contractApp>>;
+beforeAll(async () => { api = await contractApp("ebby_ts_api_phone"); });
+afterAll(() => api.teardown());
+
+const answer = (id: string, choice: string) =>
+  api.request("/api/phone/answer", { method: "POST", body: JSON.stringify({ id, choice }), headers: { Origin: "http://localhost" } });
+const questions = async () => (await api.json("/api/phone/questions")).items as { id: string; kind: string }[];
+const category = async (id: string) => (await api.json("/api/phone/spending")).categories.find((c: any) => c.category.id === id)?.amount ?? 0;
+
+describe("the phone", () => {
+  it("left to spend is the month's budget less free spending, shared over the days to payday", async () => {
+    const m = await api.json("/api/phone/month");
+    expect(m.left.amount).toBeCloseTo(m.left.budget - m.left.spent, 2);
+    expect(m.left.per_day).toBeCloseTo(Math.max(0, m.left.amount) / m.days_left, 2);
+    expect(m.spent).toBe((await api.json("/api/phone/spending")).total);
+  });
+
+  it("rent answered as a bill leaves spending and joins the bills, and what's left to spend stays the same", async () => {
+    const before = await api.json("/api/phone/month");
+    const rent = (await questions()).find((q) => q.kind === "bill" && q.id.includes("ΕΝΟΙΚΙΟ"))!;
+    expect(rent).toBeTruthy();
+    expect(await category("housing")).toBe(650);
+    const res = await answer(rent.id, "yes");
+    expect(res.status).toBe(200);
+    expect((await res.json()).items.map((q: any) => q.id)).not.toContain(rent.id);
+    expect(await category("housing")).toBe(0);
+    const bills = await api.json("/api/phone/bills");
+    expect(bills.items.find((b: any) => b.name === "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ")).toMatchObject({ status: "paid", amount: 650 });
+    const after = await api.json("/api/phone/month");
+    expect(after.spent).toBeCloseTo(before.spent - 650, 2);
+    expect(after.left.amount).toBeCloseTo(before.left.amount, 2);
+  });
+
+  it("a payee that looks like a bill with no payments is linked to it", async () => {
+    const gym = (await questions()).find((q) => q.kind === "same_bill")!;
+    expect(gym.id).toContain("Gym Fitness Athletic");
+    await answer(gym.id, "yes");
+    expect((await api.json("/api/phone/bills")).items.find((b: any) => b.name === "Gym")).toMatchObject({ status: "paid", amount: 45 });
+  });
+
+  it("No is remembered and changes nothing", async () => {
+    const q = (await questions()).find((x) => x.id === "bill:Cosmote")!;
+    const before = await category("bills");
+    expect((await answer(q.id, "no")).status).toBe(200);
+    expect((await questions()).map((x) => x.id)).not.toContain(q.id);
+    expect(await category("bills")).toBe(before);
+  });
+
+  it("answers to no question, or not one of the choices, are refused", async () => {
+    expect((await answer("bill:Cosmote", "yes")).status).toBe(404);  // answered already
+    const open = (await questions())[0];
+    expect((await answer(open.id, "maybe")).status).toBe(400);
+  });
+
+  it("a bill whose usual day has passed is late, never due on a day behind us", () => {
+    const item = { id: 1, name: "Power", kind: "fixed" as const, expected: 61, paid: 0, status: "due" as const, paid_on: null, due_on: "2026-12-06", count: 0 };
+    expect(toBill(item, "2026-12-20")).toMatchObject({ status: "late", due_on: null, usual_day: 6, amount: 61 });
+    expect(toBill(item, "2026-12-01")).toMatchObject({ status: "to_come", due_on: "2026-12-06" });
+  });
+});

@@ -30,6 +30,9 @@ const READS = [
   "/api/habits", "/api/habits/weekly", "/api/habits/rules/{habit}",
   "/api/assistant", "/api/sorter", "/api/assistant/memory",
   "/api/fixed", "/api/fixed?month=2026-09", "/api/kept", "/api/kept?months=2", "/api/payment?id={payment}",
+  "/api/phone/month", "/api/phone/bills", "/api/phone/bills?month=2026-09", "/api/phone/spending", "/api/phone/spending?month=2026-09",
+  "/api/phone/category?category=delivery", "/api/phone/category?category=groceries&month=2026-09", "/api/phone/kept",
+  "/api/phone/statement", "/api/phone/statement?month=2026-09", "/api/phone/questions", "/api/phone/search?q=wolt", "/api/phone/categories",
 ];
 // Reads with no snapshot, and why.
 // Routes with no JSON body to describe: the chat stream sends ChatEvent lines (assistant/schemas.ts).

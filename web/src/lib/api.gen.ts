@@ -361,6 +361,154 @@ export interface Year {
   committed: number;
   years: string[];
 }
+export interface PhoneCategory {
+  id: string;
+  label: string;
+  symbol: string;
+}
+export interface PhoneCategoryTotal {
+  category: PhoneCategory;
+  amount: number;
+  count: number;
+  usual: number;
+}
+export interface PhoneLeft {
+  amount: number;
+  per_day: number;
+  budget: number;
+  spent: number;
+  projected: number;
+}
+export interface PhoneMonth {
+  month: string;
+  start: string;
+  end: string;
+  today: string;
+  days_left: number;
+  left: PhoneLeft | null;
+  spent: number;
+  bills: {
+    left: number;
+    paid_count: number;
+    to_come_count: number;
+  };
+  kept: {
+    so_far: number;
+    heading_for: number | null;
+    goal: number | null;
+  };
+  questions: number;
+  watch: PhoneCategoryTotal[];
+  updated_at: string | null;
+  accounts: number;
+}
+export interface PhoneBill {
+  id: number;
+  name: string;
+  status: "paid" | "to_come" | "late" | "set_aside";
+  amount: number;
+  usual: number;
+  over_usual: boolean;
+  paid_on: string | null;
+  due_on: string | null;
+  usual_day: number | null;
+  every_months: number;
+  set_aside: number | null;
+  next_amount: number | null;
+  next_date: string | null;
+}
+export interface PhoneSuggestedBill {
+  name: string;
+  monthly: number;
+  question: string;
+}
+export interface PhoneBills {
+  month: string;
+  left: number;
+  paid_count: number;
+  to_come_count: number;
+  items: PhoneBill[];
+  suggested: PhoneSuggestedBill[];
+}
+export interface PhoneSpending {
+  month: string;
+  start: string;
+  end: string;
+  partial: boolean;
+  total: number;
+  count: number;
+  usual: number;
+  bills: number;
+  categories: PhoneCategoryTotal[];
+  prev_month: string | null;
+  next_month: string | null;
+}
+export interface PhonePayment {
+  id: string;
+  date: string;
+  name: string;
+  amount: number;
+  category: PhoneCategory;
+}
+export interface PhoneCategoryMonth {
+  month: string;
+  category: PhoneCategory;
+  total: number;
+  count: number;
+  usual: number;
+  payees: {
+    name: string;
+    amount: number;
+    count: number;
+  }[];
+  payments: PhonePayment[];
+}
+export interface PhoneStatement {
+  month: string;
+  start: string;
+  end: string;
+  partial: boolean;
+  pay: number;
+  bills: number;
+  spending: number;
+  kept: number;
+  projected: number | null;
+  goal: number | null;
+}
+export interface PhoneKept {
+  goal: number | null;
+  total: number;
+  average: number | null;
+  finished: number;
+  months: {
+    month: string;
+    start: string;
+    end: string;
+    partial: boolean;
+    kept: number;
+    projected: number | null;
+  }[];
+}
+export interface PhoneQuestion {
+  id: string;
+  kind: "bill" | "same_bill";
+  title: string;
+  detail: string;
+  amount: number;
+  choices: {
+    id: string;
+    label: string;
+    primary: boolean;
+  }[];
+}
+export interface PhoneQuestions {
+  items: PhoneQuestion[];
+}
+export interface PhoneSearch {
+  q: string;
+  items: PhonePayment[];
+  more: boolean;
+}
 export interface Account {
   id: string;
   bank: string | null;

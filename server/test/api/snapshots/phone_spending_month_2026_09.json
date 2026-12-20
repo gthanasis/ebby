@@ -1,0 +1,137 @@
+{
+ "body": {
+  "bills": 0,
+  "categories": [
+   {
+    "amount": 650,
+    "category": {
+     "id": "housing",
+     "label": "Rent & home",
+     "symbol": "house"
+    },
+    "count": 1,
+    "usual": 650
+   },
+   {
+    "amount": 289.14,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "count": 14,
+    "usual": 261.45
+   },
+   {
+    "amount": 181.23,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "count": 9,
+    "usual": 430.62
+   },
+   {
+    "amount": 140,
+    "category": {
+     "id": "bills",
+     "label": "Bills",
+     "symbol": "doc.text"
+    },
+    "count": 4,
+    "usual": 140
+   },
+   {
+    "amount": 124.43,
+    "category": {
+     "id": "eating_out",
+     "label": "Eating out",
+     "symbol": "fork.knife"
+    },
+    "count": 9,
+    "usual": 170.78
+   },
+   {
+    "amount": 107.05,
+    "category": {
+     "id": "coffee_bars",
+     "label": "Coffee & bars",
+     "symbol": "cup.and.saucer"
+    },
+    "count": 15,
+    "usual": 93.94
+   },
+   {
+    "amount": 96.58,
+    "category": {
+     "id": "shopping",
+     "label": "Shopping",
+     "symbol": "bag"
+    },
+    "count": 2,
+    "usual": 154.03
+   },
+   {
+    "amount": 88.78,
+    "category": {
+     "id": "car",
+     "label": "Car & transport",
+     "symbol": "car"
+    },
+    "count": 12,
+    "usual": 109.09
+   },
+   {
+    "amount": 49.57,
+    "category": {
+     "id": "subscriptions",
+     "label": "Subscriptions & tech",
+     "symbol": "laptopcomputer"
+    },
+    "count": 4,
+    "usual": 49.57
+   },
+   {
+    "amount": 45,
+    "category": {
+     "id": "health",
+     "label": "Health & fitness",
+     "symbol": "heart"
+    },
+    "count": 1,
+    "usual": 81.59
+   },
+   {
+    "amount": 40,
+    "category": {
+     "id": "cash",
+     "label": "Cash",
+     "symbol": "banknote"
+    },
+    "count": 1,
+    "usual": 55
+   },
+   {
+    "amount": 23.99,
+    "category": {
+     "id": "personal_care",
+     "label": "Personal care",
+     "symbol": "scissors"
+    },
+    "count": 1,
+    "usual": 0
+   }
+  ],
+  "count": 73,
+  "end": "2026-09-25",
+  "month": "2026-09",
+  "next_month": "2026-10",
+  "partial": false,
+  "prev_month": "2026-08",
+  "start": "2026-08-25",
+  "total": 1835.77,
+  "usual": 2135.26
+ },
+ "status": 200
+}

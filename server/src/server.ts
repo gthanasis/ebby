@@ -15,6 +15,7 @@ import * as goals from "./modules/goals/routes.js";
 import * as habitsRoutes from "./modules/habits/routes.js";
 import { HttpError, Rehearsed } from "./shared/http.js";
 import * as api from "./shared/api.js";
+import * as phone from "./modules/phone/routes.js";
 import * as plan from "./modules/plan/routes.js";
 import * as pushRoutes from "./modules/alerts/routes.js";
 import * as spendingRoutes from "./modules/spending/routes.js";
@@ -57,7 +58,7 @@ export function createApp(): Hono {
 
   app.get("/api/healthz", (c) => c.json({ ok: true }));
   app.route("/", auth.router(store));
-  const features = [account, transactions, banksRoutes, spendingRoutes, commitments, assistantRoutes, habitsRoutes, plan, goals, pushRoutes];
+  const features = [account, transactions, banksRoutes, spendingRoutes, commitments, assistantRoutes, habitsRoutes, plan, goals, pushRoutes, phone];
   for (const module of features) module.routes(app);
 
   // The same routes without sign-in, for the assistant to call as the person it's talking to (shared/api.ts). Only

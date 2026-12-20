@@ -1,0 +1,48 @@
+{
+ "body": {
+  "items": [
+   {
+    "amount": 45,
+    "due_on": null,
+    "every_months": 1,
+    "id": 1,
+    "name": "Gym",
+    "next_amount": null,
+    "next_date": null,
+    "over_usual": false,
+    "paid_on": null,
+    "set_aside": null,
+    "status": "to_come",
+    "usual": 45,
+    "usual_day": null
+   }
+  ],
+  "left": 45,
+  "month": "2026-09",
+  "paid_count": 0,
+  "suggested": [
+   {
+    "monthly": 650,
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ",
+    "question": "bill:ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "monthly": 61,
+    "name": "ΔΕΗ",
+    "question": "bill:ΔΕΗ"
+   },
+   {
+    "monthly": 42,
+    "name": "Cosmote",
+    "question": "bill:Cosmote"
+   },
+   {
+    "monthly": 21.6,
+    "name": "Claude (Anthropic)",
+    "question": "bill:Claude (Anthropic)"
+   }
+  ],
+  "to_come_count": 1
+ },
+ "status": 200
+}

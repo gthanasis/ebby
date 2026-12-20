@@ -1,0 +1,53 @@
+{
+ "body": {
+  "accounts": 3,
+  "bills": {
+   "left": 45,
+   "paid_count": 0,
+   "to_come_count": 1
+  },
+  "days_left": 3,
+  "end": "2026-10-23",
+  "kept": {
+   "goal": 0,
+   "heading_for": 519.4,
+   "so_far": 695.51
+  },
+  "left": {
+   "amount": 254.16,
+   "budget": 1958.65,
+   "per_day": 84.72,
+   "projected": 1835.6,
+   "spent": 1704.49
+  },
+  "month": "2026-10",
+  "questions": 5,
+  "spent": 1704.49,
+  "start": "2026-09-25",
+  "today": "2026-10-20",
+  "updated_at": "2026-10-20T06:00:00+00:00",
+  "watch": [
+   {
+    "amount": 319.59,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "count": 15,
+    "usual": 257.11
+   },
+   {
+    "amount": 177.82,
+    "category": {
+     "id": "eating_out",
+     "label": "Eating out",
+     "symbol": "fork.knife"
+    },
+    "count": 15,
+    "usual": 130.45
+   }
+  ]
+ },
+ "status": 200
+}

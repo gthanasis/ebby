@@ -12,11 +12,12 @@ import * as banks from "./modules/banks/schemas.js";
 import * as commitments from "./modules/commitments/schemas.js";
 import * as goals from "./modules/goals/schemas.js";
 import * as habits from "./modules/habits/schemas.js";
+import * as phone from "./modules/phone/schemas.js";
 import * as plan from "./modules/plan/schemas.js";
 import * as spending from "./modules/spending/schemas.js";
 import * as transactions from "./modules/transactions/schemas.js";
 
-const features = [goals, plan, banks, account, alerts, commitments, habits, assistant, spending, transactions];
+const features = [goals, plan, phone, banks, account, alerts, commitments, habits, assistant, spending, transactions];
 
 /** Merges each feature's entries; two features naming the same shape or route is a mistake, not an override. */
 function gather(part: "schemas" | "responses"): Record<string, z.ZodType> {

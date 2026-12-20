@@ -1,0 +1,106 @@
+/** What the iPhone app's reads return: one shape per screen, already worked out, so the phone only formats. */
+
+import { z } from "zod";
+
+/** A spending category as the phone draws it: the server picks the words and the SF Symbol, so a new category never
+ * renders blank on an old build. */
+export const PhoneCategory = z.strictObject({ id: z.string(), label: z.string(), symbol: z.string() });
+
+/** A category in a month: what it came to, how many payments, and a usual month by this point. */
+export const PhoneCategoryTotal = z.strictObject({
+  category: PhoneCategory, amount: z.number(), count: z.number(), usual: z.number(),
+});
+
+/** What's left to spend until payday: free spending only. amount below zero means over. */
+export const PhoneLeft = z.strictObject({
+  amount: z.number(), per_day: z.number(), budget: z.number(), spent: z.number(), projected: z.number(),
+});
+
+/** The Month screen. left is null until there's a plan; days_left counts today. */
+export const PhoneMonth = z.strictObject({
+  month: z.string(), start: z.string(), end: z.string(), today: z.string(), days_left: z.number(),
+  left: PhoneLeft.nullable(), spent: z.number(),
+  bills: z.strictObject({ left: z.number(), paid_count: z.number(), to_come_count: z.number() }),
+  kept: z.strictObject({ so_far: z.number(), heading_for: z.number().nullable(), goal: z.number().nullable() }),
+  questions: z.number(),
+  watch: z.array(PhoneCategoryTotal),
+  updated_at: z.string().nullable(), accounts: z.number(),
+});
+
+/** A bill in a pay month. to_come: due later this month (around due_on); late: its usual day has passed (usual_day);
+ * paid: paid_on; set_aside: paid every few months, with what should be put aside by now and the next payment. */
+export const PhoneBill = z.strictObject({
+  id: z.number(), name: z.string(), status: z.enum(["paid", "to_come", "late", "set_aside"]), amount: z.number(),
+  usual: z.number(), over_usual: z.boolean(),
+  paid_on: z.string().nullable(), due_on: z.string().nullable(), usual_day: z.number().nullable(),
+  every_months: z.number(), set_aside: z.number().nullable(), next_amount: z.number().nullable(), next_date: z.string().nullable(),
+});
+
+/** A payment that comes back most months and isn't a bill yet; question answers the matching question. */
+export const PhoneSuggestedBill = z.strictObject({ name: z.string(), monthly: z.number(), question: z.string() });
+
+export const PhoneBills = z.strictObject({
+  month: z.string(), left: z.number(), paid_count: z.number(), to_come_count: z.number(),
+  items: z.array(PhoneBill), suggested: z.array(PhoneSuggestedBill),
+});
+
+/** A pay month's free spending, categories biggest first. usual: a usual month by the same day. */
+export const PhoneSpending = z.strictObject({
+  month: z.string(), start: z.string(), end: z.string(), partial: z.boolean(),
+  total: z.number(), count: z.number(), usual: z.number(), bills: z.number(),
+  categories: z.array(PhoneCategoryTotal), prev_month: z.string().nullable(), next_month: z.string().nullable(),
+});
+
+/** One payment as a list row. */
+export const PhonePayment = z.strictObject({
+  id: z.string(), date: z.string(), name: z.string(), amount: z.number(), category: PhoneCategory,
+});
+
+export const PhoneCategoryMonth = z.strictObject({
+  month: z.string(), category: PhoneCategory, total: z.number(), count: z.number(), usual: z.number(),
+  payees: z.array(z.strictObject({ name: z.string(), amount: z.number(), count: z.number() })),
+  payments: z.array(PhonePayment),
+});
+
+/** A pay month's bottom line: pay − bills − spending = kept. projected: where a running month ends at its pace. */
+export const PhoneStatement = z.strictObject({
+  month: z.string(), start: z.string(), end: z.string(), partial: z.boolean(),
+  pay: z.number(), bills: z.number(), spending: z.number(), kept: z.number(), projected: z.number().nullable(),
+  goal: z.number().nullable(),
+});
+
+/** What the pay months kept. total and average are over the finished months that had pay. */
+export const PhoneKept = z.strictObject({
+  goal: z.number().nullable(), total: z.number(), average: z.number().nullable(), finished: z.number(),
+  months: z.array(z.strictObject({
+    month: z.string(), start: z.string(), end: z.string(), partial: z.boolean(), kept: z.number(), projected: z.number().nullable(),
+  })),
+});
+
+/** Something ebby can't tell on its own, with its guess as the primary choice. */
+export const PhoneQuestion = z.strictObject({
+  id: z.string(), kind: z.enum(["bill", "same_bill"]), title: z.string(), detail: z.string(), amount: z.number(),
+  choices: z.array(z.strictObject({ id: z.string(), label: z.string(), primary: z.boolean() })),
+});
+
+export const PhoneQuestions = z.strictObject({ items: z.array(PhoneQuestion) });
+
+export const PhoneSearch = z.strictObject({ q: z.string(), items: z.array(PhonePayment), more: z.boolean() });
+
+export const schemas = {
+  PhoneCategory, PhoneCategoryTotal, PhoneLeft, PhoneMonth, PhoneBill, PhoneSuggestedBill, PhoneBills, PhoneSpending,
+  PhonePayment, PhoneCategoryMonth, PhoneStatement, PhoneKept, PhoneQuestion, PhoneQuestions, PhoneSearch,
+};
+
+export const responses = {
+  "GET /api/phone/month": PhoneMonth,
+  "GET /api/phone/bills": PhoneBills,
+  "GET /api/phone/spending": PhoneSpending,
+  "GET /api/phone/category": PhoneCategoryMonth,
+  "GET /api/phone/kept": PhoneKept,
+  "GET /api/phone/statement": PhoneStatement,
+  "GET /api/phone/questions": PhoneQuestions,
+  "POST /api/phone/answer": PhoneQuestions,
+  "GET /api/phone/search": PhoneSearch,
+  "GET /api/phone/categories": z.array(PhoneCategory),
+};
