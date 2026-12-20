@@ -28,7 +28,7 @@ struct StatementView: View {
                 } header: {
                     Text("\(Day.short(s.start)) to \(Day.short(Day.before(s.end)))")
                 } footer: {
-                    Text("Bills paid every few months count at their monthly share. Money between your own accounts isn't in any line.")
+                    Text(footer(s))
                 }
             }
         }
@@ -42,6 +42,14 @@ struct StatementView: View {
             Spacer()
             Text(Money.signed(value)).monospacedDigit().foregroundStyle(.secondary)
         }
+    }
+
+    private func footer(_ s: Statement) -> String {
+        var text = "Bills paid every few months count at their monthly share. Money between your own accounts isn't in any line."
+        if s.fromSavings > 0 {
+            text = "\(Money.whole(s.fromSavings)) of one-offs paid from savings isn't in Spending: this month's pay didn't cover it. " + text
+        }
+        return text
     }
 
     private func goalLine(_ s: Statement) -> String? {

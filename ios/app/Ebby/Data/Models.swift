@@ -30,6 +30,7 @@ struct MonthScreen: Codable, Hashable {
     let kept: Kept
     let questions: Int
     let watch: [CategoryTotal]
+    let oneOffs: [OneOff]
     let updatedAt: String?
     let accounts: Int
 }
@@ -105,6 +106,17 @@ struct Statement: Codable, Hashable {
     let partial: Bool
     let pay, bills, spending, kept: Double
     let projected, goal: Double?
+    /// One-offs savings paid for: spending, but in no line here.
+    let fromSavings: Double
+}
+
+/// A big payment the month's budget leaves out. Still spending in its category.
+struct OneOff: Codable, Hashable, Identifiable {
+    let id, date, name: String
+    let amount: Double
+    let category: Category
+    /// "savings" or "pay".
+    let paidFrom: String
 }
 
 struct Question: Codable, Hashable, Identifiable {
@@ -133,7 +145,11 @@ struct PaymentDetail: Codable, Hashable {
     let commitment: String?
     let commitmentId: Int?
     let costs: [Cost]
+    /// "savings", "pay", "no", or nil until said.
+    let oneOff: String?
 }
+
+struct OneOffAnswer: Codable, Hashable { let id: String; let oneOff: String }
 
 struct CategoryMove: Codable, Hashable { let others: Int }
 

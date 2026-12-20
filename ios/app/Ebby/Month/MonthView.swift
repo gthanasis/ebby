@@ -72,6 +72,24 @@ private struct MonthContent: View {
                 }
             }
 
+            if !m.oneOffs.isEmpty {
+                Section {
+                    ForEach(m.oneOffs) { p in
+                        NavigationLink { PaymentView(id: p.id) } label: {
+                            HStack(spacing: 12) {
+                                CategoryIcon(category: p.category)
+                                AmountRow(title: p.name, detail: p.paidFrom == "savings" ? "Paid from savings" : "From this month's pay",
+                                          amount: Money.whole(p.amount), amountTint: .secondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("One-offs")
+                } footer: {
+                    Text("Still spending in their category, but not in what's left to spend.")
+                }
+            }
+
             Section {
             } footer: {
                 Text(footer).frame(maxWidth: .infinity, alignment: .center)

@@ -48,6 +48,7 @@ export async function month(conn: Conn) {
     kept: { so_far: current.kept, heading_for: current.projected, goal: (await getPlan(conn))?.keep ?? null },
     questions: (await openQuestions(conn)).length,
     watch: t.watch.map((w) => toCategoryTotal(w)),
+    one_offs: t.one_offs.map((p) => ({ id: p.id, date: p.date, name: p.name, amount: p.amount, category: toPhoneCategory(p.category), paid_from: p.one_off })),
     updated_at: synced[0] ?? null,
     accounts: (await accountsRepo.withCounts(conn)).filter((a) => a.id !== CASH_ACCOUNT).length,
   };
@@ -121,7 +122,10 @@ export async function keptOf(conn: Conn, count: number) {
 /** One pay month's bottom line. */
 export async function statementOf(conn: Conn, key: string) {
   const k = await keptMonths(conn, -offsetOf(key));
-  return toStatement(k.months[0], k.goal);
+  const m = k.months[0];
+  const fromSavings = (await transactionsRepo.oneOffs(conn, m.start, PyDate.fromisoformat(m.end).addDays(-1).isoformat()))
+    .filter((p) => p.one_off === "savings");
+  return toStatement(m, k.goal, pyRound(sum(fromSavings.map((p) => p.amount)), 2));
 }
 
 /** Payments whose payee or description holds the words, newest first, across every month. */

@@ -396,6 +396,14 @@ export interface PhoneLeft {
   spent: number;
   projected: number;
 }
+export interface PhoneOneOff {
+  id: string;
+  date: string;
+  name: string;
+  amount: number;
+  category: PhoneCategory;
+  paid_from: "savings" | "pay";
+}
 export interface PhoneMonth {
   month: string;
   start: string;
@@ -416,6 +424,7 @@ export interface PhoneMonth {
   };
   questions: number;
   watch: PhoneCategoryTotal[];
+  one_offs: PhoneOneOff[];
   updated_at: string | null;
   accounts: number;
 }
@@ -491,6 +500,7 @@ export interface PhoneStatement {
   kept: number;
   projected: number | null;
   goal: number | null;
+  from_savings: number;
 }
 export interface PhoneKept {
   goal: number | null;
@@ -508,7 +518,7 @@ export interface PhoneKept {
 }
 export interface PhoneQuestion {
   id: string;
-  kind: "bill" | "same_bill";
+  kind: "bill" | "same_bill" | "one_off";
   title: string;
   detail: string;
   amount: number;

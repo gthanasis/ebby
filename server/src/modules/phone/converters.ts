@@ -56,9 +56,9 @@ export function toSetAside(c: CycleCost) {
 
 /** pay − bills − spending = kept. */
 export function toStatement(m: { month: string; start: string; end: string; partial: boolean; income: number; spending: number;
-  fixed: number; kept: number; projected: number | null }, goal: number | null) {
+  fixed: number; kept: number; projected: number | null }, goal: number | null, fromSavings: number) {
   return {
     month: m.month, start: m.start, end: m.end, partial: m.partial, pay: m.income, bills: m.fixed, spending: m.spending,
-    kept: m.kept, projected: m.projected, goal,
+    kept: m.kept, projected: m.projected, goal, from_savings: fromSavings,
   };
 }

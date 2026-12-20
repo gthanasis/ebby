@@ -19,6 +19,7 @@ private struct PaymentContent: View {
     @State private var categories: [Category] = []
     @State private var picked: Category?
     @State private var note: String?
+    @State private var oneOff: String?
 
     var body: some View {
         List {
@@ -53,6 +54,28 @@ private struct PaymentContent: View {
                 if let note { Text(note) }
                 else if p.commitment != nil { Text("A bill's payments are taken out first and never count as spending.") }
             }
+            if p.commitment == nil && p.amount < 0 {
+                Section {
+                    Menu {
+                        ForEach(Self.paidFrom, id: \.id) { o in
+                            Button(o.label) { Task { await setOneOff(o.id) } }
+                        }
+                    } label: {
+                        LabeledContent {
+                            Text(Self.paidFrom.first { $0.id == (oneOff ?? p.oneOff ?? "no") }?.label ?? "").foregroundStyle(Color.accentColor)
+                        } label: {
+                            Text("Paid from").foregroundStyle(.primary)
+                        }
+                    }
+                    .tint(.primary)
+                } footer: {
+                    if (oneOff ?? p.oneOff) == "savings" {
+                        Text("A one-off: still spending, but not in this month's budget or what it kept.")
+                    } else if (oneOff ?? p.oneOff) == "pay" {
+                        Text("A one-off: still spending, but not in this month's budget.")
+                    }
+                }
+            }
         }
         .task { categories = (try? await api.get("/api/phone/categories", as: [Category].self)) ?? [] }
         .confirmationDialog("Move to \(picked?.label ?? "")", isPresented: .init(get: { picked != nil }, set: { if !$0 { picked = nil } }),
@@ -65,6 +88,18 @@ private struct PaymentContent: View {
     }
 
     private var current: Category? { categories.first { $0.id == p.category } }
+
+    private static let paidFrom = [(id: "no", label: "This month's budget"), (id: "pay", label: "This month's pay, a one-off"),
+                                   (id: "savings", label: "Savings, a one-off")]
+
+    private func setOneOff(_ value: String) async {
+        do {
+            _ = try await api.send("PUT", "/api/payment/one-off", body: OneOffAnswer(id: p.id, oneOff: value), as: PaymentDetail.self)
+            oneOff = value
+        } catch {
+            note = error.localizedDescription
+        }
+    }
 
     private var account: String {
         [p.account.name, p.account.last4.map { "··\($0)" }].compactMap { $0 }.joined(separator: " ")

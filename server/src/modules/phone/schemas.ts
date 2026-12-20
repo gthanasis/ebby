@@ -17,6 +17,12 @@ export const PhoneLeft = z.strictObject({
 });
 
 /** The Month screen. left is null until there's a plan; days_left counts today. */
+/** A big payment said to be a one-off: spending in its category, but not in the month's budget. */
+export const PhoneOneOff = z.strictObject({
+  id: z.string(), date: z.string(), name: z.string(), amount: z.number(), category: PhoneCategory,
+  paid_from: z.enum(["savings", "pay"]),
+});
+
 export const PhoneMonth = z.strictObject({
   month: z.string(), start: z.string(), end: z.string(), today: z.string(), days_left: z.number(),
   left: PhoneLeft.nullable(), spent: z.number(),
@@ -24,6 +30,7 @@ export const PhoneMonth = z.strictObject({
   kept: z.strictObject({ so_far: z.number(), heading_for: z.number().nullable(), goal: z.number().nullable() }),
   questions: z.number(),
   watch: z.array(PhoneCategoryTotal),
+  one_offs: z.array(PhoneOneOff),
   updated_at: z.string().nullable(), accounts: z.number(),
 });
 
@@ -67,6 +74,8 @@ export const PhoneStatement = z.strictObject({
   month: z.string(), start: z.string(), end: z.string(), partial: z.boolean(),
   pay: z.number(), bills: z.number(), spending: z.number(), kept: z.number(), projected: z.number().nullable(),
   goal: z.number().nullable(),
+  // One-offs savings paid for: spending, but not in this statement, since this month's pay didn't cover them.
+  from_savings: z.number(),
 });
 
 /** What the pay months kept. total and average are over the finished months that had pay. */
@@ -79,7 +88,7 @@ export const PhoneKept = z.strictObject({
 
 /** Something ebby can't tell on its own, with its guess as the primary choice. */
 export const PhoneQuestion = z.strictObject({
-  id: z.string(), kind: z.enum(["bill", "same_bill"]), title: z.string(), detail: z.string(), amount: z.number(),
+  id: z.string(), kind: z.enum(["bill", "same_bill", "one_off"]), title: z.string(), detail: z.string(), amount: z.number(),
   choices: z.array(z.strictObject({ id: z.string(), label: z.string(), primary: z.boolean() })),
 });
 
@@ -88,7 +97,7 @@ export const PhoneQuestions = z.strictObject({ items: z.array(PhoneQuestion) });
 export const PhoneSearch = z.strictObject({ q: z.string(), items: z.array(PhonePayment), more: z.boolean() });
 
 export const schemas = {
-  PhoneCategory, PhoneCategoryTotal, PhoneLeft, PhoneMonth, PhoneBill, PhoneSuggestedBill, PhoneBills, PhoneSpending,
+  PhoneCategory, PhoneCategoryTotal, PhoneLeft, PhoneOneOff, PhoneMonth, PhoneBill, PhoneSuggestedBill, PhoneBills, PhoneSpending,
   PhonePayment, PhoneCategoryMonth, PhoneStatement, PhoneKept, PhoneQuestion, PhoneQuestions, PhoneSearch,
 };
 

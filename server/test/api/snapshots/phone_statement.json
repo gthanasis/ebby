@@ -2,6 +2,7 @@
  "body": {
   "bills": 0,
   "end": "2026-10-23",
+  "from_savings": 0,
   "goal": 0,
   "kept": 695.51,
   "month": "2026-10",

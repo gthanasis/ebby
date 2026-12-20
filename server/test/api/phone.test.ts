@@ -1,7 +1,10 @@
 // The iPhone app's reads and its one write, checked the way the phone sees them.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { EMAIL } from "../../src/modules/demo/seed.js";
+import { ensureUser } from "../../src/modules/account/repo.js";
 import { toBill } from "../../src/modules/phone/converters.js";
+import * as db from "../../src/shared/db.js";
 import { contractApp } from "./contract.js";
 
 let api: Awaited<ReturnType<typeof contractApp>>;
@@ -11,6 +14,7 @@ afterAll(() => api.teardown());
 const answer = (id: string, choice: string) =>
   api.request("/api/phone/answer", { method: "POST", body: JSON.stringify({ id, choice }), headers: { Origin: "http://localhost" } });
 const questions = async () => (await api.json("/api/phone/questions")).items as { id: string; kind: string }[];
+const pyRoundish = (n: number) => Math.round(n * 100) / 100;
 const category = async (id: string) => (await api.json("/api/phone/spending")).categories.find((c: any) => c.category.id === id)?.amount ?? 0;
 
 describe("the phone", () => {
@@ -50,6 +54,46 @@ describe("the phone", () => {
     expect((await answer(q.id, "no")).status).toBe(200);
     expect((await questions()).map((x) => x.id)).not.toContain(q.id);
     expect(await category("bills")).toBe(before);
+  });
+
+  it("a big payment is asked about as a one-off, and the answer takes it out of the month's budget", async () => {
+    // A €1,400 laptop among the shopping trips, and one €1,000 paid the day €1,000 came out of savings.
+    const user = await ensureUser(EMAIL);
+    const add = (id: string, account: string, amount: number, merchant: string, category: string) =>
+      db.asUser(user, () => db.connect((conn) => conn.execute(`INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, category, raw)
+        VALUES(?, ?, '2026-10-16', ?, 'EUR', 'BOOK', ?, ?, ?, '{}')`, [id, account, amount, merchant, merchant, category])));
+    await add("test-laptop", "demo-alpha-current", -1400, "Laptop Store", "shopping");
+    await add("test-move", "demo-revolut", -1000, "To Alpha", "transfer");
+    await add("test-sofa", "demo-alpha-current", -1000, "Sofa Shop", "leisure");
+    await api.request("/api/habits/savings-accounts", { method: "PUT", body: JSON.stringify({ ids: ["demo-revolut"] }), headers: { Origin: "http://localhost" } });
+    const before = { month: await api.json("/api/phone/month"), statement: await api.json("/api/phone/statement") };
+    const qs = (await api.json("/api/phone/questions")).items;
+    const laptop = qs.find((q: any) => q.id === "one_off:test-laptop");
+    const sofa = qs.find((q: any) => q.id === "one_off:test-sofa");
+    expect(laptop.choices.find((c: any) => c.primary).id).toBe("pay");
+    expect(sofa.choices.find((c: any) => c.primary).id).toBe("savings");
+
+    // From this month's pay: out of the budget, still in what the month kept.
+    await answer(laptop.id, "pay");
+    let m = await api.json("/api/phone/month");
+    expect(m.left.amount).toBeCloseTo(before.month.left.amount + 1400, 2);
+    expect(m.one_offs.map((p: any) => [p.id, p.paid_from])).toEqual([["test-laptop", "pay"]]);
+    expect((await api.json("/api/phone/statement")).kept).toBeCloseTo(before.statement.kept, 2);
+
+    // From savings: out of the budget and out of kept, said under the statement.
+    await answer(sofa.id, "savings");
+    m = await api.json("/api/phone/month");
+    expect(m.left.amount).toBeCloseTo(before.month.left.amount + 2400, 2);
+    const st = await api.json("/api/phone/statement");
+    expect([st.kept, st.from_savings]).toEqual([pyRoundish(before.statement.kept + 1000), 1000]);
+    expect((await api.json("/api/phone/questions")).items.map((q: any) => q.id)).not.toContain(sofa.id);
+    // Still spending in its category.
+    expect(await category("shopping")).toBeGreaterThanOrEqual(1400);
+
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("DELETE FROM transactions WHERE id LIKE 'test-%'");
+      await conn.execute("DELETE FROM meta WHERE key = 'savings_accounts'");
+    }));
   });
 
   it("answers to no question, or not one of the choices, are refused", async () => {
