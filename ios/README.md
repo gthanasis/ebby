@@ -19,6 +19,21 @@ Open `ios/app/Ebby.xcodeproj` and run the Ebby scheme on an iOS 18 simulator. De
 `http://localhost:8010`; Settings (the gear on Month) changes the address. `EbbyTests` decodes the server's own
 `phone_*` snapshots, so a field renamed on either side fails there.
 
+## Signing in and TestFlight
+
+On a real install the app asks for the server's address and signs in with Google, through the server's own flow
+(`/auth/google?app=ios`, plan §6). A local server without sign-in needs none.
+
+Pushing to `staging` builds the app and uploads it to TestFlight (`.github/workflows/testflight.yml`, like Ember's).
+Before the first run, add an app record for `com.thanasis.ebby` in App Store Connect and these repository secrets,
+from an App Store Connect API key with the App Manager role:
+
+| Secret | What |
+|---|---|
+| `ASC_KEY_ID` | the key's id |
+| `ASC_ISSUER_ID` | the issuer id on the keys page |
+| `ASC_KEY_P8_BASE64` | the `.p8` file, base64-encoded |
+
 ## Screens
 
 | Month | Over budget | Questions | Bills |

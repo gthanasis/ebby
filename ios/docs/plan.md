@@ -161,20 +161,21 @@ The person never manages these. They only confirm a guess when it changes the bo
 | **One-offs** | A payment ≥ €500 and ≥ 3× the biggest in its category for 6 months. From savings when money came in from your own savings account the same day or the day before. | "€4,299 to a person: a one-off?" **Paid from savings** / From this month's pay / No. |
 | **Cash** | A withdrawal is spending in Cash, unless it paid a bill marked as paid in cash. | "Was this €800 withdrawal for Rent?" (later) |
 
-### One-offs: the shape the phone needs
+### One-offs: `one_off text` (decided, §8)
 
-PR gthanasis/ebby#46 adds `transactions.from_savings boolean` (null = not answered). The app's question has three
-answers, so it needs three values. **The shape I'd like: `one_off text`, null (not answered), `'savings'`, `'pay'`
-or `'no'`.**
+This pull request includes #46's work and reshapes its `from_savings boolean` into **`transactions.one_off text`**:
+null (not answered), `'savings'`, `'pay'` or `'no'`. Migration 005 hadn't shipped, so it was reshaped, not followed.
 
-- `'savings'`: out of the month's spending and out of kept. Money from savings paid it.
-- `'pay'`: out of the month's spending (so "left to spend" and the per-day number don't collapse), but in kept,
+- `'savings'`: out of the month's budget, pace and alerts, and out of kept. Money from savings paid it. The
+  statement says how much under its lines.
+- `'pay'`: out of the month's budget (so "left to spend" and the per-day number don't collapse), but in kept,
   because this month's pay paid it.
 - `'no'`: a normal payment. Stop asking.
 
-Changing a merged boolean into this later means rewriting stored rows, which is a breaking change under `AGENTS.md`,
-while doing it before #46 merges costs nothing. If #46 merges as a boolean, the phone can still work: it shows only
-"Paid from savings" / "No", and "from this month's pay" waits. The decision is the maintainer's (§8).
+Either way it stays spending in its category and in the year. The phone asks about a payment in this pay month or
+the last when about as much left a savings account that day or the day before (guess: savings), or when it's at
+least €500 and three times anything else in its category in the half year before (guess: this month's pay). Month
+lists the one-offs under the number they're left out of; a payment's screen has "Paid from".
 
 ## 4. The screens
 
@@ -182,9 +183,11 @@ Three tabs and four sheets. Every screen has **one number at the top** and plain
 tap away.
 
 ```
- Month ─┬─ Bills ──── a bill (payments)
+ Month ─┬─ Bills
+        ├─ Subscriptions & memberships
         ├─ Questions
-        └─ Settings (gear)
+        ├─ a one-off ── a payment
+        └─ Settings (gear): keep each month, server, sign out
  Spending ─┬─ a category ── a payment
            └─ search ────── a payment
  Kept ─── a month's statement
@@ -196,13 +199,19 @@ tap away.
 |---|---|
 | **The number** | **€254 left to spend** (green), or **€180 over** (red). |
 | Under it | "€85 a day for 3 days, until payday on 25 Dec." A thin bar: spent so far against the month's budget, with today's mark. |
-| Row: Bills | "€87 left to pay · 4 paid, 3 to come" → Bills |
+| Row: Bills | Must-pay costs (rent, power, insurance): "€87 left · 4 paid · 3 to come" → Bills |
+| Row: Subscriptions & memberships | Chosen costs (the gym, streaming, software), apart from the bills, the same way. |
 | Row: Kept | "On track to keep €310 · goal €300" → this month's statement |
 | Row: Questions | Only when there are some: "2 things to check" → Questions. The orange dot is the only badge in the app. |
 | Row: Biggest this month | The two categories furthest past a usual month: "Delivery €320, usually €257". → the category |
+| One-offs | Only when there are some: each with "Paid from savings" or "From this month's pay", not counted above. |
 | Footer | "Updated 08:14 from 3 accounts." Pull to refresh asks the server, which syncs only if the banks allow it. |
 
-### Bills (sheet from Month)
+### Bills, and Subscriptions & memberships (from Month)
+
+The same screen twice: must-pay bills (`kind` fixed on the server), and subscriptions and memberships someone chose
+(`kind` chosen). A suggestion that looks like streaming or software is offered as a subscription, rent or power as a
+bill.
 
 | | |
 |---|---|
@@ -228,8 +237,8 @@ until then a payment counts where the rules put it.
 | Rows | Categories, biggest first: icon, name, amount, a thin bar against the biggest, "usually €257". |
 | Search | Pull down for the search field: any payee or amount, across months. Results are payments. |
 | Month | ‹ › in the title to step back through pay months. |
-| → a category | **€320 on Delivery**; vs usual; payees (Wolt 15 × €21); the payments by day. |
-| → a payment | The amount; payee, date, account; its category (change it: "always for Wolt" / just this one); "This is a bill" link. |
+| → a category | **€320 on Delivery**; vs usual; its **budget** (automatic, or set here: the rest of the plan shares what's left); payees (Wolt 15 × €21); the payments by day. |
+| → a payment | The amount; payee, date, account; its category (change it: "always for Wolt" / just this one); "Paid from": this month's budget, a one-off from pay, or a one-off from savings. |
 
 ### Kept (tab 3)
 
@@ -238,12 +247,16 @@ until then a payment counts where the rules put it.
 | **The number** | **€437 kept** over the last 6 months, or "€73 a month". |
 | Under it | "Goal €300 a month." Bars per month: green above zero, red below, the running month hollow. |
 | Rows | Each month: "November · kept €204", "December · on track for −€419". |
-| → a month | The statement: Pay − Bills − Spending = **Kept**. Later, under it and not in it: extra pay, one-offs from savings, put aside. |
+| → a month | The statement: Pay − Bills − Spending = **Kept**, and under it how much savings paid that isn't in it. Later: extra pay on its own line. |
 
 ### Settings (gear on Month)
 
-Banks and when each last synced; payday; "keep each month" (the one plan setting); your names as banks print them;
-the server address (debug builds); sign out.
+"Keep each month", the one goal on top (budgets follow it unless set on a category); the server's address; sign
+out. Later: banks and when each last synced, payday, your names as banks print them.
+
+### Sign in (before the tabs, when the server asks)
+
+The server's address, and **Sign in with Google**. Shown only when the server turns a request away.
 
 ## 5. Rules that keep it simple
 
@@ -272,63 +285,72 @@ meta document. The web keeps its own routes.
 
 | Route | Screen | Returns |
 |---|---|---|
-| `GET /api/phone/month` | Month | `left` (amount, per day, days left, payday, budget, spent, status), `bills` (left to pay, paid and to-come counts), `kept` (so far, heading for, goal), `questions` count, `watch` (categories past usual), `updated_at`, `accounts` |
-| `GET /api/phone/bills?month=` | Bills | `left`, `paid_count`, `to_come_count`, `items` with `status` (`paid`, `to_come`, `late`, `set_aside`), dates and `usual`, `suggested` |
+| `GET /api/phone/month` | Month | `left` (amount, per day, budget, spent, projected), `days_left`, `bills` and `subscriptions` (left to pay, paid and to-come counts), `kept` (so far, heading for, goal), `questions` count, `watch` (categories past usual), `one_offs`, `updated_at`, `accounts` |
+| `GET /api/phone/bills?month=` | Bills | `left`, `paid_count`, `to_come_count` (bills), `subscriptions` (the same for chosen costs), `items` with `chosen` and `status` (`paid`, `to_come`, `late`, `set_aside`), dates and `usual`, `suggested` |
 | `GET /api/phone/spending?month=` | Spending | `total`, `usual_by_now`, `categories` (id, label, symbol, amount, count, usual), `prev_month`, `next_month`, `not_in_it` |
-| `GET /api/phone/category?category=&month=` | a category | `total`, `usual`, `payees`, `payments` |
+| `GET /api/phone/category?category=&month=` | a category | `total`, `usual`, `budget`, `budget_set`, `can_budget`, `payees`, `payments` |
+| `PUT /api/phone/budget` | a category | `{ category, amount }`, null for automatic → the category |
+| `PUT /api/phone/keep` | Settings | `{ keep }` → the month |
 | `GET /api/phone/kept?months=` | Kept | `total`, `average`, `goal`, `months` (month, label, kept, partial, projected) |
-| `GET /api/phone/statement?month=` | a month | `pay`, `bills`, `spending`, `kept`, `goal`, `partial`, `projected` |
+| `GET /api/phone/statement?month=` | a month | `pay`, `bills`, `spending`, `kept`, `goal`, `partial`, `projected`, `from_savings` |
 | `GET /api/phone/questions` | Questions | `items`: id, kind, title, detail, `choices` (id, label, primary) |
 | `POST /api/phone/answer` | Questions | `{ id, choice }` → the questions left |
 | `GET /api/phone/search?q=` | search | payments matching a payee or an amount, newest first |
-| `GET /api/payment?id=`, `PUT /api/transactions/:id/category` | a payment | as the web uses them |
+| `GET /api/payment?id=`, `PUT /api/transactions/:id/category`, `PUT /api/payment/one-off` | a payment | as the web uses them |
 
 Categories go out with an SF Symbol name (`cart`, `fork.knife`, `bicycle`…) chosen on the server, so a new category
 never renders blank on an old phone. Amounts are numbers in euros; dates are ISO; the phone formats both.
 
-### Sign-in (not in the first version)
+### Sign-in (built, Google, decided §8)
 
 Locally the server acts as its admin (here the demo person), which is enough to build against. A real install signs
-in with Google. The plan for the phone: open `/auth/google?client=ios` in `ASWebAuthenticationSession`; the callback
-redirects to `ebby://signed-in#token=…` instead of setting a cookie; the phone keeps the token in the Keychain and
-sends `Authorization: Bearer`. The server checks a bearer token exactly like the session cookie (same table, same
-hash) and skips the Origin check for it, since a bearer header can't be sent by another site. That's additive: no
-migration, no setting.
+in with Google: the phone opens `/auth/google?app=ios` in the system's sign-in sheet (`ASWebAuthenticationSession`,
+private, so no other app's cookies); the same flow ends at `ebby://signed-in#token=…` instead of setting a cookie;
+the phone keeps the token in the Keychain, per server, and sends `Authorization: Bearer`. The server checks a bearer
+token exactly like the session cookie (same table, same hash) and skips the Origin check for it, since a bearer
+header can't be sent by another site. Sign out ends that session on the server. Additive: no migration, no setting.
+A session lasts 30 days like the web's, so the phone asks again monthly; a longer life for app sessions is a
+one-line change if that's too often.
 
 ## 7. Build order
 
 1. **This pull request.** The plan, the module map, `modules/phone/` reads (month, bills, spending, category, kept,
-   statement, questions, search) with schemas and snapshots, the bill questions with one answer stored in meta,
-   and the SwiftUI app with the three tabs and the sheets, run against a local demo server.
-2. Sign-in from the phone (bearer tokens, the `ebby://` callback). Then TestFlight.
-3. One-offs in Questions and in Kept, once the shape of #46 is decided.
+   statement, questions, search) with schemas and snapshots, questions with their answers stored, one-offs (it
+   includes and supersedes #46), bills apart from subscriptions, budgets per category, sign-in with Google, the demo
+   set up with its bills, the TestFlight workflow, and the SwiftUI app run against a local demo server.
+2. **TestFlight** for the people on each install, from a `staging` branch like Ember's
+   (`.github/workflows/testflight.yml`). Before the first run the maintainer adds an app record for
+   `com.thanasis.ebby` in App Store Connect and three repository secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+   `ASC_KEY_P8_BASE64` (the same kind of App Store Connect API key Ember uses). Then the first round of testing.
+3. Greek copy, after that first round.
 4. Look-alike matching for bills (ΙRΙS-Δ.Ε.Η. = ΔΕΗ) and "usually" from real charges; due dates from history.
 5. Connecting a bank from the phone: Enable Banking's redirect through `ASWebAuthenticationSession`.
 6. Push: the cool-down alerts and "a bill is late" as APNs, beside the web push.
-7. Freelancers: months without a payday, runway, a tax share.
-8. A widget: "€254 left · €85 a day".
+7. Freelancers: pay months by calendar month when there's no payday, runway, a tax share. After the first release.
+8. Couples: a shared account in two people's data, so each sees their half. Later.
+9. A widget: "€254 left · €85 a day".
 
-## 8. Open questions for the maintainer
+## 8. Decisions
 
-1. **One-offs:** `one_off text` (null, `savings`, `pay`, `no`) instead of `from_savings boolean`, before #46 merges?
-   (Recommended; §3.)
-2. **"Bills" for every fixed and chosen cost?** The app calls both kinds bills and doesn't tell them apart. The gym
-   is a bill to the person even if they chose it. OK to merge the words on the phone, keeping `kind` on the server?
-   (The findings' C6 argues the opposite for alerts: must-pay vs chosen. The phone could sort by it later without a
-   second word.)
-3. **Rent in the demo is spending** (housing), and the demo has only one fixed cost. Should `demo-seed` make rent,
-   power and the phone bills fixed costs, so the demo shows what a set-up person sees? The first version asks
-   about them in Questions instead, which also shows the flow.
-4. **The goal:** the phone shows one setting, "keep each month". Budgets per category stay automatic and aren't
-   shown. Is hiding them right, or do some people need them?
-5. **Sign-in:** bearer tokens through the Google flow (§6), or a pairing code from the web's Settings like Ember's?
-   The code is simpler for friends on a self-hosted install.
-6. **Where it ships:** the App Store (one app that points at any install's address), or TestFlight for the people
-   on each install? An address field on first launch suits self-hosting.
-7. **Couples:** a shared account is in two people's data. Out of scope here, but should the server learn "this
-   account is shared" so each person sees half?
-8. **Freelancers:** months without a payday need the server to cut months by calendar and average income. Worth
-   doing before the App Store, or after?
-9. **Language:** the app is in English for now. Greek copy for Greek phones before release?
-10. **The "bills" category** (power, water, phone) is labelled "Utilities & phone" on the phone, so it isn't read as
-    the Bills screen. Rename it on the server and the web too, or keep the label phone-only?
+The maintainer answered the open questions on 20 Dec 2026.
+
+1. **One-offs: three-way.** `one_off text` (null, `savings`, `pay`, `no`), built here on top of #46's work, which this
+   pull request includes and supersedes (§3).
+2. **Bills apart from subscriptions.** Must-pay costs (rent, power, insurance) are "Bills"; chosen ones (the gym,
+   streaming, software) are "Subscriptions & memberships", from the server's existing `kind` (fixed or chosen).
+3. **Demo data: set up.** `demo-seed` makes rent, power and the phone fixed costs, so the demo shows a set-up person.
+4. **Budgets: shown, deeper in.** "Keep each month" stays the one goal on top (Settings). A category's page shows
+   its budget and can set it; until set it's automatic, and the automatic split shares what's left.
+5. **Sign-in: Google**, with bearer tokens through the existing flow (§6). No pairing code.
+6. **Shipping: TestFlight only**, for the people on each install (§7.2). The workflow is written; the App Store
+   Connect secrets are the maintainer's to add.
+7. **Couples: later** (§7.8).
+8. **Freelancers and calendar months: after the first release** (§7.7).
+9. **Language: English for now**, Greek after the first round of testing.
+10. **The `bills` category is "Utilities & phone" everywhere**: server, web and phone. The stored id stays `bills`, so
+    rules, history, the web's sorter and its icon registry still find it.
+
+### Still open
+
+- **App sessions last 30 days**, like the web's. Longer for the phone?
+- **Kept's extra pay line** (the 14-salary bonuses on their own line) isn't built yet.
