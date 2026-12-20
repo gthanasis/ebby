@@ -30,17 +30,23 @@ struct QuestionsView: View {
 
     private func card(_ q: Question) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(Money.whole(q.amount) + " a month")
+            // A one-off is one payment; the rest come back every month.
+            Text(q.kind == "one_off" ? Money.whole(q.amount) : Money.whole(q.amount) + " a month")
                 .font(.title2.weight(.semibold))
                 .monospacedDigit()
             Text(q.title).font(.headline)
             Text(q.detail).font(.subheadline).foregroundStyle(.secondary)
-            HStack {
+            // Two answers sit side by side; three are stacked, full width, so none wraps.
+            let layout = q.choices.count > 2 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+            layout {
                 ForEach(q.choices) { c in
+                    let wide = q.choices.count > 2
                     if c.primary {
-                        Button(c.label) { Task { await answer(q, c) } }.buttonStyle(.borderedProminent)
+                        Button { Task { await answer(q, c) } } label: { Text(c.label).frame(maxWidth: wide ? .infinity : nil) }
+                            .buttonStyle(.borderedProminent)
                     } else {
-                        Button(c.label) { Task { await answer(q, c) } }.buttonStyle(.bordered)
+                        Button { Task { await answer(q, c) } } label: { Text(c.label).frame(maxWidth: wide ? .infinity : nil) }
+                            .buttonStyle(.bordered)
                     }
                 }
             }

@@ -14,8 +14,11 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Amount", value: $keep, format: .currency(code: "EUR").precision(.fractionLength(0)))
-                        .keyboardType(.numberPad)
+                    HStack {
+                        TextField("Amount", value: $keep, format: .number.precision(.fractionLength(0)).grouping(.never))
+                            .keyboardType(.numberPad)
+                        Text("€").foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Keep each month")
                 } footer: {

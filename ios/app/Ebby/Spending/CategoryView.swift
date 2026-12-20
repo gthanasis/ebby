@@ -21,6 +21,7 @@ struct CategoryView: View {
                                 Text("Budget").foregroundStyle(.primary)
                             }
                         }
+                        .tint(.primary)
                     } footer: {
                         Text(c.budgetSet ? "Set by you. The rest of the month's money is shared among the other categories."
                                          : "Automatic: a share of what's left after bills and what you keep.")
@@ -79,10 +80,14 @@ private struct BudgetSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Amount", value: $amount, format: .currency(code: "EUR").precision(.fractionLength(0)))
-                        .keyboardType(.numberPad)
-                        .focused($focused)
-                        .font(.largeTitle.weight(.semibold))
+                    // A plain number: a currency format rewrites the field on every key.
+                    HStack {
+                        TextField("Amount", value: $amount, format: .number.precision(.fractionLength(0)).grouping(.never))
+                            .keyboardType(.numberPad)
+                            .focused($focused)
+                        Text("€").foregroundStyle(.secondary)
+                    }
+                    .font(.largeTitle.weight(.semibold))
                 } header: {
                     Text("\(c.category.label) each month")
                 } footer: {
