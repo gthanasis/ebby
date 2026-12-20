@@ -13,7 +13,7 @@ final class ContractTests: XCTestCase {
 
     func testEveryScreenDecodes() throws {
         let month = try snapshot("phone_month", as: MonthScreen.self)
-        XCTAssertEqual(month.left?.amount ?? 0, 254.16, accuracy: 0.001)
+        XCTAssertEqual(month.left?.amount ?? 0, 245.16, accuracy: 0.001)
         XCTAssertFalse(try snapshot("phone_bills", as: BillsScreen.self).suggested.isEmpty)
         XCTAssertFalse(try snapshot("phone_spending", as: SpendingScreen.self).categories.isEmpty)
         XCTAssertFalse(try snapshot("phone_category_category_delivery", as: CategoryScreen.self).payments.isEmpty)

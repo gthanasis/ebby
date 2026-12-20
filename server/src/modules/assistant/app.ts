@@ -37,7 +37,8 @@ export const OUT_OF_REACH = [
   "POST /api/sync", "POST /api/sync/live", "POST /api/auth/start", "POST /api/auth/complete",
   // The iPhone app's screens: the same numbers as the reads above, shaped for the phone.
   "GET /api/phone/month", "GET /api/phone/bills", "GET /api/phone/spending", "GET /api/phone/category", "GET /api/phone/kept",
-  "GET /api/phone/statement", "GET /api/phone/questions", "POST /api/phone/answer", "GET /api/phone/search", "GET /api/phone/categories",
+  "GET /api/phone/statement", "GET /api/phone/questions", "POST /api/phone/answer", "PUT /api/phone/budget", "PUT /api/phone/keep", "GET /api/phone/search",
+  "GET /api/phone/categories",
 ];
 
 const reads = READS.map(routeMatcher);

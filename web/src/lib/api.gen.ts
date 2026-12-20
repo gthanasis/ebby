@@ -494,6 +494,9 @@ export interface PhoneCategoryMonth {
   total: number;
   count: number;
   usual: number;
+  budget: number | null;
+  budget_set: boolean;
+  can_budget: boolean;
   payees: {
     name: string;
     amount: number;

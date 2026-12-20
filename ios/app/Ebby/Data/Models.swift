@@ -86,9 +86,26 @@ struct CategoryScreen: Codable, Hashable {
     let total: Double
     let count: Int
     let usual: Double
+    /// What the plan gives the category this month: automatic unless budgetSet.
+    let budget: Double?
+    let budgetSet, canBudget: Bool
     let payees: [Payee]
     let payments: [Payment]
 }
+
+struct NewBudget: Encodable, Hashable {
+    let category: String
+    let amount: Double?
+    /// null, not left out: null gives the category back to the automatic split.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(category, forKey: .category)
+        try c.encode(amount, forKey: .amount)
+    }
+    private enum CodingKeys: String, CodingKey { case category, amount }
+}
+
+struct NewKeep: Encodable, Hashable { let keep: Double }
 
 struct KeptScreen: Codable, Hashable {
     struct Month: Codable, Hashable, Identifiable {

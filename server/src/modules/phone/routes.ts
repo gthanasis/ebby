@@ -8,6 +8,7 @@ import { CATEGORIES } from "../../shared/categories.js";
 import { body, fail, int } from "../../shared/http.js";
 import { thisMonth } from "../../shared/months.js";
 import { toPhoneCategories } from "./converters.js";
+import { setBudget, setKeep } from "../plan/service.js";
 import { answer, openQuestions } from "./questions.js";
 import { billsOf, categoryOf, keptOf, month, search, spendingOf, statementOf } from "./service.js";
 
@@ -41,6 +42,25 @@ export function routes(app: Hono) {
     if (!(category in CATEGORIES)) fail(400, "Unknown category");
     const key = monthParam(c.req.query("month"));
     return c.json(await db.connect((conn) => categoryOf(conn, category, key)));
+  });
+
+  // One category's monthly budget, set by hand; null gives it back to the automatic split.
+  app.put("/api/phone/budget", async (c) => {
+    const b = await body(c, z.object({ category: z.string(), amount: z.number().positive().nullable() }));
+    if (!CATEGORIES[b.category]?.[2]) fail(400, "Only a spending category has a budget");
+    return c.json(await db.connect(async (conn) => {
+      await setBudget(conn, b.category, b.amount);
+      return categoryOf(conn, b.category, thisMonth());
+    }));
+  });
+
+  // The one goal on top: what to keep each month. Budgets follow it unless set by hand.
+  app.put("/api/phone/keep", async (c) => {
+    const b = await body(c, z.object({ keep: z.number().min(0) }));
+    return c.json(await db.connect(async (conn) => {
+      await setKeep(conn, b.keep);
+      return month(conn);
+    }));
   });
 
   app.get("/api/phone/kept", async (c) => {

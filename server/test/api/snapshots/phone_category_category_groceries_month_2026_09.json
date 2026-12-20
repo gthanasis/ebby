@@ -1,5 +1,8 @@
 {
  "body": {
+  "budget": 408,
+  "budget_set": false,
+  "can_budget": true,
   "category": {
    "id": "groceries",
    "label": "Groceries",

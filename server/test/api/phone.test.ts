@@ -110,6 +110,35 @@ describe("the phone", () => {
     }));
   });
 
+  it("a budget set on a category stays, and the automatic split shares the rest", async () => {
+    const put = (category: string, amount: number | null) =>
+      api.request("/api/phone/budget", { method: "PUT", body: JSON.stringify({ category, amount }), headers: { Origin: "http://localhost" } });
+    const before = await api.json("/api/phone/category?category=groceries");
+    const plan = async () => (await api.json("/api/plan")).plan.budgets as Record<string, number>;
+    const total = Object.values(await plan()).reduce((a, b) => a + b, 0);
+    expect([before.budget_set, before.can_budget]).toEqual([false, true]);
+    const set = await (await put("groceries", 500)).json();
+    expect([set.budget, set.budget_set]).toEqual([500, true]);
+    const after = await plan();
+    expect(after.groceries).toBe(500);
+    // The month's money to spend is the same; the other categories gave up what groceries took.
+    expect(Object.values(after).reduce((a, b) => a + b, 0)).toBeCloseTo(total, 0);
+    const back = await (await put("groceries", null)).json();
+    expect(back.budget_set).toBe(false);
+    expect((await put("income", 100)).status).toBe(400);
+    expect((await put("groceries", 99999)).status).toBe(400);
+  });
+
+  it("what to keep each month is the goal on top, and moves what's left to spend", async () => {
+    const put = (keep: number) => api.request("/api/phone/keep", { method: "PUT", body: JSON.stringify({ keep }), headers: { Origin: "http://localhost" } });
+    const before = await api.json("/api/phone/month");
+    const m = await (await put((before.kept.goal ?? 0) + 100)).json();
+    expect(m.kept.goal).toBe((before.kept.goal ?? 0) + 100);
+    expect(m.left.amount).toBeCloseTo(before.left.amount - 100, 0);
+    expect((await put(99999)).status).toBe(400);
+    await put(before.kept.goal ?? 0);
+  });
+
   it("answers to no question, or not one of the choices, are refused", async () => {
     expect((await answer("bill:Vodafone", "yes")).status).toBe(404);  // answered already
     const open = (await questions())[0];

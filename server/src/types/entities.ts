@@ -44,6 +44,8 @@ export interface Plan {
   split: "auto" | "custom";
   /** Monthly budget per spending category. */
   budgets: Record<string, number>;
+  /** Budgets a person set for one category. An automatic split keeps these and shares the rest among the others. */
+  set?: Record<string, number>;
   /** A working limit for a pay month (YYYY-MM) on the way down to the plan. */
   limits: Record<string, number>;
 }

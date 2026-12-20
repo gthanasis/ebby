@@ -117,7 +117,7 @@ private struct MonthContent: View {
             }
         } else {
             Hero(caption: "Spent this month", number: Money.whole(m.spent),
-                 sentence: "Set what to keep each month on the web, and ebby works out what's left to spend.")
+                 sentence: "Set up your pay on the web, and ebby works out what's left to spend.")
         }
     }
 

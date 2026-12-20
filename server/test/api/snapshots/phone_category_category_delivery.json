@@ -1,5 +1,8 @@
 {
  "body": {
+  "budget": 301,
+  "budget_set": false,
+  "can_budget": true,
   "category": {
    "id": "delivery",
    "label": "Delivery",

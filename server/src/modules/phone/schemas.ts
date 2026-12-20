@@ -70,8 +70,11 @@ export const PhonePayment = z.strictObject({
   id: z.string(), date: z.string(), name: z.string(), amount: z.number(), category: PhoneCategory,
 });
 
+/** A category in a pay month. budget: what the plan gives it this month, automatic unless budget_set (set by hand).
+ * can_budget: a spending category with a plan to put it in. */
 export const PhoneCategoryMonth = z.strictObject({
   month: z.string(), category: PhoneCategory, total: z.number(), count: z.number(), usual: z.number(),
+  budget: z.number().nullable(), budget_set: z.boolean(), can_budget: z.boolean(),
   payees: z.array(z.strictObject({ name: z.string(), amount: z.number(), count: z.number() })),
   payments: z.array(PhonePayment),
 });
@@ -117,6 +120,8 @@ export const responses = {
   "GET /api/phone/statement": PhoneStatement,
   "GET /api/phone/questions": PhoneQuestions,
   "POST /api/phone/answer": PhoneQuestions,
+  "PUT /api/phone/budget": PhoneCategoryMonth,
+  "PUT /api/phone/keep": PhoneMonth,
   "GET /api/phone/search": PhoneSearch,
   "GET /api/phone/categories": z.array(PhoneCategory),
 };

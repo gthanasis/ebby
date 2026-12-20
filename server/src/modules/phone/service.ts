@@ -9,13 +9,14 @@ import * as db from "../../shared/db.js";
 import type { Conn } from "../../shared/db.js";
 import * as accountsRepo from "../../shared/ledger/accounts.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
+import { CATEGORIES } from "../../shared/categories.js";
 import { CASH_ACCOUNT } from "../../shared/constants.js";
 import { localToday, monthBounds, shift, thisMonth } from "../../shared/months.js";
 import { PyDate, pyRound, sorted, sum } from "../../shared/utils/python.js";
 import type { Commitment } from "../commitments/converters.js";
 import { commitmentsView, fixedMonth } from "../commitments/service.js";
 import { kept as keptMonths } from "../plan/kept.js";
-import { getPlan } from "../plan/service.js";
+import { budgetsFor, getPlan } from "../plan/service.js";
 import { todayView } from "../plan/today.js";
 import * as spending from "../spending/service.js";
 import { sn } from "../spending/services.js";
@@ -97,8 +98,11 @@ export async function categoryOf(conn: Conn, category: string, key: string) {
   const [a, b] = spending.bounds("month", off);
   const today = localToday();
   const rows = a.n <= today.n ? (await spending.rows(conn, a, b.n < today.n ? b : today)).filter((r) => r.category === category) : [];
+  const plan = await getPlan(conn);
+  const budget = plan && CATEGORIES[category]?.[2] ? budgetsFor(plan, c.key)[category] ?? null : null;
   return {
     month: c.key, category: toPhoneCategory(category), total: c.total, count: c.count, usual: c.usual_month,
+    budget, budget_set: plan?.set?.[category] != null, can_budget: plan != null && Boolean(CATEGORIES[category]?.[2]),
     payees: c.services.map((s) => ({ name: s.name, amount: s.spent, count: s.count })),
     payments: sorted(rows, (r) => [r.date, r.id], true).map((r) => ({
       id: r.id, date: r.date, name: r.name, amount: r.amount, category: toPhoneCategory(r.category),
