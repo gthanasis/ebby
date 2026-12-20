@@ -14,11 +14,8 @@ const SYMBOLS: Record<string, string> = {
   income: "arrow.down.circle", transfer: "arrow.left.arrow.right", investments: "chart.line.uptrend.xyaxis", card_payment: "creditcard",
 };
 
-// On the phone a bill is a payment taken out before spending, so the spending category of the same name needs another.
-const LABELS: Record<string, string> = { bills: "Utilities & phone" };
-
 export function toPhoneCategory(id: string) {
-  const label = LABELS[id] ?? (CATEGORIES[id] ?? [id])[0];
+  const label = (CATEGORIES[id] ?? [id])[0];
   return { id, label, symbol: SYMBOLS[id] ?? "circle" };
 }
 

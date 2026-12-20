@@ -59,7 +59,7 @@ const CATEGORIES: [string, string, string, boolean][] = [
   ["groceries", "Groceries", "mdi:cart-outline", true], ["eating_out", "Eating out", "mdi:silverware-fork-knife", true],
   ["delivery", "Delivery", "mdi:moped-outline", true], ["coffee_bars", "Coffee & bars", "mdi:coffee-outline", true],
   ["car", "Car & transport", "mdi:car-outline", true], ["subscriptions", "Subscriptions & tech", "mdi:laptop", true],
-  ["shopping", "Shopping", "mdi:shopping-outline", true], ["bills", "Bills", "mdi:file-document-outline", true],
+  ["shopping", "Shopping", "mdi:shopping-outline", true], ["bills", "Utilities & phone", "mdi:file-document-outline", true],
   ["housing", "Rent & home", "mdi:home-outline", true], ["loans", "Loans & mortgage", "mdi:bank-transfer-out", true],
   ["insurance", "Insurance", "mdi:shield-check-outline", true], ["health", "Health & fitness", "mdi:heart-pulse", true],
   ["personal_care", "Personal care", "mdi:content-cut", true], ["travel", "Travel", "mdi:airplane", true],
