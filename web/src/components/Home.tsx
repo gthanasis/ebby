@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { liveSync, patchGoal, saveSettings, setMonthLimit, startSync, useApi, type Home, type PayArrival, type PaydayGuess, type PayWait, type Status, type TodayMonth } from "../lib/api";
+import { liveSync, paidFromSavings, patchGoal, saveSettings, setMonthLimit, startSync, useApi, type Home, type PayArrival, type PaydayGuess, type PayWait, type Status, type TodayMonth } from "../lib/api";
 import { useAction } from "../lib/action";
 import { ago, dayLabel, euroRound, monthLabel, ordinal, shiftMonth } from "../lib/format";
 import { hrefFor, type ScreenProps } from "./App";
+import { useOpenPayment } from "./PaymentSheet";
 import { FixedList } from "./Spending";
 import { Card, CardHeader, Icon } from "./ui";
 
@@ -54,6 +55,7 @@ export function HomeScreen({ byId, version, status, onSync }: ScreenProps & { st
           {data.pay_arrived && <PayArrived pay={data.pay_arrived} />}
           {m.ideal ? (
             <>
+              {m.savings_suggest[0] && <SavingsNudge p={m.savings_suggest[0]} m={m} byId={byId} onDone={reload} />}
               <MonthCard m={m} waiting={!!data.pay_waiting} />
               <GoalCard m={m} byId={byId} waiting={!!data.pay_waiting} onChanged={reload} />
             </>
@@ -84,6 +86,30 @@ function PaydayNudge({ guess, onDone }: { guess: PaydayGuess; onDone: () => void
         <a className="chip" href={hrefFor({ page: "settings", section: "payday" })}>Another day</a>
         <button className="chip" disabled={busy} onClick={() => save({ payday_dismissed: true })}>Not now</button>
       </div>
+    </Card>
+  );
+}
+
+/** A big payment made just as about as much came out of savings: asks whether savings paid for it, so it can leave the
+ * month's budget while staying spending. */
+function SavingsNudge({ p, m, byId, onDone }: { p: TodayMonth["savings_suggest"][number]; m: TodayMonth; byId: ScreenProps["byId"]; onDone: () => void }) {
+  const { busy, error, run } = useAction();
+  const answer = (yes: boolean) => run(() => paidFromSavings(p.id, yes).then(onDone));
+  return (
+    <Card>
+      <div className="status" style={{ marginTop: 0 }}>
+        <Icon icon="mdi:piggy-bank-outline" />
+        <div>
+          <b>Paid from savings?</b>
+          <p className="num">{euroRound(p.amount)} to {p.name} on {SHORT.format(at(p.date))}, just as {euroRound(p.moved)} came out of {p.account}.
+            If that paid for it, it stays in {byId[p.category]?.label ?? p.category} but leaves {monthLabel(m.month).split(" ")[0]}'s budget.</p>
+        </div>
+      </div>
+      <div className="row-actions">
+        <button className="btn" disabled={busy} onClick={() => answer(true)}>From savings</button>
+        <button className="chip" disabled={busy} onClick={() => answer(false)}>No, it's this month's</button>
+      </div>
+      {error && <div className="error">{error}</div>}
     </Card>
   );
 }
@@ -145,6 +171,7 @@ const STATE = {
 /** This month so far: used and left, the runway to payday, and the one number to live by from today. */
 function MonthCard({ m, waiting }: { m: TodayMonth; waiting: boolean }) {
   const s = standing(m, waiting);
+  const open = useOpenPayment();
   const name = monthLabel(m.month).split(" ")[0];
   const days = s.daysLeft === 1 ? "1 day" : `${s.daysLeft} days`;
   return (
@@ -174,6 +201,14 @@ function MonthCard({ m, waiting }: { m: TodayMonth; waiting: boolean }) {
               {s.state === "ok" ? `. You've been spending about ${euroRound(s.usual)} a day, so there's room.` : `, against the ${euroRound(s.usual)} a day you've been spending.`}</em></>
         )}
       </div>
+      {m.from_savings.map((p) => (
+        <button key={p.id} className="part" onClick={() => open(p.id)}>
+          <span className="ricon"><Icon icon="mdi:piggy-bank-outline" /></span>
+          <span className="t"><b>{p.name}</b><span className="muted small">Paid from savings, not counted above</span></span>
+          <span className="amt num excluded">{euroRound(p.amount)}</span>
+          <Icon icon="mdi:chevron-right" />
+        </button>
+      ))}
     </Card>
   );
 }

@@ -180,6 +180,7 @@ export interface Transactions {
   date: string;
   description: string;
   duplicate_of: string | null;
+  from_savings: boolean | null;
   id: string;
   mcc: string | null;
   merchant: string;

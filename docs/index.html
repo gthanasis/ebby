@@ -425,7 +425,7 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
     <p>Whatever you start from, you can go all the way down: period, category, payee, payment. Highlights open what they
       talk about, and every payment row opens the same sheet. The sheet shows the day you paid, the day the bank booked
       it when that's different, and the account. It's also where you change the payment's category, link it to a fixed
-      cost, or tell the assistant something about it.</p>
+      cost, say it was paid from savings, or tell the assistant something about it.</p>
     <p>The <b>Fixed</b> tab lists your fixed costs for the period, paid or still due, then the subscriptions that aren't one
       yet. Payments to fixed costs carry a <em>Fixed</em> tag in every list and are left out of the day's spending.</p>
   </div>
@@ -490,6 +490,11 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
     </ul>
     <p>Each category also gets a pace in Spending: <em>fine</em>, <em>ahead</em> or <em>over</em>, with a plain-words line
       about the habit behind it. The year view puts every month side by side.</p>
+    <p><b>Paid from savings.</b> A big one-off bought with money you'd put aside, like a bike paid for with a transfer
+      out of your savings account, shouldn't sink the month it lands in. In the payment's sheet, set <em>Paid from</em> to
+      <em>Savings</em>: it stays spending in its category, in Spending and in the year, but leaves the month's budget, its
+      pace and its alerts. Overview lists it under the month as not counted. When a payment of €150 or more comes the day
+      about as much moved out of a savings account, or the day after, Overview asks whether savings paid for it.</p>
   </div>
 </section>
 
