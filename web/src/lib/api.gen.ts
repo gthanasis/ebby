@@ -266,6 +266,22 @@ export interface TodayMonth {
     usual: number;
     count: number;
   }[];
+  from_savings: {
+    id: string;
+    date: string;
+    amount: number;
+    category: string;
+    name: string;
+  }[];
+  savings_suggest: {
+    id: string;
+    date: string;
+    amount: number;
+    category: string;
+    name: string;
+    account: string;
+    moved: number;
+  }[];
 }
 export interface FixedMonth {
   items: FixedItem[];
@@ -1132,4 +1148,10 @@ export interface Payment {
     name: string;
   }[];
   named: boolean;
+  from_savings: boolean;
+  savings_move: {
+    account: string;
+    amount: number;
+    date: string;
+  } | null;
 }
