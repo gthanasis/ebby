@@ -1,17 +1,7 @@
 {
  "body": {
-  "bills": 0,
+  "bills": 753,
   "categories": [
-   {
-    "amount": 650,
-    "category": {
-     "id": "housing",
-     "label": "Rent & home",
-     "symbol": "house"
-    },
-    "count": 1,
-    "usual": 650
-   },
    {
     "amount": 289.14,
     "category": {
@@ -31,16 +21,6 @@
     },
     "count": 9,
     "usual": 430.62
-   },
-   {
-    "amount": 140,
-    "category": {
-     "id": "bills",
-     "label": "Utilities & phone",
-     "symbol": "doc.text"
-    },
-    "count": 4,
-    "usual": 140
    },
    {
     "amount": 124.43,
@@ -113,6 +93,16 @@
     "usual": 55
    },
    {
+    "amount": 37,
+    "category": {
+     "id": "bills",
+     "label": "Utilities & phone",
+     "symbol": "doc.text"
+    },
+    "count": 2,
+    "usual": 37
+   },
+   {
     "amount": 23.99,
     "category": {
      "id": "personal_care",
@@ -123,15 +113,15 @@
     "usual": 0
    }
   ],
-  "count": 73,
+  "count": 70,
   "end": "2026-09-25",
   "month": "2026-09",
   "next_month": "2026-10",
   "partial": false,
   "prev_month": "2026-08",
   "start": "2026-08-25",
-  "total": 1835.77,
-  "usual": 2135.26
+  "total": 1082.77,
+  "usual": 1382.26
  },
  "status": 200
 }

@@ -1,6 +1,6 @@
 {
  "body": {
-  "committed": 45.0,
+  "committed": 807,
   "extra_pay": [],
   "goals": [
    {
@@ -21,7 +21,7 @@
      {
       "category": "subscriptions",
       "detail": "charged monthly",
-      "monthly": 61.0,
+      "monthly": 61,
       "text": "Pause ΔΕΗ until then"
      }
     ],
@@ -29,9 +29,9 @@
     "kind": "buy",
     "monthly": 137.61,
     "name": "Lisbon in March",
-    "price": 900.0,
-    "remaining": 660.0,
-    "saved": 240.0,
+    "price": 900,
+    "remaining": 660,
+    "saved": 240,
     "target_date": "2027-03-15",
     "weekly": 31.64,
     "weeks_left": 21
@@ -54,13 +54,13 @@
      {
       "category": "subscriptions",
       "detail": "charged monthly",
-      "monthly": 61.0,
+      "monthly": 61,
       "text": "Pause ΔΕΗ until then"
      },
      {
       "category": "subscriptions",
       "detail": "charged monthly",
-      "monthly": 45.0,
+      "monthly": 45,
       "text": "Pause Gym Fitness Athletic until then"
      },
      {
@@ -74,15 +74,15 @@
     "kind": "save",
     "monthly": 258.74,
     "name": "Safety net",
-    "price": 4500.0,
-    "remaining": 2550.0,
-    "saved": 1950.0,
+    "price": 4500,
+    "remaining": 2550,
+    "saved": 1950,
     "target_date": "2027-08-16",
     "weekly": 59.5,
     "weeks_left": 43
    }
   ],
-  "left": 1958.65,
+  "left": 1196.65,
   "monthly": 396.35,
   "save_monthly": {
    "accounts": [
@@ -102,15 +102,15 @@
     }
    ],
    "payday": {
-    "amount": 2400.0,
+    "amount": 2400,
     "date": "2026-09-25"
    },
-   "saved": 0.0,
+   "saved": 0,
    "since": "2026-09-25",
-   "target": 0.0
+   "target": 0
   },
   "suggestion": null,
-  "take_home": 2400.0
+  "take_home": 2400
  },
  "status": 200
 }

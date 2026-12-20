@@ -5,12 +5,6 @@
   "can_prev": true,
   "categories": [
    {
-    "category": "housing",
-    "count": 1,
-    "spent": 650,
-    "usual": 650
-   },
-   {
     "category": "delivery",
     "count": 15,
     "spent": 319.59,
@@ -27,12 +21,6 @@
     "count": 8,
     "spent": 163.2,
     "usual": 313.89
-   },
-   {
-    "category": "bills",
-    "count": 3,
-    "spent": 122,
-    "usual": 103
    },
    {
     "category": "coffee_bars",
@@ -71,13 +59,19 @@
     "usual": 0
    },
    {
+    "category": "bills",
+    "count": 1,
+    "spent": 19,
+    "usual": 0
+   },
+   {
     "category": "shopping",
     "count": 1,
     "spent": 16.65,
     "usual": 96.58
    }
   ],
-  "count": 65,
+  "count": 62,
   "days": [
    {
     "date": "2026-09-25",
@@ -105,7 +99,7 @@
    },
    {
     "date": "2026-10-01",
-    "spent": 677.29
+    "spent": 27.29
    },
    {
     "date": "2026-10-02",
@@ -113,7 +107,7 @@
    },
    {
     "date": "2026-10-03",
-    "spent": 99.95
+    "spent": 57.95
    },
    {
     "date": "2026-10-04",
@@ -125,7 +119,7 @@
    },
    {
     "date": "2026-10-06",
-    "spent": 86.95
+    "spent": 25.95
    },
    {
     "date": "2026-10-07",
@@ -195,7 +189,35 @@
   "elapsed": 26,
   "end": "2026-10-22",
   "explanation": null,
-  "fixed": [],
+  "fixed": [
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-10-06",
+    "id": "demo-alpha-current:demo-478",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-10-03",
+    "id": "demo-alpha-current:demo-471",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-10-01",
+    "id": "demo-alpha-current:demo-460",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   }
+  ],
   "highlights": [
    {
     "category": "delivery",
@@ -222,27 +244,13 @@
     "usual_count": 16
    },
    {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-10-01",
-    "id": "demo-alpha-current:demo-460",
-    "kind": "payment",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
-   },
-   {
-    "average": 261.33,
-    "kind": "weekday",
-    "overall": 65.56,
-    "weekday": 3
-   },
-   {
     "days": 1,
     "kind": "nospend",
     "of": 26
    }
   ],
   "key": "2026-10",
-  "last": 1691.16,
+  "last": 938.16,
   "last_key": "2026-09",
   "length": 28,
   "off": 0,
@@ -480,13 +488,6 @@
     "name": "Card · fast food"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-10-06",
-    "id": "demo-alpha-current:demo-478",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 14.92,
     "category": "delivery",
     "date": "2026-10-06",
@@ -520,13 +521,6 @@
     "date": "2026-10-04",
     "id": "demo-alpha-current:demo-473",
     "name": "efood"
-   },
-   {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-10-03",
-    "id": "demo-alpha-current:demo-471",
-    "name": "Cosmote"
    },
    {
     "amount": 31.1,
@@ -597,13 +591,6 @@
     "date": "2026-10-02",
     "id": "demo-alpha-current:demo-463",
     "name": "Fournos Georgiou"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-10-01",
-    "id": "demo-alpha-current:demo-460",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 10.72,
@@ -707,7 +694,7 @@
   "range": "month",
   "start": "2026-09-25",
   "today": "2026-10-20",
-  "total": 1704.49,
+  "total": 951.49,
   "trend": [
    {
     "key": "2026-04",
@@ -719,41 +706,41 @@
     "key": "2026-05",
     "off": -5,
     "start": "2026-04-24",
-    "total": 2148.49
+    "total": 1395.49
    },
    {
     "key": "2026-06",
     "off": -4,
     "start": "2026-05-25",
-    "total": 2037.37
+    "total": 1284.37
    },
    {
     "key": "2026-07",
     "off": -3,
     "start": "2026-06-25",
-    "total": 2122.02
+    "total": 1369.02
    },
    {
     "key": "2026-08",
     "off": -2,
     "start": "2026-07-24",
-    "total": 2884.12
+    "total": 2131.12
    },
    {
     "key": "2026-09",
     "off": -1,
     "start": "2026-08-25",
-    "total": 1835.77
+    "total": 1082.77
    },
    {
     "key": "2026-10",
     "off": 0,
     "start": "2026-09-25",
-    "total": 1704.49
+    "total": 951.49
    }
   ],
-  "usual": 1857.16,
-  "usual_full": 2122.02
+  "usual": 1104.16,
+  "usual_full": 1369.02
  },
  "status": 200
 }

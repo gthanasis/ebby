@@ -33,7 +33,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -19.0,
+    "amount": -19,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -153,7 +153,7 @@
    },
    {
     "account_name": "Revolut EUR",
-    "amount": -25.0,
+    "amount": -25,
     "booked": null,
     "category": "people",
     "commitment_id": null,
@@ -183,7 +183,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -45.0,
+    "amount": -45,
     "booked": null,
     "category": "health",
     "commitment_id": null,
@@ -438,7 +438,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -40.0,
+    "amount": -40,
     "booked": null,
     "category": "cash",
     "commitment_id": null,
@@ -528,10 +528,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -61.0,
+    "amount": -61,
     "booked": null,
     "category": "bills",
-    "commitment_id": null,
+    "commitment_id": 2,
     "currency": "EUR",
     "date": "2026-10-06",
     "description": "ΔΕΗ",
@@ -663,10 +663,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -42.0,
+    "amount": -42,
     "booked": null,
     "category": "bills",
-    "commitment_id": null,
+    "commitment_id": 3,
     "currency": "EUR",
     "date": "2026-10-03",
     "description": "COSMOTE",
@@ -798,10 +798,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -650.0,
+    "amount": -650,
     "booked": null,
     "category": "housing",
-    "commitment_id": null,
+    "commitment_id": 1,
     "currency": "EUR",
     "date": "2026-10-01",
     "description": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ",
@@ -933,7 +933,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -150.0,
+    "amount": -150,
     "booked": null,
     "category": "transfer",
     "commitment_id": null,
@@ -963,7 +963,7 @@
    },
    {
     "account_name": "Revolut EUR",
-    "amount": 150.0,
+    "amount": 150,
     "booked": null,
     "category": "transfer",
     "commitment_id": null,
@@ -1023,7 +1023,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": 2400.0,
+    "amount": 2400,
     "booked": null,
     "category": "income",
     "commitment_id": null,
@@ -1083,7 +1083,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -18.0,
+    "amount": -18,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -1158,7 +1158,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -19.0,
+    "amount": -19,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -1353,7 +1353,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -45.0,
+    "amount": -45,
     "booked": null,
     "category": "health",
     "commitment_id": null,
@@ -1503,7 +1503,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -27.0,
+    "amount": -27,
     "booked": null,
     "category": "delivery",
     "commitment_id": null,
@@ -1578,7 +1578,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -40.0,
+    "amount": -40,
     "booked": null,
     "category": "cash",
     "commitment_id": null,
@@ -1638,10 +1638,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -61.0,
+    "amount": -61,
     "booked": null,
     "category": "bills",
-    "commitment_id": null,
+    "commitment_id": 2,
     "currency": "EUR",
     "date": "2026-09-06",
     "description": "ΔΕΗ",
@@ -1743,7 +1743,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -13.0,
+    "amount": -13,
     "booked": null,
     "category": "groceries",
     "commitment_id": null,
@@ -1818,10 +1818,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -42.0,
+    "amount": -42,
     "booked": null,
     "category": "bills",
-    "commitment_id": null,
+    "commitment_id": 3,
     "currency": "EUR",
     "date": "2026-09-03",
     "description": "COSMOTE",
@@ -1908,10 +1908,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -650.0,
+    "amount": -650,
     "booked": null,
     "category": "housing",
-    "commitment_id": null,
+    "commitment_id": 1,
     "currency": "EUR",
     "date": "2026-09-01",
     "description": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ",
@@ -2088,7 +2088,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -150.0,
+    "amount": -150,
     "booked": null,
     "category": "transfer",
     "commitment_id": null,
@@ -2103,7 +2103,7 @@
    },
    {
     "account_name": "Revolut EUR",
-    "amount": 150.0,
+    "amount": 150,
     "booked": null,
     "category": "transfer",
     "commitment_id": null,
@@ -2178,7 +2178,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": 2400.0,
+    "amount": 2400,
     "booked": null,
     "category": "income",
     "commitment_id": null,
@@ -2253,7 +2253,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -312.0,
+    "amount": -312,
     "booked": null,
     "category": "travel",
     "commitment_id": null,
@@ -2283,7 +2283,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -18.0,
+    "amount": -18,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -2328,7 +2328,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -40.0,
+    "amount": -40,
     "booked": null,
     "category": "cash",
     "commitment_id": null,
@@ -2403,7 +2403,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -19.0,
+    "amount": -19,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -2583,7 +2583,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -45.0,
+    "amount": -45,
     "booked": null,
     "category": "health",
     "commitment_id": null,

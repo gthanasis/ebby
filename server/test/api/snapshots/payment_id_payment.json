@@ -13,8 +13,20 @@
   "commitment_id": null,
   "costs": [
    {
-    "id": 1,
+    "id": 4,
     "name": "Gym"
+   },
+   {
+    "id": 3,
+    "name": "Phone"
+   },
+   {
+    "id": 2,
+    "name": "Power"
+   },
+   {
+    "id": 1,
+    "name": "Rent"
    }
   ],
   "currency": "EUR",

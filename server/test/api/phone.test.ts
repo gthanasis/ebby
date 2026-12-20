@@ -25,20 +25,34 @@ describe("the phone", () => {
     expect(m.spent).toBe((await api.json("/api/phone/spending")).total);
   });
 
-  it("rent answered as a bill leaves spending and joins the bills, and what's left to spend stays the same", async () => {
-    const before = await api.json("/api/phone/month");
-    const rent = (await questions()).find((q) => q.kind === "bill" && q.id.includes("ΕΝΟΙΚΙΟ"))!;
-    expect(rent).toBeTruthy();
-    expect(await category("housing")).toBe(650);
-    const res = await answer(rent.id, "yes");
-    expect(res.status).toBe(200);
-    expect((await res.json()).items.map((q: any) => q.id)).not.toContain(rent.id);
+  it("the demo's rent, power and phone are bills, and none of them is spending", async () => {
+    const bills = (await api.json("/api/phone/bills")).items.filter((b: any) => !b.chosen).map((b: any) => b.name);
+    expect(bills).toEqual(expect.arrayContaining(["Rent", "Power", "Phone"]));
     expect(await category("housing")).toBe(0);
+  });
+
+  it("water answered as a bill leaves spending and joins the bills, and what's left to spend stays the same", async () => {
+    const before = await api.json("/api/phone/month");
+    const water = (await questions()).find((q) => q.id === "bill:Eydap")!;
+    expect(water).toBeTruthy();
+    const utilities = await category("bills");
+    const res = await answer(water.id, "yes");
+    expect(res.status).toBe(200);
+    expect((await res.json()).items.map((q: any) => q.id)).not.toContain(water.id);
+    expect(await category("bills")).toBeCloseTo(utilities - 19, 2);
     const bills = await api.json("/api/phone/bills");
-    expect(bills.items.find((b: any) => b.name === "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ")).toMatchObject({ status: "paid", amount: 650 });
+    expect(bills.items.find((b: any) => b.name === "Eydap")).toMatchObject({ status: "paid", amount: 19, chosen: false });
     const after = await api.json("/api/phone/month");
-    expect(after.spent).toBeCloseTo(before.spent - 650, 2);
+    expect(after.spent).toBeCloseTo(before.spent - 19, 2);
     expect(after.left.amount).toBeCloseTo(before.left.amount, 2);
+  });
+
+  it("a payment that looks like a subscription is added as one, apart from the bills", async () => {
+    const claude = (await questions()).find((q) => q.id === "bill:Claude (Anthropic)")!;
+    await answer(claude.id, "yes");
+    const b = await api.json("/api/phone/bills");
+    expect(b.items.find((x: any) => x.name === "Claude (Anthropic)")).toMatchObject({ chosen: true, status: "paid" });
+    expect(b.subscriptions.paid_count).toBeGreaterThanOrEqual(1);
   });
 
   it("a payee that looks like a bill with no payments is linked to it", async () => {
@@ -49,7 +63,7 @@ describe("the phone", () => {
   });
 
   it("No is remembered and changes nothing", async () => {
-    const q = (await questions()).find((x) => x.id === "bill:Cosmote")!;
+    const q = (await questions()).find((x) => x.id === "bill:Vodafone")!;
     const before = await category("bills");
     expect((await answer(q.id, "no")).status).toBe(200);
     expect((await questions()).map((x) => x.id)).not.toContain(q.id);
@@ -97,7 +111,7 @@ describe("the phone", () => {
   });
 
   it("answers to no question, or not one of the choices, are refused", async () => {
-    expect((await answer("bill:Cosmote", "yes")).status).toBe(404);  // answered already
+    expect((await answer("bill:Vodafone", "yes")).status).toBe(404);  // answered already
     const open = (await questions())[0];
     expect((await answer(open.id, "maybe")).status).toBe(400);
   });
