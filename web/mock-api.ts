@@ -5,7 +5,8 @@
  * Banking refuses it), Decline on the fake bank page, an Anthropic key not starting sk-ant-, inviting someone twice.
  *
  * Shortcuts: /__mock/ready (set up and onboarded), /__mock/admin?on=0|1, /__mock/spent?usd=2 (2 = allowance used up:
- * the assistant and Explain answer 429), /__mock/overview?state=ok|behind|over|late (how this month is going). */
+ * the assistant and Explain answer 429), /__mock/overview?state=ok|behind|over|late|savings (how this month is going;
+ * savings: a bike bought the day money came out of savings, so Home asks whether savings paid for it). */
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
@@ -17,8 +18,9 @@ const fresh = () => ({
   signedIn: true, access: null as null | { app_id: string; key_fingerprint: string; verified_at: string },
   accounts: {} as Record<string, number>, done: false, syncing: false, settings: {} as Record<string, unknown>,
   anthropic: null as null | { masked: string; verified_at: string }, admin: true, spent: 0.84, people: PEOPLE(),
-  overview: "ok" as "ok" | "behind" | "over" | "late", nextLimit: null as number | null, goalSaved: 240,
+  overview: "ok" as "ok" | "behind" | "over" | "late" | "savings", nextLimit: null as number | null, goalSaved: 240,
   memory: MEMORY(), pinned: {} as Record<string, number | null>, payeeNames: {} as Record<string, string>,
+  fromSavings: {} as Record<string, boolean>,
 });
 const MEMORY = () => [
   { id: 2, text: "Revolut top-ups are moves between my own accounts.", source: "chat", service: null, created_at: "2026-08-18T10:00:00Z", used: 9 },
@@ -31,8 +33,12 @@ const PAYMENTS: [string, string, number, string, string, string, string][] = [
   ["m3", "2026-10-27", -40, "ΙRΙS 100000002", "Iris 100000002", "people", "Alpha Μισθοδοσία"],
   ["m4", "2026-10-26", -31, "ΙRΙS 6900000003", "Iris 6900000003", "people", "Alpha Μισθοδοσία"],
   ["m5", "2026-10-26", -19.45, "ΜΑRΚΕΤ ΙΝ", "Market In", "groceries", "Alpha Ταμιευτήριο"],
+  ["m7", "2026-10-15", -1450, "ΙRΙS-ΜΟΤΟ STORES", "Moto Stores", "shopping", "Alpha Μισθοδοσία"],
   ["m6", "2026-10-12", -50, "ΙRΙS 6900000001", "Iris 6900000001", "people", "Alpha Μισθοδοσία"],
 ];
+// The bike (m7) was bought the day €1,500 came out of savings.
+const BIKE = { id: "m7", date: "2026-10-15", amount: 1450, category: "shopping", name: "Moto Stores" };
+const SAVINGS_MOVE = { account: "Alpha Έξυπνη Αποταμίευση", amount: 1500, date: "2026-10-15" };
 const payeeOf = (id: string) => PAYMENTS.find((p) => p[0] === id)?.[4] ?? "";
 const payments = () => PAYMENTS.map(([id, date, amount, description, payee, category, account_name]) => ({
   id, date, amount, currency: "EUR", status: "BOOK", description, merchant: state.payeeNames[payee] ?? payee, mcc: null, category,
@@ -95,7 +101,9 @@ const FIXED = () => {
   return { items, paid: 825, due: 155, expected: 980 };
 };
 function home() {
-  const spent = { ok: 640, behind: 860, over: 1010, late: 905 }[state.overview];
+  // In the savings state the bike counts until it's said to be paid from savings.
+  const bike = state.overview === "savings" ? state.fromSavings.m7 : false;
+  const spent = { ok: 640, behind: 860, over: 1010, late: 905, savings: bike ? 640 : 2090 }[state.overview];
   const length = state.overview === "late" ? 32 : 28, elapsed = state.overview === "late" ? 32 : 26;
   const day = (i: number) => new Date(Date.UTC(2026, 8, 25 + i)).toISOString().slice(0, 10);
   const weights = Array.from({ length: elapsed }, (_, i) => [0.6, 1.4, 0.8, 1.1, 0.2, 1.7, 0.9][i % 7]);
@@ -117,6 +125,8 @@ function home() {
       goal: { id: 1, name: "Lisbon in March", price: 900, saved: state.goalSaved, target_date: "2027-03-15" },
       watch: state.overview === "ok" ? [{ category: "eating_out", spent: spent * 0.24, usual: spent * 0.24 - 46, count: 11 }]
         : [{ category: "eating_out", spent: spent * 0.24, usual: spent * 0.24 - 110, count: 11 }, { category: "delivery", spent: spent * 0.18, usual: spent * 0.18 - 54, count: 9 }],
+      from_savings: bike ? [BIKE] : [],
+      savings_suggest: bike === undefined ? [{ ...BIKE, account: SAVINGS_MOVE.account, moved: SAVINGS_MOVE.amount }] : [],
     },
     fresh_at: "2026-10-20T07:40:00Z", payday_hint: null,
     pay_waiting: state.overview === "late" ? { expected: "2026-10-23", until: "2026-10-28", amount: 2400, payer: "ACME LTD" } : null,
@@ -128,7 +138,8 @@ const payment = (id: string) => {
   if (listed) return { id, date: listed.date, booked: null, amount: listed.amount, currency: "EUR", status: listed.status, category: listed.category,
     name: listed.merchant, merchant: listed.merchant, description: listed.description,
     account: { name: listed.account_name, bank: "Alpha Bank", last4: null, is_card: false },
-    commitment_id: null, commitment: null, pinned: false, costs: COSTS, named: listed.merchant !== payeeOf(id) };
+    commitment_id: null, commitment: null, pinned: false, costs: COSTS, named: listed.merchant !== payeeOf(id),
+    from_savings: state.fromSavings[id] === true, savings_move: id === BIKE.id && state.fromSavings[id] === undefined ? SAVINGS_MOVE : null };
   const byHand = id in state.pinned;
   const pinned = byHand ? state.pinned[id] : null;
   const rent = id === "t-rent";
@@ -139,6 +150,7 @@ const payment = (id: string) => {
     description: rent ? "ENOIKIO OKT" : "SKLAVENITIS 0412 ATHINA",
     account: { name: rent ? "Current account" : "Card 1", bank: "Alpha Bank", last4: rent ? null : "4101", is_card: !rent },
     commitment_id: cid, commitment: COSTS.find((c) => c.id === cid)?.name ?? null, pinned: byHand, costs: COSTS, named: false,
+    from_savings: state.fromSavings[id] === true, savings_move: null,
   };
 };
 
@@ -183,7 +195,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, next: () => voi
     return redirect(res, "/#/settings");
   }
   if (url.pathname === "/__mock/overview") {
-    state.overview = (["ok", "behind", "over", "late"] as const).find((s) => s === url.searchParams.get("state")) ?? "ok";
+    state.overview = (["ok", "behind", "over", "late", "savings"] as const).find((s) => s === url.searchParams.get("state")) ?? "ok";
+    state.fromSavings = {};
     state.nextLimit = null; state.goalSaved = 240;
     return redirect(res, "/#/home");
   }
@@ -319,6 +332,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, next: () => voi
     case "PUT /api/payment/commitment": {
       const { id, commitment_id } = JSON.parse((await readBody(req)).toString() || "{}");
       state.pinned[id] = commitment_id;
+      return send(res, 200, payment(id));
+    }
+    case "PUT /api/payment/savings": {
+      const { id, from_savings } = JSON.parse((await readBody(req)).toString() || "{}");
+      state.fromSavings[id] = Boolean(from_savings);
       return send(res, 200, payment(id));
     }
     case "PUT /api/plan/limit": {

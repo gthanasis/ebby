@@ -52,6 +52,9 @@ export const Ideal = z.strictObject({
 });
 
 /** This pay month so far. days covers the whole month; spent is null for days still to come. */
+/** One payment, as Spending lists it. */
+const MonthPayment = z.strictObject({ id: z.string(), date: z.string(), amount: z.number(), category: z.string(), name: z.string() });
+
 export const TodayMonth = z.strictObject({
   month: z.string(), start: z.string(), end: z.string(), today: z.string(), length: z.number(), elapsed: z.number(), spent: z.number(),
   // fixed: what went to fixed costs that day, kept out of spent.
@@ -64,6 +67,10 @@ export const TodayMonth = z.strictObject({
   next_limit: z.number().nullable(),
   goal: z.strictObject({ id: z.number(), name: z.string(), price: z.number(), saved: z.number(), target_date: z.string() }).nullable(),
   watch: z.array(z.strictObject({ category: z.string(), spent: z.number(), usual: z.number(), count: z.number() })),
+  // Payments paid from savings, kept out of spent; and those that look it (a move out of savings that day or the day
+  // before, for about as much: account and moved) and haven't been said either way.
+  from_savings: z.array(MonthPayment),
+  savings_suggest: z.array(MonthPayment.extend({ account: z.string(), moved: z.number() })),
 });
 
 /** Pay that's late and holding the month open (until: the day the month starts anyway), and pay that just arrived. */

@@ -227,6 +227,7 @@
     ],
     "paid": 0
    },
+   "from_savings": [],
    "goal": {
     "id": 1,
     "name": "Lisbon in March",
@@ -276,6 +277,7 @@
    "month": "2026-10",
    "next_limit": null,
    "projected": 1835.6,
+   "savings_suggest": [],
    "spent": 1704.49,
    "start": "2026-09-25",
    "today": "2026-10-20",

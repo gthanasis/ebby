@@ -9,6 +9,9 @@ import { categoryRows } from "./pace.js";
 import { committedTotal, fixedMonth } from "../commitments/service.js";
 import { localToday, monthBounds, shift, thisMonth } from "../../shared/months.js";
 import * as spending from "../spending/service.js";
+import { toSpendPayment } from "../spending/converters.js";
+import { serviceName } from "../spending/services.js";
+import { SAVINGS_MIN, savingsAccountIds } from "./savings.js";
 import { type Ideal, type TodayMonth, toIdeal, toIdealGoal, toTodayMonth } from "./converters.js";
 
 /** Spending from start up to and including end. */
@@ -41,14 +44,29 @@ export async function todayView(conn: Conn): Promise<TodayMonth> {
   const categories = sorted([...rows.entries()].filter(([, r]) => r.spent > 0).map(([c, r]) => ({ category: c, ...r })), (c) => -c.spent);
   const plan = await getPlan(conn);
   const goal = (await goalsRepo.progress(conn)).find((g) => g.saved < g.price && g.target_date >= today.isoformat()) ?? null;
+  // Paid from savings: spending, but not this month's to cover, so it's left out of what's spent and what to cut.
+  const name = (r: transactionsRepo.PayeeFields) => serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc);
+  const fromSavings = (await transactionsRepo.paidFromSavings(conn, firstDay.isoformat(), today.isoformat())).map((r) => toSpendPayment(r, name(r)));
+  const savingsSuggest = (await transactionsRepo.looksFromSavings(conn, await savingsAccountIds(conn), firstDay.isoformat(), today.isoformat(), SAVINGS_MIN))
+    .map((r) => ({ ...toSpendPayment(r, name(r)), account: r.savings, moved: pyRound(r.moved, 2) }));
+  const saved = new Map<string, [number, number]>();
+  for (const p of fromSavings) {
+    const [a, n] = saved.get(p.category) ?? [0, 0];
+    saved.set(p.category, [a + p.amount, n + 1]);
+  }
   // What to cut first: categories at least €20 over what a usual month has spent by now, furthest over first.
   type Usual = { category: string; spent: number; usual: number; count: number };
-  const usual: Usual[] = (await spending.view(conn, "month", 0)).categories ?? [];
+  const usual: Usual[] = ((await spending.view(conn, "month", 0)).categories ?? [])
+    .map((c: Usual) => {
+      const [a, n] = saved.get(c.category) ?? [0, 0];
+      return { ...c, spent: pyRound(c.spent - a, 2), count: c.count - n };
+    });
   const watch = sorted(usual.filter((c) => c.spent - c.usual >= 20), (c) => [c.usual - c.spent, c.category])
     .slice(0, 2).map((c) => ({ category: c.category, spent: c.spent, usual: c.usual, count: c.count }));
   return toTodayMonth({ month, firstDay, end, today, length, elapsed, spent, days, categories, ideal: await ideal(conn, length, month),
     fixed: await fixedMonth(conn, month), next_limit: plan?.limits?.[shift(month, 1)] ?? null,
-    goal: goal && { id: goal.id, name: goal.name, price: goal.price, saved: goal.saved, target_date: goal.target_date }, watch });
+    goal: goal && { id: goal.id, name: goal.name, price: goal.price, saved: goal.saved, target_date: goal.target_date }, watch,
+    from_savings: fromSavings, savings_suggest: savingsSuggest });
 }
 
 /** What the month should look like: income less savings, fixed costs and what each goal needs a month, shared

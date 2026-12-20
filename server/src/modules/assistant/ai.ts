@@ -118,7 +118,7 @@ async function context(conn: Conn): Promise<string> {
   if (com.items.length) {
     lines.push("\nCommitted costs (chosen, not to be cut; this month / limit): " + com.items.map((c: Row) =>
       `${c.name} €${fmt0(c.spent)} / €${fmt0(c.monthly_limit)}${c.over ? " (over)" : ""}${c.note ? ` (${c.note})` : ""}`).join("; "));
-    lines.push("Budgets and 'this month' above cover free spending only.");
+    lines.push("Budgets and 'this month' above cover free spending only, without payments paid from savings.");
   }
   const subs = await subscriptions(conn);
   if (subs.items.length) {
@@ -131,7 +131,7 @@ async function context(conn: Conn): Promise<string> {
   for (const r of await transactionsRepo.forContext(conn, since)) {
     const name = serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc).replaceAll(",", " ");
     const cur = r.currency === "EUR" ? "" : ` ${r.currency}`;
-    const label = r.commitment_id ? "Committed" : (CATEGORIES[r.category] ?? [r.category])[0];
+    const label = r.commitment_id ? "Committed" : `${(CATEGORIES[r.category] ?? [r.category])[0]}${r.from_savings ? " (paid from savings)" : ""}`;
     lines.push(`${r.date},${fmt2(r.amount)}${cur},${label},${name},${r.account}`);
   }
   return lines.join("\n");

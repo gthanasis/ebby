@@ -20,11 +20,13 @@
   "currency": "EUR",
   "date": "2026-10-20",
   "description": "Αγορά",
+  "from_savings": false,
   "id": "demo-alpha-card:demo-510",
   "merchant": "",
   "name": "Card · supermarkets",
   "named": false,
   "pinned": false,
+  "savings_move": null,
   "status": "BOOK"
  },
  "status": 200
