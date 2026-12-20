@@ -143,7 +143,7 @@ export const deleteYearly = (id: number) => request<Habits>(`/api/yearly/${id}`,
 /* ---------- one payment, and what the assistant remembers ---------- */
 export const pinPayment = (id: string, commitment_id: number | null) => request<Payment>("/api/payment/commitment", json("PUT", { id, commitment_id }));
 /** Says a payment was paid from savings (spending, but not against the month's budget), or that it wasn't. */
-export const paidFromSavings = (id: string, from_savings: boolean) => request<Payment>("/api/payment/savings", json("PUT", { id, from_savings }));
+export const setOneOff = (id: string, one_off: "savings" | "pay" | "no") => request<Payment>("/api/payment/one-off", json("PUT", { id, one_off }));
 export const remember = (text: string, service: string | null = null) => request<MemoryLine[]>("/api/assistant/memory", json("POST", { text, service }));
 export const editMemory = (id: number, text: string) => request<MemoryLine[]>(`/api/assistant/memory/${id}`, json("PUT", { text }));
 export const forgetMemory = (id: number) => request<MemoryLine[]>(`/api/assistant/memory/${id}`, json("DELETE"));

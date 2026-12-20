@@ -1,7 +1,8 @@
-/** One payment as its sheet shows it, linking it to a fixed cost by hand, and saying it was paid from savings. */
+/** One payment as its sheet shows it, linking it to a fixed cost by hand, and saying it was a one-off. */
 
 import type { Conn } from "../../shared/db.js";
 import { fail } from "../../shared/http.js";
+import type { OneOff } from "../../shared/spend_sql.js";
 import * as payeeNamesRepo from "../../shared/ledger/payee_names.js";
 import * as tx from "../../shared/ledger/transactions.js";
 import { sorted } from "../../shared/utils/python.js";
@@ -21,17 +22,18 @@ export async function payment(conn: Conn, id: string): Promise<Payment> {
   const raw = await tx.rawOf(conn, id);
   const payee = raw ? bankPayee(Boolean(raw.is_card), JSON.parse(raw.raw)) : "";
   const named = Boolean(payee && (await payeeNamesRepo.all(conn))[payee]);
-  const move = r.from_savings == null && r.amount < 0
+  const move = r.one_off == null && r.amount < 0
     ? (await tx.looksFromSavings(conn, await savingsAccountIds(conn), r.date, r.date, SAVINGS_MIN)).find((m) => m.id === id) ?? null
     : null;
   return toPayment(r, serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc), costs, named, move);
 }
 
-/** Says a payment was paid from savings (a bike bought with money moved out of the savings account), or that it
- * wasn't. Either way it stays spending in its category; paid from savings, the month's budget, pace and alerts leave
- * it out. Saying no stops it being suggested. */
-export async function paidFromSavings(conn: Conn, id: string, fromSavings: boolean): Promise<Payment> {
-  if (!(await tx.setFromSavings(conn, id, fromSavings))) fail(404, "No such payment");
+/** Says a payment was a one-off paid from savings (a bike bought with money moved out of the savings account) or from
+ * this month's pay, or that it was an ordinary payment. Either way it stays spending in its category; a one-off is
+ * left out of the month's budget, pace and alerts, and one paid from savings out of what the month kept. Saying no
+ * stops it being asked about. */
+export async function oneOff(conn: Conn, id: string, value: OneOff): Promise<Payment> {
+  if (!(await tx.setOneOff(conn, id, value))) fail(404, "No such payment");
   return payment(conn, id);
 }
 

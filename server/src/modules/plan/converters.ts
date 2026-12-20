@@ -55,14 +55,14 @@ export function toTodayMonth(v: {
   month: string; firstDay: PyDate; end: PyDate; today: PyDate; length: number; elapsed: number; spent: number;
   days: TodayMonth["days"]; categories: TodayMonth["categories"]; ideal: Ideal | null; fixed: TodayMonth["fixed"];
   next_limit: number | null; goal: TodayMonth["goal"]; watch: TodayMonth["watch"];
-  from_savings: TodayMonth["from_savings"]; savings_suggest: TodayMonth["savings_suggest"];
+  one_offs: TodayMonth["one_offs"]; savings_suggest: TodayMonth["savings_suggest"];
 }): TodayMonth {
   return {
     month: v.month, start: v.firstDay.isoformat(), end: v.end.isoformat(), today: v.today.isoformat(),
     length: v.length, elapsed: v.elapsed, spent: v.spent, days: v.days,
     average: pyRound(v.spent / v.elapsed, 2), projected: pyRound(v.spent / v.elapsed * v.length, 2),
     categories: v.categories, ideal: v.ideal, fixed: v.fixed, next_limit: v.next_limit, goal: v.goal, watch: v.watch,
-    from_savings: v.from_savings, savings_suggest: v.savings_suggest,
+    one_offs: v.one_offs, savings_suggest: v.savings_suggest,
   };
 }
 

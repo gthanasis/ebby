@@ -266,12 +266,13 @@ export interface TodayMonth {
     usual: number;
     count: number;
   }[];
-  from_savings: {
+  one_offs: {
     id: string;
     date: string;
     amount: number;
     category: string;
     name: string;
+    one_off: "savings" | "pay";
   }[];
   savings_suggest: {
     id: string;
@@ -1148,7 +1149,7 @@ export interface Payment {
     name: string;
   }[];
   named: boolean;
-  from_savings: boolean;
+  one_off: ("savings" | "pay" | "no") | null;
   savings_move: {
     account: string;
     amount: number;

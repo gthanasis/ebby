@@ -1,9 +1,9 @@
 /** The transactions table, read on its own or with each payment's account. Spending sums use SPEND_SQL, so they
- * count what the rest of the app counts as spending; the plan's sums use FREE_SQL, which leaves out what was paid
- * from savings. */
+ * count what the rest of the app counts as spending; the plan's sums use FREE_SQL, which leaves out the one-offs,
+ * and what a month kept uses KEPT_SQL, which leaves out what savings paid for. */
 
 import { first, type Conn, type Row } from "../db.js";
-import { COMMITTED_SQL, FREE_SQL, SPEND_ARGS, SPEND_SQL } from "../spend_sql.js";
+import { COMMITTED_SQL, FREE_SQL, KEPT_SQL, SPEND_ARGS, SPEND_SQL, type OneOff } from "../spend_sql.js";
 
 // SPEND_SQL for queries that join accounts.
 let T = SPEND_SQL;
@@ -27,6 +27,18 @@ export async function spentByDay(conn: Conn, start: string, end: string): Promis
     SELECT date, -SUM(amount) AS amount FROM transactions
     WHERE date >= ? AND date < ? AND ${SPEND_SQL} GROUP BY date ORDER BY date
   `, [start, end, ...SPEND_ARGS])).rows;
+}
+
+/** What a month kept counts as spent in [start, end): spending less what savings paid for. */
+export async function keptSpent(conn: Conn, start: string, end: string): Promise<number> {
+  return first((await conn.execute(`SELECT -COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND ${KEPT_SQL}`,
+    [start, end, ...SPEND_ARGS])).one());
+}
+
+/** Free spending in [start, end): spending less the one-offs. */
+export async function freeSpent(conn: Conn, start: string, end: string): Promise<number> {
+  return first((await conn.execute(`SELECT -COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND ${FREE_SQL}`,
+    [start, end, ...SPEND_ARGS])).one());
 }
 
 /** Spending and euro income per day in [start, end). */
@@ -301,16 +313,16 @@ export async function fixedRows(conn: Conn, firstDay: string, lastDay: string): 
 export async function detail(conn: Conn, id: string): Promise<(PayeeFields & {
   id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
   account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-  from_savings: boolean | null;
+  one_off: OneOff | null;
 }) | undefined> {
   return (await conn.execute<PayeeFields & {
     id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
     account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-    from_savings: boolean | null;
+    one_off: OneOff | null;
   }>(`SELECT t.id, t.date, t.amount, t.currency, t.category, t.status, t.merchant, t.description, t.mcc, a.is_card,
         NULLIF(t.raw::json->>'booking_date', t.date) AS booked, a.name AS account_name, a.bank, a.last4,
         t.commitment_id, c.name AS commitment, (t.commitment_pinned IS NOT NULL OR t.not_fixed) AS pinned,
-        t.from_savings
+        t.one_off
       FROM transactions t JOIN accounts a ON a.id = t.account LEFT JOIN commitments c ON c.id = t.commitment_id WHERE t.id = ?`, [id])).one();
 }
 
@@ -320,14 +332,14 @@ export async function pinCommitment(conn: Conn, id: string, commitmentId: number
     [commitmentId, commitmentId == null, id])).rowCount;
 }
 
-/** Says whether one payment was paid from savings: kept out of the pay month's budget when it was. */
-export async function setFromSavings(conn: Conn, id: string, fromSavings: boolean): Promise<number> {
-  return (await conn.execute("UPDATE transactions SET from_savings = ? WHERE id = ?", [fromSavings, id])).rowCount;
+/** Says whether one payment was a one-off, and what paid for it: kept out of the pay month's budget when it was. */
+export async function setOneOff(conn: Conn, id: string, oneOff: OneOff): Promise<number> {
+  return (await conn.execute("UPDATE transactions SET one_off = ? WHERE id = ?", [oneOff, id])).rowCount;
 }
 
 type SavingsMove = PayeeFields & { id: string; date: string; amount: number; category: string; moved: number; moved_on: string; savings: string };
 
-/** Spending between two days (both included) not yet said to be paid from savings or not, each with the move out of
+/** Spending between two days (both included) not yet said to be a one-off or not, each with the move out of
  * a savings account that looks like it paid for it: on the day or the day before, within 15% of it. The closest move
  * when there are several. Only payments of at least `min`: a coffee bought the day savings moved isn't news. */
 export async function looksFromSavings(conn: Conn, savingsAccounts: string[], firstDay: string, lastDay: string, min: number): Promise<SavingsMove[]> {
@@ -343,17 +355,39 @@ export async function looksFromSavings(conn: Conn, savingsAccounts: string[], fi
       ORDER BY ABS(m.amount - t.amount), m.date DESC, m.id LIMIT 1
     ) s ON true
     JOIN accounts sa ON sa.id = s.account
-    WHERE t.date >= ? AND t.date <= ? AND ${T} AND t.from_savings IS NULL AND -t.amount >= ?
+    WHERE t.date >= ? AND t.date <= ? AND ${T} AND t.one_off IS NULL AND -t.amount >= ?
     ORDER BY t.date, t.amount, t.id
   `, [...savingsAccounts, firstDay, lastDay, ...SPEND_ARGS, min])).rows;
 }
 
-/** Spending between two days (both included) said to be paid from savings, oldest first. */
-export async function paidFromSavings(conn: Conn, firstDay: string, lastDay: string): Promise<(PayeeFields & { id: string; date: string; amount: number; category: string })[]> {
-  return (await conn.execute<PayeeFields & { id: string; date: string; amount: number; category: string }>(`
-    SELECT t.id, t.date, -t.amount AS amount, t.category, t.merchant, t.description, t.mcc, a.is_card
-    FROM transactions t JOIN accounts a ON a.id = t.account WHERE t.date >= ? AND t.date <= ? AND ${T} AND t.from_savings
+type OneOffRow = PayeeFields & { id: string; date: string; amount: number; category: string; one_off: "savings" | "pay" };
+
+/** Spending between two days (both included) said to be a one-off, oldest first. */
+export async function oneOffs(conn: Conn, firstDay: string, lastDay: string): Promise<OneOffRow[]> {
+  return (await conn.execute<OneOffRow>(`
+    SELECT t.id, t.date, -t.amount AS amount, t.category, t.one_off, t.merchant, t.description, t.mcc, a.is_card
+    FROM transactions t JOIN accounts a ON a.id = t.account
+    WHERE t.date >= ? AND t.date <= ? AND ${T} AND t.one_off IN ('savings', 'pay')
     ORDER BY t.date, t.amount, t.id`, [firstDay, lastDay, ...SPEND_ARGS])).rows;
+}
+
+type BigPayment = PayeeFields & { id: string; date: string; amount: number; category: string; biggest: number };
+
+/** Spending between two days (both included), not yet said to be a one-off or not, of at least `min` and at least
+ * `times` the biggest other payment in its category in the half year before it: a laptop among the €60 shopping
+ * trips. */
+export async function looksOneOff(conn: Conn, firstDay: string, lastDay: string, min: number, times: number): Promise<BigPayment[]> {
+  return (await conn.execute<BigPayment>(`
+    SELECT t.id, t.date, -t.amount AS amount, t.category, t.merchant, t.description, t.mcc, a.is_card, b.biggest
+    FROM transactions t JOIN accounts a ON a.id = t.account
+    JOIN LATERAL (
+      SELECT COALESCE(MAX(-o.amount), 0) AS biggest FROM transactions o
+      WHERE o.category = t.category AND o.id != t.id AND o.duplicate_of IS NULL AND o.currency = 'EUR' AND o.amount < 0
+        AND o.date >= (t.date::date - 183)::text AND o.date <= t.date
+    ) b ON true
+    WHERE t.date >= ? AND t.date <= ? AND ${T} AND t.one_off IS NULL AND -t.amount >= ? AND -t.amount >= b.biggest * ?
+    ORDER BY t.date, t.amount, t.id
+  `, [firstDay, lastDay, ...SPEND_ARGS, min, times])).rows;
 }
 
 /** After the payees have been matched: payments linked by hand go to their cost, and those marked as spending to
@@ -429,9 +463,9 @@ export async function addCashOffset(conn: Conn, id: string, account: string, day
 }
 
 /** Payments since a day with their account, oldest first, debit-card copies left out: what Claude reads. */
-export async function forContext(conn: Conn, since: string): Promise<(PayeeFields & { date: string; amount: number; currency: string; category: string; commitment_id: number | null; from_savings: boolean | null; account: string })[]> {
-  return (await conn.execute<PayeeFields & { date: string; amount: number; currency: string; category: string; commitment_id: number | null; from_savings: boolean | null; account: string }>(`
-    SELECT t.date, t.amount, t.currency, t.category, t.merchant, t.description, t.mcc, t.commitment_id, t.from_savings, a.name AS account, a.is_card
+export async function forContext(conn: Conn, since: string): Promise<(PayeeFields & { date: string; amount: number; currency: string; category: string; commitment_id: number | null; one_off: OneOff | null; account: string })[]> {
+  return (await conn.execute<PayeeFields & { date: string; amount: number; currency: string; category: string; commitment_id: number | null; one_off: OneOff | null; account: string }>(`
+    SELECT t.date, t.amount, t.currency, t.category, t.merchant, t.description, t.mcc, t.commitment_id, t.one_off, a.name AS account, a.is_card
     FROM transactions t JOIN accounts a ON a.id = t.account WHERE t.date >= ? AND t.duplicate_of IS NULL ORDER BY t.date
   `, [since])).rows;
 }

@@ -197,7 +197,7 @@ describe("writes", () => {
     for (const c of (await api.json("/api/commitments")).items.filter((c: any) => ["Store sub", "Gym three"].includes(c.name))) await send("DELETE", `/api/commitments/${c.id}`);
   });
 
-  it("a big payment paid from savings stays spending but leaves the month's budget", async () => {
+  it("a one-off stays spending but leaves the month's budget, and kept when savings paid it", async () => {
     // €900 moved out of savings (the Revolut account, made savings) on the 15th, and an €880 bike bought from the
     // current account that day. A second €880 three days later and a €100 one that day don't look paid from savings.
     const user = await ensureUser(EMAIL);
@@ -211,28 +211,37 @@ describe("writes", () => {
     await send("PUT", "/api/habits/savings-accounts", { ids: ["demo-revolut"] });
     const sheet = (id: string) => api.json(`/api/payment?id=${id}`);
     const before = { home: (await api.json("/api/home")).month, pace: (await api.json("/api/pace")).total, shopping: await spent("shopping"),
-      spending: (await api.json("/api/spending?range=month")).total };
+      spending: (await api.json("/api/spending?range=month")).total, kept: (await api.json("/api/phone/statement")).kept };
 
     expect(before.home.savings_suggest).toEqual([{ id: "test-bike", date: "2026-10-15", amount: 880, category: "shopping", name: "Moto Shop", account: "Revolut EUR", moved: 900 }]);
     expect((await sheet("test-bike")).savings_move).toEqual({ account: "Revolut EUR", amount: 900, date: "2026-10-15" });
     expect((await sheet("test-late")).savings_move).toBeNull();
 
-    const marked = await (await send("PUT", "/api/payment/savings", { id: "test-bike", from_savings: true })).json();
-    expect([marked.from_savings, marked.savings_move]).toEqual([true, null]);
+    const mark = async (one_off: string) => (await send("PUT", "/api/payment/one-off", { id: "test-bike", one_off })).json();
+    const marked = await mark("savings");
+    expect([marked.one_off, marked.savings_move]).toEqual(["savings", null]);
     const home = (await api.json("/api/home")).month;
     expect(home.spent).toBeCloseTo(before.home.spent - 880, 2);
-    expect(home.from_savings.map((p: any) => [p.id, p.amount])).toEqual([["test-bike", 880]]);
+    expect(home.one_offs.map((p: any) => [p.id, p.amount, p.one_off])).toEqual([["test-bike", 880, "savings"]]);
+    // Savings paid for it, so this month's pay kept that much more.
+    expect((await api.json("/api/phone/statement")).kept).toBeCloseTo(before.kept + 880, 2);
     expect(home.savings_suggest).toEqual([]);
     expect((await api.json("/api/pace")).total).toBeCloseTo(before.pace - 880, 2);
     // Still spending: in its category and on the Spending screens.
     expect(await spent("shopping")).toBeCloseTo(before.shopping, 2);
     expect((await api.json("/api/spending?range=month")).total).toBeCloseTo(before.spending, 2);
 
+    // A one-off from this month's pay: still out of the budget, but the month's pay paid it, so kept is as before.
+    expect((await mark("pay")).one_off).toBe("pay");
+    expect((await api.json("/api/home")).month.spent).toBeCloseTo(before.home.spent - 880, 2);
+    expect((await api.json("/api/phone/statement")).kept).toBeCloseTo(before.kept, 2);
+
     // Saying it wasn't puts it back in the month, and stops the suggestion.
-    expect((await (await send("PUT", "/api/payment/savings", { id: "test-bike", from_savings: false })).json()).from_savings).toBe(false);
+    expect((await mark("no")).one_off).toBe("no");
     const after = (await api.json("/api/home")).month;
-    expect([after.spent, after.from_savings, after.savings_suggest]).toEqual([before.home.spent, [], []]);
-    expect((await send("PUT", "/api/payment/savings", { id: "no-such-id", from_savings: true })).status).toBe(404);
+    expect([after.spent, after.one_offs, after.savings_suggest]).toEqual([before.home.spent, [], []]);
+    expect((await send("PUT", "/api/payment/one-off", { id: "no-such-id", one_off: "savings" })).status).toBe(404);
+    expect((await send("PUT", "/api/payment/one-off", { id: "test-bike", one_off: "maybe" })).status).toBe(422);
 
     await db.asUser(user, () => db.connect(async (conn) => {
       await conn.execute("DELETE FROM transactions WHERE id LIKE 'test-%'");

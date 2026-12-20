@@ -67,9 +67,10 @@ export const TodayMonth = z.strictObject({
   next_limit: z.number().nullable(),
   goal: z.strictObject({ id: z.number(), name: z.string(), price: z.number(), saved: z.number(), target_date: z.string() }).nullable(),
   watch: z.array(z.strictObject({ category: z.string(), spent: z.number(), usual: z.number(), count: z.number() })),
-  // Payments paid from savings, kept out of spent; and those that look it (a move out of savings that day or the day
-  // before, for about as much: account and moved) and haven't been said either way.
-  from_savings: z.array(MonthPayment),
+  // One-offs, kept out of spent: paid from savings, or from this month's pay. And payments that look paid from
+  // savings (a move out of savings that day or the day before, for about as much: account and moved) and haven't
+  // been said either way.
+  one_offs: z.array(MonthPayment.extend({ one_off: z.enum(["savings", "pay"]) })),
   savings_suggest: z.array(MonthPayment.extend({ account: z.string(), moved: z.number() })),
 });
 

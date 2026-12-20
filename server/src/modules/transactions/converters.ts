@@ -67,7 +67,7 @@ export function toPayment(r: Row, name: string, costs: { id: number; name: strin
     name, merchant: r.merchant, description: r.description,
     account: { name: r.account_name, bank: r.bank ?? null, last4: r.last4 ?? null, is_card: Boolean(r.is_card) },
     commitment_id: r.commitment_id ?? null, commitment: r.commitment ?? null, pinned: Boolean(r.pinned), costs, named,
-    from_savings: r.from_savings === true,
+    one_off: r.one_off ?? null,
     savings_move: move && { account: move.savings, amount: pyRound(move.moved, 2), date: move.moved_on },
   };
 }

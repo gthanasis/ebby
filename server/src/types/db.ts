@@ -180,11 +180,11 @@ export interface Transactions {
   date: string;
   description: string;
   duplicate_of: string | null;
-  from_savings: boolean | null;
   id: string;
   mcc: string | null;
   merchant: string;
   not_fixed: Generated<boolean>;
+  one_off: string | null;
   raw: string;
   status: string;
   user_id: Generated<number>;

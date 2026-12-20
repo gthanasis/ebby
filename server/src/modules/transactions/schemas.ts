@@ -32,8 +32,9 @@ export const CategoryMove = z.strictObject({ ok: z.literal(true), rule: z.string
 export const PayeeName = z.strictObject({ ok: z.literal(true), payee: z.string(), merchant: z.string(), payments: z.number() });
 
 /** One payment, for its sheet. pinned: its fixed cost, or none, was set by hand rather than by its payee. costs: the fixed
- * costs it could be linked to. named: its payee shows under a name you gave it. from_savings: paid with money moved in
- * from savings, so it's spending but not against the month's budget. savings_move: while that's not been said either
+ * costs it could be linked to. named: its payee shows under a name you gave it. one_off: a big payment the month's
+ * budget leaves out, paid from 'savings' or from this month's 'pay'; 'no' when it's an ordinary payment; null until
+ * said. savings_move: while that's not been said either
  * way, the move out of savings that looks like it paid for it. */
 export const Payment = z.strictObject({
   id: z.string(), date: z.string(), booked: z.string().nullable(), amount: z.number(), currency: z.string(), status: z.string(),
@@ -42,7 +43,7 @@ export const Payment = z.strictObject({
   commitment_id: z.number().nullable(), commitment: z.string().nullable(), pinned: z.boolean(),
   costs: z.array(z.strictObject({ id: z.number(), name: z.string() })),
   named: z.boolean(),  // its payee shows under a name you gave it
-  from_savings: z.boolean(),
+  one_off: z.enum(["savings", "pay", "no"]).nullable(),
   savings_move: z.strictObject({ account: z.string(), amount: z.number(), date: z.string() }).nullable(),
 });
 
@@ -56,5 +57,5 @@ export const responses = {
   "PUT /api/transactions/:txId{.+}/payee": PayeeName,
   "GET /api/payment": Payment,
   "PUT /api/payment/commitment": Payment,
-  "PUT /api/payment/savings": Payment,
+  "PUT /api/payment/one-off": Payment,
 };

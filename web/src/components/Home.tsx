@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { liveSync, paidFromSavings, patchGoal, saveSettings, setMonthLimit, startSync, useApi, type Home, type PayArrival, type PaydayGuess, type PayWait, type Status, type TodayMonth } from "../lib/api";
+import { liveSync, patchGoal, saveSettings, setMonthLimit, setOneOff, startSync, useApi, type Home, type PayArrival, type PaydayGuess, type PayWait, type Status, type TodayMonth } from "../lib/api";
 import { useAction } from "../lib/action";
 import { ago, dayLabel, euroRound, monthLabel, ordinal, shiftMonth } from "../lib/format";
 import { hrefFor, type ScreenProps } from "./App";
@@ -94,7 +94,7 @@ function PaydayNudge({ guess, onDone }: { guess: PaydayGuess; onDone: () => void
  * month's budget while staying spending. */
 function SavingsNudge({ p, m, byId, onDone }: { p: TodayMonth["savings_suggest"][number]; m: TodayMonth; byId: ScreenProps["byId"]; onDone: () => void }) {
   const { busy, error, run } = useAction();
-  const answer = (yes: boolean) => run(() => paidFromSavings(p.id, yes).then(onDone));
+  const answer = (yes: boolean) => run(() => setOneOff(p.id, yes ? "savings" : "no").then(onDone));
   return (
     <Card>
       <div className="status" style={{ marginTop: 0 }}>
@@ -201,10 +201,10 @@ function MonthCard({ m, waiting }: { m: TodayMonth; waiting: boolean }) {
               {s.state === "ok" ? `. You've been spending about ${euroRound(s.usual)} a day, so there's room.` : `, against the ${euroRound(s.usual)} a day you've been spending.`}</em></>
         )}
       </div>
-      {m.from_savings.map((p) => (
+      {m.one_offs.map((p) => (
         <button key={p.id} className="part" onClick={() => open(p.id)}>
           <span className="ricon"><Icon icon="mdi:piggy-bank-outline" /></span>
-          <span className="t"><b>{p.name}</b><span className="muted small">Paid from savings, not counted above</span></span>
+          <span className="t"><b>{p.name}</b><span className="muted small">{p.one_off === "savings" ? "Paid from savings" : "A one-off"}, not counted above</span></span>
           <span className="amt num excluded">{euroRound(p.amount)}</span>
           <Icon icon="mdi:chevron-right" />
         </button>

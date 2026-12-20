@@ -44,13 +44,15 @@ export async function todayView(conn: Conn): Promise<TodayMonth> {
   const categories = sorted([...rows.entries()].filter(([, r]) => r.spent > 0).map(([c, r]) => ({ category: c, ...r })), (c) => -c.spent);
   const plan = await getPlan(conn);
   const goal = (await goalsRepo.progress(conn)).find((g) => g.saved < g.price && g.target_date >= today.isoformat()) ?? null;
-  // Paid from savings: spending, but not this month's to cover, so it's left out of what's spent and what to cut.
+  // One-offs: spending, but too big and rare for this month's budget, so they're left out of what's spent and what
+  // to cut.
   const name = (r: transactionsRepo.PayeeFields) => serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc);
-  const fromSavings = (await transactionsRepo.paidFromSavings(conn, firstDay.isoformat(), today.isoformat())).map((r) => toSpendPayment(r, name(r)));
+  const oneOffs = (await transactionsRepo.oneOffs(conn, firstDay.isoformat(), today.isoformat()))
+    .map((r) => ({ ...toSpendPayment(r, name(r)), one_off: r.one_off }));
   const savingsSuggest = (await transactionsRepo.looksFromSavings(conn, await savingsAccountIds(conn), firstDay.isoformat(), today.isoformat(), SAVINGS_MIN))
     .map((r) => ({ ...toSpendPayment(r, name(r)), account: r.savings, moved: pyRound(r.moved, 2) }));
   const saved = new Map<string, [number, number]>();
-  for (const p of fromSavings) {
+  for (const p of oneOffs) {
     const [a, n] = saved.get(p.category) ?? [0, 0];
     saved.set(p.category, [a + p.amount, n + 1]);
   }
@@ -66,7 +68,7 @@ export async function todayView(conn: Conn): Promise<TodayMonth> {
   return toTodayMonth({ month, firstDay, end, today, length, elapsed, spent, days, categories, ideal: await ideal(conn, length, month),
     fixed: await fixedMonth(conn, month), next_limit: plan?.limits?.[shift(month, 1)] ?? null,
     goal: goal && { id: goal.id, name: goal.name, price: goal.price, saved: goal.saved, target_date: goal.target_date }, watch,
-    from_savings: fromSavings, savings_suggest: savingsSuggest });
+    one_offs: oneOffs, savings_suggest: savingsSuggest });
 }
 
 /** What the month should look like: income less savings, fixed costs and what each goal needs a month, shared
