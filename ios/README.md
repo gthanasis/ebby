@@ -44,7 +44,11 @@ from an App Store Connect API key with the App Manager role:
 |---|---|---|---|
 | ![](docs/screens/05-spending-light.png) | ![](docs/screens/06-category-light.png) | ![](docs/screens/07-payment-light.png) | ![](docs/screens/10-search-light.png) |
 
-| Kept | A running month | A finished month | Month, dark |
+| One-offs, under the month | Subscriptions & memberships | A category's budget | A one-off question, dark |
+|---|---|---|---|
+| ![](docs/screens/01b-month-one-offs-light.png) | ![](docs/screens/04b-subscriptions-light.png) | ![](docs/screens/06b-budget-light.png) | ![](docs/screens/03-questions-dark.png) |
+
+| Kept | A month's statement | The statement, dark | Month, dark |
 |---|---|---|---|
 | ![](docs/screens/08-kept-light.png) | ![](docs/screens/09-statement-running-light.png) | ![](docs/screens/09-statement-dark.png) | ![](docs/screens/01-month-dark.png) |
 
