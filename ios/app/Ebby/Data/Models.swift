@@ -1,0 +1,141 @@
+import Foundation
+
+// The server's shapes for the phone, as server/src/modules/phone/schemas.ts declares them. EbbyTests decodes the
+// server's own snapshots with these, so a change on one side shows up on the other.
+
+struct Category: Codable, Hashable, Identifiable {
+    let id: String
+    let label: String
+    let symbol: String
+}
+
+struct CategoryTotal: Codable, Hashable, Identifiable {
+    let category: Category
+    let amount: Double
+    let count: Int
+    let usual: Double
+    var id: String { category.id }
+}
+
+struct MonthScreen: Codable, Hashable {
+    struct Left: Codable, Hashable { let amount, perDay, budget, spent, projected: Double }
+    struct Bills: Codable, Hashable { let left: Double; let paidCount, toComeCount: Int }
+    struct Kept: Codable, Hashable { let soFar: Double; let headingFor, goal: Double? }
+
+    let month, start, end, today: String
+    let daysLeft: Int
+    let left: Left?
+    let spent: Double
+    let bills: Bills
+    let kept: Kept
+    let questions: Int
+    let watch: [CategoryTotal]
+    let updatedAt: String?
+    let accounts: Int
+}
+
+struct Bill: Codable, Hashable, Identifiable {
+    enum Status: String, Codable { case paid, toCome = "to_come", late, setAside = "set_aside" }
+    let id: Int
+    let name: String
+    let status: Status
+    let amount, usual: Double
+    let overUsual: Bool
+    let paidOn, dueOn: String?
+    let usualDay: Int?
+    let everyMonths: Int
+    let setAside, nextAmount: Double?
+    let nextDate: String?
+}
+
+struct BillsScreen: Codable, Hashable {
+    struct Suggested: Codable, Hashable, Identifiable { let name: String; let monthly: Double; let question: String; var id: String { question } }
+    let month: String
+    let left: Double
+    let paidCount, toComeCount: Int
+    let items: [Bill]
+    let suggested: [Suggested]
+}
+
+struct SpendingScreen: Codable, Hashable {
+    let month, start, end: String
+    let partial: Bool
+    let total: Double
+    let count: Int
+    let usual, bills: Double
+    let categories: [CategoryTotal]
+    let prevMonth, nextMonth: String?
+}
+
+struct Payment: Codable, Hashable, Identifiable {
+    let id, date, name: String
+    /// Money out is positive, money in negative.
+    let amount: Double
+    let category: Category
+}
+
+struct CategoryScreen: Codable, Hashable {
+    struct Payee: Codable, Hashable, Identifiable { let name: String; let amount: Double; let count: Int; var id: String { name } }
+    let month: String
+    let category: Category
+    let total: Double
+    let count: Int
+    let usual: Double
+    let payees: [Payee]
+    let payments: [Payment]
+}
+
+struct KeptScreen: Codable, Hashable {
+    struct Month: Codable, Hashable, Identifiable {
+        let month, start, end: String
+        let partial: Bool
+        let kept: Double
+        let projected: Double?
+        var id: String { month }
+    }
+    let goal: Double?
+    let total: Double
+    let average: Double?
+    let finished: Int
+    let months: [Month]
+}
+
+struct Statement: Codable, Hashable {
+    let month, start, end: String
+    let partial: Bool
+    let pay, bills, spending, kept: Double
+    let projected, goal: Double?
+}
+
+struct Question: Codable, Hashable, Identifiable {
+    struct Choice: Codable, Hashable, Identifiable { let id, label: String; let primary: Bool }
+    let id, kind, title, detail: String
+    let amount: Double
+    let choices: [Choice]
+}
+
+struct Questions: Codable, Hashable { let items: [Question] }
+
+struct SearchResults: Codable, Hashable {
+    let q: String
+    let items: [Payment]
+    let more: Bool
+}
+
+/// One payment's sheet: GET /api/payment, shared with the web.
+struct PaymentDetail: Codable, Hashable {
+    struct Account: Codable, Hashable { let bank: String?; let name: String; let last4: String? }
+    struct Cost: Codable, Hashable, Identifiable { let id: Int; let name: String }
+    let id, date, name, category, description, status: String
+    let merchant: String?
+    let amount: Double
+    let account: Account
+    let commitment: String?
+    let commitmentId: Int?
+    let costs: [Cost]
+}
+
+struct CategoryMove: Codable, Hashable { let others: Int }
+
+struct Answer: Encodable { let id, choice: String }
+struct NewCategory: Encodable { let category: String; let allFromMerchant: Bool }
