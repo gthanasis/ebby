@@ -537,10 +537,13 @@ export interface PhoneQuestion {
   title: string;
   detail: string;
   amount: number;
+  payee: string | null;
+  date: string | null;
   choices: {
     id: string;
     label: string;
     primary: boolean;
+    hint: string | null;
   }[];
 }
 export interface PhoneQuestions {

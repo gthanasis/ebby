@@ -141,9 +141,12 @@ struct OneOff: Codable, Hashable, Identifiable {
 }
 
 struct Question: Codable, Hashable, Identifiable {
-    struct Choice: Codable, Hashable, Identifiable { let id, label: String; let primary: Bool }
+    /// hint: what this answer changes, shown under it.
+    struct Choice: Codable, Hashable, Identifiable { let id, label: String; let primary: Bool; let hint: String? }
     let id, kind, title, detail: String
     let amount: Double
+    /// A question about one payment: whom it went to, and the day.
+    let payee, date: String?
     let choices: [Choice]
 }
 

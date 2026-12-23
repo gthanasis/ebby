@@ -86,6 +86,15 @@ describe("the phone", () => {
     const sofa = qs.find((q: any) => q.id === "one_off:test-sofa");
     expect(laptop.choices.find((c: any) => c.primary).id).toBe("pay");
     expect(sofa.choices.find((c: any) => c.primary).id).toBe("savings");
+    // The card says which payment, and each answer says what it changes, so nobody has to know what "one-off" means.
+    expect([sofa.payee, sofa.date, sofa.title]).toEqual([expect.any(String), expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), "Did your savings pay for this?"]);
+    expect(sofa.detail).toMatch(/^About the same amount left .+ (that day|the day before)\.$/);
+    expect(Object.fromEntries(sofa.choices.map((c: any) => [c.id, c.hint]))).toEqual({
+      savings: "Stays in Leisure, but not in this month's budget or in what it kept.",
+      pay: "Stays in Leisure, but not in the budget. It still lowers what the month kept.",
+      no: "Counts in Leisure and this month's budget, as usual.",
+    });
+    expect(laptop.title).toBe("Was this a one-off?");
 
     // From this month's pay: out of the budget, still in what the month kept.
     await answer(laptop.id, "pay");

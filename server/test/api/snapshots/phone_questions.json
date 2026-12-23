@@ -5,95 +5,115 @@
     "amount": 45,
     "choices": [
      {
+      "hint": null,
       "id": "yes",
       "label": "Yes, it's Gym",
       "primary": true
      },
      {
+      "hint": null,
       "id": "no",
       "label": "No",
       "primary": false
      }
     ],
+    "date": null,
     "detail": "Paid most months. Your Gym subscription has no payments linked to it yet.",
     "id": "same_bill:4:Gym Fitness Athletic",
     "kind": "same_bill",
+    "payee": null,
     "title": "Is Gym Fitness Athletic your Gym?"
    },
    {
     "amount": 21.6,
     "choices": [
      {
+      "hint": null,
       "id": "yes",
       "label": "Yes, a subscription",
       "primary": true
      },
      {
+      "hint": null,
       "id": "no",
       "label": "No, it's spending",
       "primary": false
      }
     ],
+    "date": null,
     "detail": "Paid most months. Subscriptions and memberships are taken out first, so they never count as spending.",
     "id": "bill:Claude (Anthropic)",
     "kind": "bill",
+    "payee": null,
     "title": "Is Claude (Anthropic) a subscription you keep?"
    },
    {
     "amount": 19,
     "choices": [
      {
+      "hint": null,
       "id": "yes",
       "label": "Yes, a bill",
       "primary": true
      },
      {
+      "hint": null,
       "id": "no",
       "label": "No, it's spending",
       "primary": false
      }
     ],
+    "date": null,
     "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:Eydap",
     "kind": "bill",
+    "payee": null,
     "title": "Is Eydap a bill?"
    },
    {
     "amount": 18,
     "choices": [
      {
+      "hint": null,
       "id": "yes",
       "label": "Yes, a bill",
       "primary": true
      },
      {
+      "hint": null,
       "id": "no",
       "label": "No, it's spending",
       "primary": false
      }
     ],
+    "date": null,
     "detail": "Paid most months. Bills are taken out first, so they never count as spending.",
     "id": "bill:Vodafone",
     "kind": "bill",
+    "payee": null,
     "title": "Is Vodafone a bill?"
    },
    {
     "amount": 13.99,
     "choices": [
      {
+      "hint": null,
       "id": "yes",
       "label": "Yes, a subscription",
       "primary": true
      },
      {
+      "hint": null,
       "id": "no",
       "label": "No, it's spending",
       "primary": false
      }
     ],
+    "date": null,
     "detail": "Paid most months. Subscriptions and memberships are taken out first, so they never count as spending.",
     "id": "bill:Netflix",
     "kind": "bill",
+    "payee": null,
     "title": "Is Netflix a subscription you keep?"
    }
   ]
