@@ -22,7 +22,8 @@ function monthParam(raw: string | undefined): string {
 }
 
 const questionsOut = (items: Awaited<ReturnType<typeof openQuestions>>) =>
-  ({ items: items.map(({ name: _, commitment: __, payment: ___, chosen: ____, ...q }) => q) });
+  ({ items: items.map(({ name: _, commitment: __, payment: ___, chosen: ____, payee, date, choices, ...q }) =>
+    ({ ...q, payee: payee ?? null, date: date ?? null, choices: choices.map((c) => ({ ...c, hint: c.hint ?? null })) })) });
 
 export function routes(app: Hono) {
   app.get("/api/phone/month", async (c) => c.json(await db.connect((conn) => month(conn))));
