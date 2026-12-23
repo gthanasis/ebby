@@ -9,7 +9,7 @@
 
 import * as clock from "../../shared/clock.js";
 import * as habits from "../habits/service.js";
-import { fmt2, isoUtc, PyDate, pyRound } from "../../shared/utils/python.js";
+import { fmt2, isoUtc, PyDate, pyDumps, pyRound } from "../../shared/utils/python.js";
 import { PyRandom } from "../../shared/utils/python_random.js";
 import * as db from "../../shared/db.js";
 import type { Row } from "../../shared/db.js";
@@ -132,6 +132,11 @@ export async function seed(email = EMAIL): Promise<Row> {
         await ingest.saveWindow(conn, accId, accId === CARD, dates[0], dates[dates.length - 1], txs);
       }
       await ingest.dedupe(conn);
+      // A set-up person: rent, power and the phone are bills, taken out before spending.
+      for (const [name, service, monthly] of [["Rent", "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ", 650], ["Power", "ΔΕΗ", 70], ["Phone", "Cosmote", 42]] as const) {
+        await commitmentsRepo.add(conn, { name, kind: "fixed", monthly_limit: monthly, note: "", services: pyDumps([service]),
+          created_at: now, every_months: 1, amount: null, next_date: null });
+      }
       await assignCommitments(conn);
       await autofill(conn);
       const valid = isoUtc(new Date(clock.now().getTime() + 171 * 86_400_000), "seconds");

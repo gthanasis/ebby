@@ -1,6 +1,9 @@
 // What the app changes through the API, checked the way the app sees it: through the reads.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { EMAIL } from "../../src/modules/demo/seed.js";
+import { ensureUser } from "../../src/modules/account/repo.js";
+import * as db from "../../src/shared/db.js";
 import { contractApp } from "./contract.js";
 
 let api: Awaited<ReturnType<typeof contractApp>>;
@@ -35,24 +38,24 @@ describe("writes", () => {
   });
 
   it("naming a payee renames all its payments, keeps their category, and can be undone", async () => {
-    const tx = await first("/api/transactions?q=cosmote");
-    const payments = (await api.json("/api/transactions?q=cosmote&limit=500")).rows.length;
+    const tx = await first("/api/transactions?q=spotify");
+    const payments = (await api.json("/api/transactions?q=spotify&limit=500")).rows.length;
     const name = (n: string) => send("PUT", `/api/transactions/${encodeURIComponent(tx.id)}/payee`, { name: n });
     await send("PUT", `/api/transactions/${encodeURIComponent(tx.id)}/category`, { category: "subscriptions", all_from_merchant: true });
-    expect(await (await name("  Phone   bill ")).json()).toEqual({ ok: true, payee: "Cosmote", merchant: "Phone bill", payments });
+    expect(await (await name("  Phone   bill ")).json()).toEqual({ ok: true, payee: "Spotify", merchant: "Phone bill", payments });
     expect(await categoriesOf("Phone bill")).toEqual(new Set(["subscriptions"]));  // the rule made under the bank's name holds
     expect(await services("subscriptions")).toContain("Phone bill");
     await send("PUT", `/api/transactions/${encodeURIComponent(tx.id)}/category`, { category: "subscriptions" });  // re-sorting keeps the name
-    expect((await api.json(`/api/transactions?q=cosmote&limit=500`)).rows.every((t: any) => t.merchant === "Phone bill")).toBe(true);
-    expect(await (await name("")).json()).toMatchObject({ payee: "Cosmote", merchant: "Cosmote", payments });
-    expect(await categoriesOf("Cosmote")).toEqual(new Set(["subscriptions"]));
+    expect((await api.json(`/api/transactions?q=spotify&limit=500`)).rows.every((t: any) => t.merchant === "Phone bill")).toBe(true);
+    expect(await (await name("")).json()).toMatchObject({ payee: "Spotify", merchant: "Spotify", payments });
+    expect(await categoriesOf("Spotify")).toEqual(new Set(["subscriptions"]));
   });
 
   it("naming a payee a fixed cost covers keeps its payments with the fixed cost", async () => {
-    const tx = await first("/api/transactions?q=cosmote");
-    const outside = async () => (await api.json("/api/spending?range=year")).payments.filter((p: any) => p.name === "Cosmote" || p.name === "Home internet").length;
+    const tx = await first("/api/transactions?q=spotify");
+    const outside = async () => (await api.json("/api/spending?range=year")).payments.filter((p: any) => p.name === "Spotify" || p.name === "Home internet").length;
     const before = await outside();
-    await send("POST", "/api/commitments", { name: "Internet", kind: "fixed", monthly_limit: 50, services: ["Cosmote"] });
+    await send("POST", "/api/commitments", { name: "Internet", kind: "fixed", monthly_limit: 50, services: ["Spotify"] });
     expect(await outside()).toBe(0);
     await send("PUT", `/api/transactions/${encodeURIComponent(tx.id)}/payee`, { name: "Home internet" });
     const cost = (await api.json("/api/commitments")).items.find((c: any) => c.name === "Internet");
@@ -60,7 +63,7 @@ describe("writes", () => {
     expect(await outside()).toBe(0);  // still the fixed cost's, not spending
     expect((await api.json(`/api/payment?id=${encodeURIComponent(tx.id)}`))).toMatchObject({ commitment: "Internet", named: true });
     await send("PUT", `/api/transactions/${encodeURIComponent(tx.id)}/payee`, { name: "" });
-    expect((await api.json("/api/commitments")).items.find((c: any) => c.name === "Internet").services).toEqual(["Cosmote"]);
+    expect((await api.json("/api/commitments")).items.find((c: any) => c.name === "Internet").services).toEqual(["Spotify"]);
     expect((await api.json(`/api/payment?id=${encodeURIComponent(tx.id)}`))).toMatchObject({ commitment: "Internet", named: false });
     await send("DELETE", `/api/commitments/${cost.id}`);
     expect(await outside()).toBe(before);
@@ -158,23 +161,23 @@ describe("writes", () => {
   it("a payment linked to a fixed cost by hand leaves spending, and comes back when unlinked", async () => {
     const tx = (await api.json("/api/spending")).payments.find((p: any) => p.category === "groceries");
     const before = (await api.json("/api/spending")).total;
-    const cost = await (await send("POST", "/api/commitments", { name: "Rent", kind: "fixed", monthly_limit: 500, off_bank: 0, services: ["nobody"] })).json();
-    const cid = cost.items.find((c: any) => c.name === "Rent").id;
+    const cost = await (await send("POST", "/api/commitments", { name: "Lodging", kind: "fixed", monthly_limit: 500, off_bank: 0, services: ["nobody"] })).json();
+    const cid = cost.items.find((c: any) => c.name === "Lodging").id;
     const linked = await (await send("PUT", "/api/payment/commitment", { id: tx.id, commitment_id: cid })).json();
-    expect([linked.commitment, linked.pinned]).toEqual(["Rent", true]);
+    expect([linked.commitment, linked.pinned]).toEqual(["Lodging", true]);
     const after = await api.json("/api/spending");
     expect(after.total).toBeCloseTo(before - tx.amount, 2);
     expect(after.fixed.map((p: any) => p.id)).toContain(tx.id);
-    const rent = (await api.json("/api/fixed")).items.find((c: any) => c.id === cid);
-    expect([rent.status, rent.paid]).toEqual(["paid", tx.amount]);
+    const lodging = (await api.json("/api/fixed")).items.find((c: any) => c.id === cid);
+    expect([lodging.status, lodging.paid]).toEqual(["paid", tx.amount]);
     // Matching the payees again (any commitment saved) keeps the link.
     await send("POST", "/api/commitments", { name: "Gym two", kind: "chosen", monthly_limit: 10, services: ["nobody either"] });
-    expect((await api.json(`/api/payment?id=${encodeURIComponent(tx.id)}`)).commitment).toBe("Rent");
+    expect((await api.json(`/api/payment?id=${encodeURIComponent(tx.id)}`)).commitment).toBe("Lodging");
     expect((await (await send("PUT", "/api/payment/commitment", { id: tx.id, commitment_id: null })).json()).commitment).toBeNull();
     expect((await api.json("/api/spending")).total).toBeCloseTo(before, 2);
     expect((await send("PUT", "/api/payment/commitment", { id: tx.id, commitment_id: 999999 })).status).toBe(404);
     expect((await send("PUT", "/api/payment/commitment", { id: "no-such-id", commitment_id: null })).status).toBe(404);
-    for (const c of (await api.json("/api/commitments")).items.filter((c: any) => ["Rent", "Gym two"].includes(c.name))) await send("DELETE", `/api/commitments/${c.id}`);
+    for (const c of (await api.json("/api/commitments")).items.filter((c: any) => ["Lodging", "Gym two"].includes(c.name))) await send("DELETE", `/api/commitments/${c.id}`);
   });
 
   it("a payment its payee links to a fixed cost can be marked as spending, and stays so", async () => {
@@ -192,6 +195,58 @@ describe("writes", () => {
     // Picking the cost again links it by hand.
     expect((await (await send("PUT", "/api/payment/commitment", { id: tx.id, commitment_id: cid })).json()).commitment_id).toBe(cid);
     for (const c of (await api.json("/api/commitments")).items.filter((c: any) => ["Store sub", "Gym three"].includes(c.name))) await send("DELETE", `/api/commitments/${c.id}`);
+  });
+
+  it("a one-off stays spending but leaves the month's budget, and kept when savings paid it", async () => {
+    // €900 moved out of savings (the Revolut account, made savings) on the 15th, and an €880 bike bought from the
+    // current account that day. A second €880 three days later and a €100 one that day don't look paid from savings.
+    const user = await ensureUser(EMAIL);
+    const add = (id: string, account: string, date: string, amount: number, merchant: string, category: string) =>
+      db.asUser(user, () => db.connect((conn) => conn.execute(`INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, category, raw)
+        VALUES(?, ?, ?, ?, 'EUR', 'BOOK', ?, ?, ?, '{}')`, [id, account, date, amount, merchant, merchant, category])));
+    await add("test-move", "demo-revolut", "2026-10-15", -900, "To Alpha", "transfer");
+    await add("test-bike", "demo-alpha-current", "2026-10-15", -880, "Moto Shop", "shopping");
+    await add("test-late", "demo-alpha-current", "2026-10-18", -880, "Moto Shop", "shopping");
+    await add("test-small", "demo-alpha-current", "2026-10-15", -100, "Helmet Shop", "shopping");
+    await send("PUT", "/api/habits/savings-accounts", { ids: ["demo-revolut"] });
+    const sheet = (id: string) => api.json(`/api/payment?id=${id}`);
+    const before = { home: (await api.json("/api/home")).month, pace: (await api.json("/api/pace")).total, shopping: await spent("shopping"),
+      spending: (await api.json("/api/spending?range=month")).total, kept: (await api.json("/api/phone/statement")).kept };
+
+    expect(before.home.savings_suggest).toEqual([{ id: "test-bike", date: "2026-10-15", amount: 880, category: "shopping", name: "Moto Shop", account: "Revolut EUR", moved: 900 }]);
+    expect((await sheet("test-bike")).savings_move).toEqual({ account: "Revolut EUR", amount: 900, date: "2026-10-15" });
+    expect((await sheet("test-late")).savings_move).toBeNull();
+
+    const mark = async (one_off: string) => (await send("PUT", "/api/payment/one-off", { id: "test-bike", one_off })).json();
+    const marked = await mark("savings");
+    expect([marked.one_off, marked.savings_move]).toEqual(["savings", null]);
+    const home = (await api.json("/api/home")).month;
+    expect(home.spent).toBeCloseTo(before.home.spent - 880, 2);
+    expect(home.one_offs.map((p: any) => [p.id, p.amount, p.one_off])).toEqual([["test-bike", 880, "savings"]]);
+    // Savings paid for it, so this month's pay kept that much more.
+    expect((await api.json("/api/phone/statement")).kept).toBeCloseTo(before.kept + 880, 2);
+    expect(home.savings_suggest).toEqual([]);
+    expect((await api.json("/api/pace")).total).toBeCloseTo(before.pace - 880, 2);
+    // Still spending: in its category and on the Spending screens.
+    expect(await spent("shopping")).toBeCloseTo(before.shopping, 2);
+    expect((await api.json("/api/spending?range=month")).total).toBeCloseTo(before.spending, 2);
+
+    // A one-off from this month's pay: still out of the budget, but the month's pay paid it, so kept is as before.
+    expect((await mark("pay")).one_off).toBe("pay");
+    expect((await api.json("/api/home")).month.spent).toBeCloseTo(before.home.spent - 880, 2);
+    expect((await api.json("/api/phone/statement")).kept).toBeCloseTo(before.kept, 2);
+
+    // Saying it wasn't puts it back in the month, and stops the suggestion.
+    expect((await mark("no")).one_off).toBe("no");
+    const after = (await api.json("/api/home")).month;
+    expect([after.spent, after.one_offs, after.savings_suggest]).toEqual([before.home.spent, [], []]);
+    expect((await send("PUT", "/api/payment/one-off", { id: "no-such-id", one_off: "savings" })).status).toBe(404);
+    expect((await send("PUT", "/api/payment/one-off", { id: "test-bike", one_off: "maybe" })).status).toBe(422);
+
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("DELETE FROM transactions WHERE id LIKE 'test-%'");
+      await conn.execute("DELETE FROM meta WHERE key = 'savings_accounts'");
+    }));
   });
 
   it("what the assistant remembers is added, changed and forgotten", async () => {

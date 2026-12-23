@@ -699,14 +699,14 @@ a.part .icon:last-child { color: var(--tg-muted); }
 .login .notice { width: 100%; text-align: left; margin: 0 0 16px; }
 .login .notice b { font-weight: 500; }
 
-/* the mark: ebby's coin (Logo), drawn live: the water rises in, then its wave keeps drifting */
+/* the mark: ebby's tide (Logo), drawn live: the water rises in, then its two waves drift opposite ways */
 .login-mark { width: 84px; height: 84px; border-radius: 50%;
   box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 10%, transparent), 0 12px 48px color-mix(in srgb, var(--accent) 45%, transparent);
   animation: login-pop .9s var(--ease) both, login-glow 4s ease-in-out 1s infinite; }
 .login-mark .logo { width: 100%; height: 100%; display: block; }
 .logo.live .logo-water { animation: logo-fill 1.4s var(--ease) .3s both; }
 .logo.live .logo-wave { animation: logo-drift 4.5s linear infinite; }
-.logo.live .logo-crest { animation: logo-crest 1s var(--ease) .9s both; }
+.logo.live .logo-wave-back { animation: logo-crest 1s var(--ease) .9s both, logo-drift 7s linear infinite reverse; }
 
 .btn.login-google { height: 48px; border-radius: 24px; font-size: 15px; gap: 10px; text-decoration: none;
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);

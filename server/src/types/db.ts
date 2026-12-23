@@ -184,6 +184,7 @@ export interface Transactions {
   mcc: string | null;
   merchant: string;
   not_fixed: Generated<boolean>;
+  one_off: string | null;
   raw: string;
   status: string;
   user_id: Generated<number>;

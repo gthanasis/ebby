@@ -2,29 +2,19 @@
  "body": {
   "categories": [
    {
-    "category": "housing",
-    "count": 6,
-    "spent": 3900.0
-   },
-   {
     "category": "groceries",
     "count": 96,
-    "spent": 2040.709999999999
+    "spent": 2040.7099999999994
    },
    {
     "category": "delivery",
     "count": 81,
-    "spent": 1687.9400000000003
+    "spent": 1687.9399999999998
    },
    {
     "category": "eating_out",
     "count": 66,
     "spent": 945.9499999999999
-   },
-   {
-    "category": "bills",
-    "count": 25,
-    "spent": 859.0
    },
    {
     "category": "shopping",
@@ -34,37 +24,42 @@
    {
     "category": "coffee_bars",
     "count": 85,
-    "spent": 593.25
+    "spent": 593.2500000000002
    },
    {
     "category": "car",
     "count": 61,
-    "spent": 503.13999999999993
+    "spent": 503.1400000000001
    },
    {
     "category": "travel",
     "count": 2,
-    "spent": 498.0
+    "spent": 498
    },
    {
     "category": "health",
     "count": 13,
-    "spent": 427.19000000000005
+    "spent": 427.19
    },
    {
     "category": "subscriptions",
     "count": 24,
-    "spent": 297.42
+    "spent": 297.4200000000001
    },
    {
     "category": "cash",
     "count": 6,
-    "spent": 290.0
+    "spent": 290
+   },
+   {
+    "category": "bills",
+    "count": 13,
+    "spent": 241
    },
    {
     "category": "people",
     "count": 3,
-    "spent": 70.0
+    "spent": 70
    },
    {
     "category": "leisure",
@@ -77,9 +72,9 @@
     "spent": 23.99
    }
   ],
-  "committed": -0.0,
-  "monthly_average": 1858.4,
-  "monthly_plan": 2400.0,
+  "committed": 4518,
+  "monthly_average": 1212.97,
+  "monthly_plan": 1638,
   "months": [
    {
     "month": "2026-04",
@@ -87,38 +82,38 @@
    },
    {
     "month": "2026-05",
-    "spent": 2148.49
+    "spent": 1395.49
    },
    {
     "month": "2026-06",
-    "spent": 2037.37
+    "spent": 1284.37
    },
    {
     "month": "2026-07",
-    "spent": 2122.02
+    "spent": 1369.02
    },
    {
     "month": "2026-08",
-    "spent": 2884.12
+    "spent": 2131.12
    },
    {
     "month": "2026-09",
-    "spent": 1835.77
+    "spent": 1082.77
    },
    {
     "month": "2026-10",
-    "spent": 1704.49
+    "spent": 951.49
    }
   ],
   "peak": {
    "month": "2026-08",
-   "spent": 2884.12
+   "spent": 2131.12
   },
   "peak_category": {
-   "category": "housing",
-   "spent": 650.0
+   "category": "travel",
+   "spent": 498
   },
-  "total": 13008.78,
+  "total": 8490.78,
   "under_plan": [
    "2026-04",
    "2026-05",

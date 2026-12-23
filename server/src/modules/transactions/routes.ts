@@ -12,7 +12,7 @@ import { serviceTransactionIds } from "../spending/services.js";
 import { PyDate, pyRound } from "../../shared/utils/python.js";
 import { body, fail, int } from "../../shared/http.js";
 import * as ingest from "../banks/ingest.js";
-import { payment, pin } from "./service.js";
+import { oneOff, payment, pin } from "./service.js";
 import { toCategories, toCategoryMove, toMonthly, toOverview, toPayeeName, toTransactionPage } from "./converters.js";
 
 // Totals only add up euros; rows in other currencies (Revolut pockets) still show in the list.
@@ -86,6 +86,11 @@ export function routes(app: Hono) {
   app.put("/api/payment/commitment", async (c) => {
     const b = await body(c, z.object({ id: z.string(), commitment_id: z.number().int().nullable() }));
     return c.json(await db.connect((conn) => pin(conn, b.id, b.commitment_id)));
+  });
+
+  app.put("/api/payment/one-off", async (c) => {
+    const b = await body(c, z.object({ id: z.string(), one_off: z.enum(["savings", "pay", "no"]) }));
+    return c.json(await db.connect((conn) => oneOff(conn, b.id, b.one_off)));
   });
 
   /** Moves one payment, or with all_from_merchant every payment to its payee (now and in future). Payments given their

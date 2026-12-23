@@ -1,0 +1,145 @@
+{
+ "body": {
+  "budget": 408,
+  "budget_set": false,
+  "can_budget": true,
+  "category": {
+   "id": "groceries",
+   "label": "Groceries",
+   "symbol": "cart"
+  },
+  "count": 9,
+  "month": "2026-09",
+  "payees": [
+   {
+    "amount": 84.02,
+    "count": 2,
+    "name": "Sklavenitis"
+   },
+   {
+    "amount": 31.23,
+    "count": 1,
+    "name": "Lidl Hellas"
+   },
+   {
+    "amount": 26.06,
+    "count": 2,
+    "name": "Ab Vasilopoulos"
+   },
+   {
+    "amount": 23.11,
+    "count": 1,
+    "name": "Card · supermarkets"
+   },
+   {
+    "amount": 16.81,
+    "count": 3,
+    "name": "Fournos Georgiou"
+   }
+  ],
+  "payments": [
+   {
+    "amount": 57.66,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-09-24",
+    "id": "demo-alpha-current:demo-440",
+    "name": "Sklavenitis"
+   },
+   {
+    "amount": 31.23,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-09-19",
+    "id": "demo-alpha-current:demo-432",
+    "name": "Lidl Hellas"
+   },
+   {
+    "amount": 23.11,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-09-08",
+    "id": "demo-alpha-card:demo-406",
+    "name": "Card · supermarkets"
+   },
+   {
+    "amount": 13,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-09-04",
+    "id": "demo-alpha-current:demo-394",
+    "name": "Ab Vasilopoulos"
+   },
+   {
+    "amount": 3.49,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-09-01",
+    "id": "demo-alpha-current:demo-383",
+    "name": "Fournos Georgiou"
+   },
+   {
+    "amount": 8.95,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-08-31",
+    "id": "demo-alpha-current:demo-381",
+    "name": "Fournos Georgiou"
+   },
+   {
+    "amount": 26.36,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-08-29",
+    "id": "demo-alpha-current:demo-376",
+    "name": "Sklavenitis"
+   },
+   {
+    "amount": 4.37,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-08-27",
+    "id": "demo-alpha-current:demo-372",
+    "name": "Fournos Georgiou"
+   },
+   {
+    "amount": 13.06,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "date": "2026-08-27",
+    "id": "demo-alpha-current:demo-371",
+    "name": "Ab Vasilopoulos"
+   }
+  ],
+  "total": 181.23,
+  "usual": 407.14
+ },
+ "status": 200
+}

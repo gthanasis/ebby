@@ -44,6 +44,8 @@ export interface Plan {
   split: "auto" | "custom";
   /** Monthly budget per spending category. */
   budgets: Record<string, number>;
+  /** Budgets a person set for one category. An automatic split keeps these and shares the rest among the others. */
+  set?: Record<string, number>;
   /** A working limit for a pay month (YYYY-MM) on the way down to the plan. */
   limits: Record<string, number>;
 }
@@ -103,5 +105,7 @@ export interface MetaDocuments {
   alerts_sent: Record<string, Record<string, number>>;
   /** Commitment alerts sent: pay month → commitment ids. */
   commitment_alerts: Record<string, number[]>;
+  /** Questions answered No on the phone (phone/questions.ts ids), never asked again. */
+  declined_questions: string[];
 }
 export type MetaKey = keyof MetaDocuments;

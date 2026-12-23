@@ -2,91 +2,83 @@
  "body": {
   "categories": [
    {
-    "budget": 692.0,
-    "category": "housing",
-    "count": 1,
-    "habit": "1 payments, €650 on average. Plan was €692.",
-    "spent": 650.0,
-    "status": "fine"
-   },
-   {
-    "budget": 295.0,
+    "budget": 301,
     "category": "delivery",
     "count": 14,
-    "habit": "14 orders, about 3 a week. Plan was €295.",
+    "habit": "14 orders, about 3 a week. Plan was €301.",
     "spent": 289.14,
     "status": "fine"
    },
    {
-    "budget": 398.0,
+    "budget": 408,
     "category": "groceries",
     "count": 9,
-    "habit": "9 payments, €20 on average. Plan was €398.",
+    "habit": "9 payments, €20 on average. Plan was €408.",
     "spent": 181.23,
     "status": "fine"
    },
    {
-    "budget": 154.0,
-    "category": "bills",
-    "count": 4,
-    "habit": "4 payments, €35 on average. Plan was €154.",
-    "spent": 140.0,
-    "status": "fine"
-   },
-   {
-    "budget": 167.0,
+    "budget": 170,
     "category": "eating_out",
     "count": 9,
-    "habit": "9 meals, €14 each. Plan was €167.",
+    "habit": "9 meals, €14 each. Plan was €170.",
     "spent": 124.43,
     "status": "fine"
    },
    {
-    "budget": 116.0,
+    "budget": 118,
     "category": "coffee_bars",
     "count": 15,
-    "habit": "15 visits, €7 each. Plan was €116.",
+    "habit": "15 visits, €7 each. Plan was €118.",
     "spent": 107.05,
     "status": "fine"
    },
    {
-    "budget": 167.0,
+    "budget": 170,
     "category": "shopping",
     "count": 2,
-    "habit": "2 payments, €48 on average. Plan was €167.",
+    "habit": "2 payments, €48 on average. Plan was €170.",
     "spent": 96.58,
     "status": "fine"
    },
    {
-    "budget": 103.0,
+    "budget": 105,
     "category": "car",
     "count": 12,
-    "habit": "12 payments, €7 on average. Plan was €103.",
+    "habit": "12 payments, €7 on average. Plan was €105.",
     "spent": 88.78,
     "status": "fine"
    },
    {
-    "budget": 51.0,
+    "budget": 52,
     "category": "subscriptions",
     "count": 4,
-    "habit": "4 payments, €12 on average. Plan was €51.",
+    "habit": "4 payments, €12 on average. Plan was €52.",
     "spent": 49.57,
     "status": "fine"
    },
    {
-    "budget": 77.0,
+    "budget": 79,
     "category": "health",
     "count": 1,
-    "habit": "1 payments, €45 on average. Plan was €77.",
-    "spent": 45.0,
+    "habit": "1 payments, €45 on average. Plan was €79.",
+    "spent": 45,
     "status": "fine"
    },
    {
-    "budget": 51.0,
+    "budget": 52,
     "category": "cash",
     "count": 1,
-    "habit": "1 withdrawals, €40 each. Plan was €51.",
-    "spent": 40.0,
+    "habit": "1 withdrawals, €40 each. Plan was €52.",
+    "spent": 40,
+    "status": "fine"
+   },
+   {
+    "budget": 52,
+    "category": "bills",
+    "count": 2,
+    "habit": "2 payments, €18 on average. Plan was €52.",
+    "spent": 37,
     "status": "fine"
    },
    {
@@ -98,40 +90,40 @@
     "status": "none"
    },
    {
-    "budget": 13.0,
+    "budget": 13,
     "category": "leisure",
     "count": 0,
     "habit": "",
-    "spent": 0.0,
+    "spent": 0,
     "status": "fine"
    },
    {
-    "budget": 13.0,
+    "budget": 13,
     "category": "people",
     "count": 0,
     "habit": "",
-    "spent": 0.0,
+    "spent": 0,
     "status": "fine"
    },
    {
-    "budget": 103.0,
+    "budget": 105,
     "category": "travel",
     "count": 0,
     "habit": "",
-    "spent": 0.0,
+    "spent": 0,
     "status": "fine"
    }
   ],
   "days": 31,
   "elapsed": 31,
   "end": "2026-09-25",
-  "expected_to_date": 2400.0,
+  "expected_to_date": 1638,
   "month": "2026-09",
-  "planned": 2400.0,
-  "projected": 1835.77,
+  "planned": 1638,
+  "projected": 1082.77,
   "start": "2026-08-25",
-  "take_home": 2400.0,
-  "total": 1835.77
+  "take_home": 2400,
+  "total": 1082.77
  },
  "status": 200
 }

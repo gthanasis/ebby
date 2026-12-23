@@ -19,8 +19,10 @@ THEMES = {  # the app's tokens (web/src/styles.css)
 }
 LOGO = """<svg viewBox="0 0 64 64"><defs><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath></defs>
   <circle cx="32" cy="32" r="30" fill="var(--accent)"/>
-  <path clip-path="url(#c)" d="M0 39 C10 33 22 33 32 39 S54 45 64 39 V64 H0Z" fill="var(--contrast)"/>
-  <path d="M7 28 C15 23.5 24 23.5 32 28 S49 32.5 57 28" fill="none" stroke="var(--contrast)" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round"/></svg>"""
+  <g clip-path="url(#c)">
+    <path d="M0 31.25 C10.6 35.6 21.3 35.6 32 31.25 S53.4 26.9 64 31.25 V64 H0Z" fill="var(--contrast)" fill-opacity=".34"/>
+    <path d="M0 38.25 C10.6 33.9 21.3 33.9 32 38.25 S53.4 42.6 64 38.25 V64 H0Z" fill="var(--contrast)"/>
+  </g></svg>"""
 
 
 def page(theme: str) -> str:

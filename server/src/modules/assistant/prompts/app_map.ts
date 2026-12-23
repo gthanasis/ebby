@@ -26,6 +26,8 @@ payees to pick from: GET /api/commitments/services. What the assistant remembers
 Changes (propose_change; call describe_change first for the exact body):
 Fixed costs: POST /api/commitments, PUT /api/commitments/{id} (send the whole cost back, changed), DELETE
 /api/commitments/{id}. Link one payment to a fixed cost, or null to mark it as spending: PUT /api/payment/commitment.
+Say a big payment was a one-off (still spending, but not against the month's budget), paid from savings or from
+this month's pay, or that it was an ordinary payment: PUT /api/payment/one-off with one_off savings, pay or no.
 One payment's category: PUT /api/transactions/{full id, URL-encoded}/category; a payee's name: PUT
 /api/transactions/{id}/payee. A whole payee to another category: POST /api/service/move. Answer a sorting question:
 POST /api/assistant/answer; undo one: POST /api/sorter/undo.

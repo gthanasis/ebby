@@ -22,7 +22,7 @@ export async function kept(conn: Conn, count = 6): Promise<Kept> {
     const [elapsed, length] = dayProgress(month);
     const partial = month === current;
     const income = pyRound(await transactionsRepo.income(conn, start, end), 2);
-    const spending = pyRound(await transactionsRepo.spent(conn, start, end), 2);
+    const spending = pyRound(await transactionsRepo.keptSpent(conn, start, end), 2);
     // Monthly costs as they went out (and what's paid outside the accounts); the rest at their monthly share.
     let fixed = 0.0, fixedExpected = 0.0;
     for (const c of costs) {
@@ -32,11 +32,13 @@ export async function kept(conn: Conn, count = 6): Promise<Kept> {
       fixedExpected += Math.max(paid, c.monthly_limit);
     }
     const kept = income - spending - fixed;
-    // A month still running: its spending carried on at the pace so far, the fixed costs not yet paid added, and
-    // the plan's pay if none has come in yet.
-    const projected = partial && elapsed
-      ? Math.max(income, income ? 0 : plan?.take_home ?? 0) - spending / elapsed * length - fixedExpected
-      : null;
+    // A month still running: its free spending carried on at the pace so far, its one-offs once, the fixed costs not
+    // yet paid added, and the plan's pay if none has come in yet.
+    let projected: number | null = null;
+    if (partial && elapsed) {
+      const free = await transactionsRepo.freeSpent(conn, start, end);
+      projected = Math.max(income, income ? 0 : plan?.take_home ?? 0) - free / elapsed * length - (spending - free) - fixedExpected;
+    }
     months.push({
       month, start, end, partial, income, spending, fixed: pyRound(fixed, 2), kept: pyRound(kept, 2),
       projected: projected == null ? null : pyRound(projected, 2),

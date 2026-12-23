@@ -1,0 +1,196 @@
+{
+ "body": {
+  "budget": 301,
+  "budget_set": false,
+  "can_budget": true,
+  "category": {
+   "id": "delivery",
+   "label": "Delivery",
+   "symbol": "takeoutbag.and.cup.and.straw"
+  },
+  "count": 15,
+  "month": "2026-10",
+  "payees": [
+   {
+    "amount": 240.92,
+    "count": 11,
+    "name": "Wolt"
+   },
+   {
+    "amount": 78.67,
+    "count": 4,
+    "name": "efood"
+   }
+  ],
+  "payments": [
+   {
+    "amount": 21.35,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-19",
+    "id": "demo-alpha-current:demo-507",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.26,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-18",
+    "id": "demo-alpha-current:demo-504",
+    "name": "Wolt"
+   },
+   {
+    "amount": 30.67,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-12",
+    "id": "demo-alpha-current:demo-493",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.31,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-10",
+    "id": "demo-alpha-current:demo-490",
+    "name": "Wolt"
+   },
+   {
+    "amount": 21.46,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-09",
+    "id": "demo-alpha-current:demo-484",
+    "name": "Wolt"
+   },
+   {
+    "amount": 21.71,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-08",
+    "id": "demo-alpha-current:demo-482",
+    "name": "efood"
+   },
+   {
+    "amount": 11.45,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-07",
+    "id": "demo-alpha-current:demo-480",
+    "name": "Wolt"
+   },
+   {
+    "amount": 14.92,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-06",
+    "id": "demo-alpha-current:demo-476",
+    "name": "Wolt"
+   },
+   {
+    "amount": 27.1,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-05",
+    "id": "demo-alpha-current:demo-474",
+    "name": "efood"
+   },
+   {
+    "amount": 17.22,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-04",
+    "id": "demo-alpha-current:demo-473",
+    "name": "efood"
+   },
+   {
+    "amount": 26.45,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-04",
+    "id": "demo-alpha-current:demo-472",
+    "name": "Wolt"
+   },
+   {
+    "amount": 31.1,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-03",
+    "id": "demo-alpha-current:demo-467",
+    "name": "Wolt"
+   },
+   {
+    "amount": 17.92,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-02",
+    "id": "demo-alpha-current:demo-462",
+    "name": "Wolt"
+   },
+   {
+    "amount": 12.64,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-27",
+    "id": "demo-alpha-current:demo-448",
+    "name": "efood"
+   },
+   {
+    "amount": 13.03,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-27",
+    "id": "demo-alpha-current:demo-447",
+    "name": "Wolt"
+   }
+  ],
+  "total": 319.59,
+  "usual": 277.05
+ },
+ "status": 200
+}

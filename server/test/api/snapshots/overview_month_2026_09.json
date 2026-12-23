@@ -2,24 +2,14 @@
  "body": {
   "by_category": [
    {
-    "amount": 650.0,
-    "category": "housing",
-    "count": 1
-   },
-   {
     "amount": 289.14,
     "category": "delivery",
     "count": 14
    },
    {
-    "amount": 181.23000000000002,
+    "amount": 181.23,
     "category": "groceries",
     "count": 9
-   },
-   {
-    "amount": 140.0,
-    "category": "bills",
-    "count": 4
    },
    {
     "amount": 124.43000000000002,
@@ -37,7 +27,7 @@
     "count": 2
    },
    {
-    "amount": 88.78,
+    "amount": 88.77999999999999,
     "category": "car",
     "count": 12
    },
@@ -47,14 +37,19 @@
     "count": 4
    },
    {
-    "amount": 45.0,
+    "amount": 45,
     "category": "health",
     "count": 1
    },
    {
-    "amount": 40.0,
+    "amount": 40,
     "category": "cash",
     "count": 1
+   },
+   {
+    "amount": 37,
+    "category": "bills",
+    "count": 2
    },
    {
     "amount": 23.99,
@@ -62,7 +57,7 @@
     "count": 1
    }
   ],
-  "count": 73,
+  "count": 70,
   "current": false,
   "daily": [
    {
@@ -94,7 +89,7 @@
     "date": "2026-08-31"
    },
    {
-    "amount": 666.9,
+    "amount": 16.9,
     "date": "2026-09-01"
    },
    {
@@ -102,7 +97,7 @@
     "date": "2026-09-02"
    },
    {
-    "amount": 77.07,
+    "amount": 35.07,
     "date": "2026-09-03"
    },
    {
@@ -114,7 +109,7 @@
     "date": "2026-09-05"
    },
    {
-    "amount": 71.68,
+    "amount": 10.68,
     "date": "2026-09-06"
    },
    {
@@ -178,7 +173,7 @@
     "date": "2026-09-21"
    },
    {
-    "amount": 18.0,
+    "amount": 18,
     "date": "2026-09-22"
    },
    {
@@ -187,14 +182,8 @@
    }
   ],
   "end": "2026-09-25",
-  "income": 2400.0,
+  "income": 2400,
   "merchants": [
-   {
-    "amount": 650.0,
-    "category": "housing",
-    "count": 1,
-    "merchant": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
-   },
    {
     "amount": 212.42000000000002,
     "category": "delivery",
@@ -220,63 +209,69 @@
     "merchant": "Zara"
    },
    {
-    "amount": 61.0,
-    "category": "bills",
-    "count": 1,
-    "merchant": "ΔΕΗ"
-   },
-   {
     "amount": 49.68,
     "category": "car",
     "count": 4,
     "merchant": "Uber"
    },
    {
-    "amount": 45.0,
+    "amount": 45,
     "category": "health",
     "count": 1,
     "merchant": "Gym Fitness Athletic"
+   },
+   {
+    "amount": 40,
+    "category": "cash",
+    "count": 1,
+    "merchant": "ΑΝΑΛΗΨΗ ATM"
+   },
+   {
+    "amount": 34.26,
+    "category": "shopping",
+    "count": 1,
+    "merchant": "Skroutz"
    }
   ],
   "month": "2026-09",
   "monthly": [
    {
-    "income": 0.0,
+    "income": 0,
     "month": "2026-04",
     "spent": 276.52
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-05",
-    "spent": 2148.49
+    "spent": 1395.49
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-06",
-    "spent": 2037.37
+    "spent": 1284.37
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-07",
-    "spent": 2122.02
+    "spent": 1369.02
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-08",
-    "spent": 2884.12
+    "spent": 2131.12
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-09",
-    "spent": 1835.77
+    "spent": 1082.77
    }
   ],
   "oldest_month": "2026-04",
   "prev_month": "2026-08",
-  "prev_to_date": 2884.12,
-  "prev_total": 2884.12,
+  "prev_to_date": 2131.12,
+  "prev_total": 2131.12,
   "start": "2026-08-25",
-  "total": 1835.77
+  "total": 1082.77
  },
  "status": 200
 }

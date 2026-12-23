@@ -7,6 +7,9 @@ import { CASH_ACCOUNT } from "../../shared/constants.js";
 
 const SAVINGS_HINTS = ["αποταμίευση", "saving", "spare", "fund", "pocket"];
 
+/** The smallest payment worth suggesting was paid from savings. */
+export const SAVINGS_MIN = 150;
+
 /** Your own accounts, without the hand-kept Cash one. */
 export const accounts = (conn: Conn) => accountsRepo.own(conn, CASH_ACCOUNT);
 

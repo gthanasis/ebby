@@ -3,6 +3,7 @@
 import * as db from "../../shared/db.js";
 import { type Conn, type Row } from "../../shared/db.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
+import { fail } from "../../shared/http.js";
 import { maxBy, median, pyRound, sum } from "../../shared/utils/python.js";
 import type { Payday, Plan } from "../../types/entities.js";
 import { SPENDING } from "../../shared/categories.js";
@@ -50,15 +51,16 @@ export async function suggestBudgets(conn: Conn, takeHome: number, keep: number)
 export const getPlan = (conn: Conn) => db.getMeta(conn, "plan");
 
 /** The habit-based split, scaled so it adds up to exactly what's free to spend. */
-export async function autoBudgets(conn: Conn, takeHome: number, keep: number): Promise<Record<string, number>> {
-  const split = await suggestBudgets(conn, takeHome, keep);
-  const spendable = Math.max(0.0, takeHome - keep - await committedTotal(conn));
+export async function autoBudgets(conn: Conn, takeHome: number, keep: number, set: Record<string, number> = {}): Promise<Record<string, number>> {
+  const split = Object.fromEntries(Object.entries(await suggestBudgets(conn, takeHome, keep)).filter(([c]) => !(c in set)));
+  // What a person set is theirs; the others share what's left of the money to spend.
+  const spendable = Math.max(0.0, takeHome - keep - await committedTotal(conn) - sum(Object.values(set)));
   const total = sum(Object.values(split));
-  if (!Object.keys(split).length || !total || !spendable) return {};
+  if (!Object.keys(split).length || !total || !spendable) return { ...set };
   const out: Record<string, number> = Object.fromEntries(Object.entries(split).map(([c, v]) => [c, pyRound(v * spendable / total)]));
   const biggest = maxBy(Object.keys(out), (c) => out[c])!;
   out[biggest] += pyRound(spendable - sum(Object.values(out)));  // rounding leftovers go to the biggest
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v > 0));
+  return { ...Object.fromEntries(Object.entries(out).filter(([, v]) => v > 0)), ...set };
 }
 
 /** split "auto" keeps the budgets following income, savings and fixed costs; "custom" keeps what you typed. Left
@@ -67,15 +69,39 @@ export async function savePlan(conn: Conn, takeHome: number, keep: number, budge
                                split: Plan["split"] | null = null): Promise<Plan> {
   const current: Partial<Plan> = (await getPlan(conn)) || {};
   split = split || current.split || (budgets == null ? "auto" : "custom");
-  if (split === "auto") budgets = await autoBudgets(conn, takeHome, keep);
+  if (split === "auto") budgets = await autoBudgets(conn, takeHome, keep, current.set ?? {});
   const chosen: Record<string, number> = (budgets && Object.keys(budgets).length ? budgets : null) || current.budgets || {};
   const plan: Plan = {
     take_home: takeHome, keep, split,
     budgets: Object.fromEntries(Object.entries(chosen).filter(([c, v]) => SPENDING.has(c) && v > 0).map(([c, v]) => [c, Number(v)])),
     limits: current.limits ?? {},
+    ...(current.set && Object.keys(current.set).length ? { set: current.set } : {}),
   };
   await db.setMeta(conn, "plan", plan);
   return plan;
+}
+
+/** Changes what to keep each month, the plan's one goal; an automatic split follows it. */
+export async function setKeep(conn: Conn, keep: number): Promise<Plan> {
+  const plan = await getPlan(conn) ?? fail(400, "Set up the plan first: what you take home.");
+  if (keep >= plan.take_home || keep + await committedTotal(conn) + sum(Object.values(plan.set ?? {})) >= plan.take_home) {
+    fail(400, "What you keep plus your bills leaves nothing to spend.");
+  }
+  return savePlan(conn, plan.take_home, pyRound(keep, 2), null, plan.split);
+}
+
+/** Sets one category's monthly budget by hand, or with null gives it back to the automatic split. An automatic plan
+ * shares what's left among the other categories; a custom one just changes that line. */
+export async function setBudget(conn: Conn, category: string, amount: number | null): Promise<Plan> {
+  const plan = await getPlan(conn) ?? fail(400, "Set up the plan first: what you take home and what to keep.");
+  const set = { ...(plan.set ?? {}) };
+  if (amount == null) delete set[category];
+  else set[category] = pyRound(amount, 2);
+  const spendable = plan.take_home - plan.keep - await committedTotal(conn);
+  if (sum(Object.values(set)) > spendable) fail(400, "That's more than this month leaves to spend.");
+  await db.setMeta(conn, "plan", { ...plan, set });
+  const budgets = plan.split === "custom" ? { ...plan.budgets, ...(amount == null ? {} : { [category]: pyRound(amount, 2) }) } : null;
+  return savePlan(conn, plan.take_home, plan.keep, budgets, plan.split);
 }
 
 /** After fixed costs change, an automatic split follows them. */

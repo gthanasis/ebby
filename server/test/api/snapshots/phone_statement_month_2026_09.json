@@ -1,0 +1,16 @@
+{
+ "body": {
+  "bills": 753,
+  "end": "2026-09-25",
+  "from_savings": 0,
+  "goal": 0,
+  "kept": 564.23,
+  "month": "2026-09",
+  "partial": false,
+  "pay": 2400,
+  "projected": null,
+  "spending": 1082.77,
+  "start": "2026-08-25"
+ },
+ "status": 200
+}

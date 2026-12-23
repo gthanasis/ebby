@@ -4,7 +4,7 @@ import type { Context } from "hono";
 
 import { config, secrets } from "../../config.js";
 import * as db from "../../shared/db.js";
-import { currentUser, originOk } from "./auth.js";
+import { bearer, currentUser, originOk } from "./auth.js";
 import type { AuthStore } from "./repo.js";
 
 /** The person's id, or the response that turns the request away. */
@@ -19,7 +19,8 @@ async function asAdmin(c: Context): Promise<number | Response> {
 const google = (store: AuthStore): Authenticate => async (c) => {
   const user = await currentUser(c, store);
   if (!user) return c.json({ detail: "Sign in first." }, 401);
-  if (!originOk(c)) return c.json({ detail: "That request didn't come from this app." }, 403);
+  // A cookie rides along with any page's request, so writes must come from our own pages; a bearer token doesn't.
+  if (!bearer(c) && !originOk(c)) return c.json({ detail: "That request didn't come from this app." }, 403);
   return user.id;
 };
 

@@ -6,7 +6,7 @@
 <title>ebby docs</title>
 <meta name="description" content="How ebby works: connecting your banks, sorting spending, planning around payday, and how the app is built." />
 <link rel="canonical" href="https://docs-ebby.gthanasis.com/" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231f7a5a'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='30'/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%231f7a5a'/%3E%3Cg clip-path='url(%23c)'%3E%3Cpath d='M0 31.25 C10.6 35.6 21.3 35.6 32 31.25 S53.4 26.9 64 31.25 V64 H0Z' fill='%23f6f5f2' fill-opacity='.34'/%3E%3Cpath d='M0 38.25 C10.6 33.9 21.3 33.9 32 38.25 S53.4 42.6 64 38.25 V64 H0Z' fill='%23f6f5f2'/%3E%3C/g%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
@@ -159,6 +159,7 @@ a.chip:hover { background: var(--tg-chip-hover); }
 .mark .logo { width: 100%; height: 100%; display: block; }
 .logo-water { animation: fill 1.4s var(--ease) .3s both; }
 .logo-wave { animation: wave 4.5s linear infinite; }
+.logo-wave-back { animation: wave 7s linear infinite reverse; }
 .hero h1 { margin: 24px 0 0; font-size: 32px; font-weight: 600; letter-spacing: -.9px; line-height: 1.15; }
 .hero .lede { margin: 10px auto 22px; max-width: 470px; color: var(--tg-muted); font-size: 15.5px; line-height: 1.55; }
 .hero .chips { justify-content: center; gap: 10px; }
@@ -248,8 +249,10 @@ a.chip:hover { background: var(--tg-chip-hover); }
     <div class="mark"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
       <defs><clipPath id="hero-c"><circle cx="32" cy="32" r="30" /></clipPath></defs>
       <circle cx="32" cy="32" r="30" fill="var(--accent)" />
-      <g clip-path="url(#hero-c)"><g class="logo-water"><path class="logo-wave" d="M-64 39 C-54 33 -42 33 -32 39 S-10 45 0 39 C10 33 22 33 32 39 S54 45 64 39 V64 H-64Z" fill="var(--accent-contrast)" /></g></g>
-      <path d="M7 28 C15 23.5 24 23.5 32 28 S49 32.5 57 28" fill="none" stroke="var(--accent-contrast)" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round" />
+      <g clip-path="url(#hero-c)"><g class="logo-water">
+        <path class="logo-wave-back" d="M-64 31.25 C-53.4 35.6 -42.7 35.6 -32 31.25 S-10.6 26.9 0 31.25 C10.6 35.6 21.3 35.6 32 31.25 S53.4 26.9 64 31.25 V64 H-64Z" fill="var(--accent-contrast)" fill-opacity=".34" />
+        <path class="logo-wave" d="M-64 38.25 C-53.4 33.9 -42.7 33.9 -32 38.25 S-10.6 42.6 0 38.25 C10.6 33.9 21.3 33.9 32 38.25 S53.4 42.6 64 38.25 V64 H-64Z" fill="var(--accent-contrast)" />
+      </g></g>
     </svg></div>
     <h1>Every bank you use, in one place</h1>
     <p class="lede">ebby is a self-hosted spending app for people who bank in Greece. It brings all your accounts together and
@@ -333,7 +336,7 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
       once at each bank. After that it fetches your accounts, balances and transactions a few times a day, and again when
       you open the app. Banks limit how often an app may read your account, and ebby stays within that limit.</p></div>
     <div class="sp-hl"><span class="ricon accent"><i data-i="shape-outline"></i></span><p><b>2. Every payment gets a category</b>Each
-      payment is sorted into one of 23 spending categories, such as Groceries, Eating out or Bills. ebby uses the bank's
+      payment is sorted into one of 23 spending categories, such as Groceries, Eating out or Utilities &amp; phone. ebby uses the bank's
       description, the payee's name and the shop type that card payments carry. Transfers between your own accounts, card
       repayments, income and investments are kept out of spending, so nothing counts twice.</p></div>
     <div class="sp-hl"><span class="ricon accent"><i data-i="calendar-month-outline"></i></span><p><b>3. Your month starts on payday</b>A
@@ -425,7 +428,7 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
     <p>Whatever you start from, you can go all the way down: period, category, payee, payment. Highlights open what they
       talk about, and every payment row opens the same sheet. The sheet shows the day you paid, the day the bank booked
       it when that's different, and the account. It's also where you change the payment's category, link it to a fixed
-      cost, or tell the assistant something about it.</p>
+      cost, say it was a one-off, or tell the assistant something about it.</p>
     <p>The <b>Fixed</b> tab lists your fixed costs for the period, paid or still due, then the subscriptions that aren't one
       yet. Payments to fixed costs carry a <em>Fixed</em> tag in every list and are left out of the day's spending.</p>
   </div>
@@ -490,6 +493,12 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
     </ul>
     <p>Each category also gets a pace in Spending: <em>fine</em>, <em>ahead</em> or <em>over</em>, with a plain-words line
       about the habit behind it. The year view puts every month side by side.</p>
+    <p><b>One-offs.</b> A big, rare payment, like a bike or a laptop, shouldn't sink the month it lands in. In the
+      payment's sheet, set <em>Paid from</em> to <em>Savings, a one-off</em> when money you'd put aside paid for it, or to
+      <em>This month's pay, a one-off</em> when it didn't. Either way it stays spending in its category, in Spending and in
+      the year, but leaves the month's budget, its pace and its alerts, and Overview lists it under the month as not
+      counted. Paid from savings, it also isn't taken from what the month kept. When a payment of €150 or more comes the
+      day about as much moved out of a savings account, or the day after, Overview asks whether savings paid for it.</p>
   </div>
 </section>
 
@@ -827,8 +836,10 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
     <clipPath id="logo-c"><circle cx="32" cy="32" r="30" /></clipPath>
     <g id="logo">
       <circle cx="32" cy="32" r="30" fill="var(--accent)" />
-      <path clip-path="url(#logo-c)" d="M0 39 C10 33 22 33 32 39 S54 45 64 39 V64 H0Z" fill="var(--accent-contrast)" />
-      <path d="M7 28 C15 23.5 24 23.5 32 28 S49 32.5 57 28" fill="none" stroke="var(--accent-contrast)" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round" />
+      <g clip-path="url(#logo-c)">
+        <path d="M0 31.25 C10.6 35.6 21.3 35.6 32 31.25 S53.4 26.9 64 31.25 V64 H0Z" fill="var(--accent-contrast)" fill-opacity=".34" />
+        <path d="M0 38.25 C10.6 33.9 21.3 33.9 32 38.25 S53.4 42.6 64 38.25 V64 H0Z" fill="var(--accent-contrast)" />
+      </g>
     </g>
   </defs>
 </svg>
