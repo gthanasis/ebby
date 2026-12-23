@@ -38,7 +38,9 @@ const ONE_OFF_TIMES = 3;   // ... and it has to be this many times the biggest o
 export interface OpenQuestion {
   id: string; kind: "bill" | "same_bill" | "one_off"; name: string; amount: number; commitment: number | null; payment: string | null;
   chosen: boolean;
-  title: string; detail: string; choices: { id: string; label: string; primary: boolean }[];
+  title: string; detail: string; choices: { id: string; label: string; primary: boolean; hint?: string }[];
+  /** For a question about one payment: whom it went to and when, shown above the amount. */
+  payee?: string; date?: string;
 }
 
 /** Lower case, accents and punctuation gone, so "Γυμναστήριο" and "ΓΥΜΝΑΣΤΗΡΙΟ" or "Gym" and "GYM." are one word. */
@@ -107,26 +109,41 @@ async function oneOffQuestions(conn: Conn): Promise<OpenQuestion[]> {
   for (const r of await transactionsRepo.looksFromSavings(conn, await savingsAccountIds(conn), from, to, SAVINGS_MIN)) {
     asked.set(r.id, {
       id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id, chosen: false,
-      title: `Was ${name(r)} paid from savings?`,
-      detail: `${r.savings} sent about as much ${r.moved_on === r.date ? "the same day" : "the day before"}. Paid from savings, it stays in ${label(r.category)} but leaves the month's budget, and what the month kept.`,
-      choices: [{ id: "savings", label: "Yes, from savings", primary: true }, { id: "pay", label: "A one-off from this month's pay", primary: false },
-        { id: "no", label: "No, an ordinary payment", primary: false }],
+      payee: name(r), date: r.date,
+      title: "Did your savings pay for this?",
+      detail: `About the same amount left ${r.savings} ${r.moved_on === r.date ? "that day" : "the day before"}.`,
+      choices: [
+        { id: "savings", label: "Yes, savings paid for it", primary: true, hint: oneOffHints(r.category).savings },
+        { id: "pay", label: "No, my pay covered it, as a one-off", primary: false, hint: oneOffHints(r.category).pay },
+        { id: "no", label: "No, it's a normal payment", primary: false, hint: oneOffHints(r.category).no },
+      ],
     });
   }
   for (const r of await transactionsRepo.looksOneOff(conn, from, to, ONE_OFF_MIN, ONE_OFF_TIMES)) {
     if (asked.has(r.id)) continue;
     asked.set(r.id, {
       id: `one_off:${r.id}`, kind: "one_off", name: name(r), amount: pyRound(r.amount, 2), commitment: null, payment: r.id, chosen: false,
-      title: `Was ${name(r)} a one-off?`,
-      detail: `Far bigger than anything else in ${label(r.category)} lately. A one-off stays in ${label(r.category)} but leaves the month's budget.`,
-      choices: [{ id: "pay", label: "Yes, from this month's pay", primary: true }, { id: "savings", label: "Yes, from savings", primary: false },
-        { id: "no", label: "No, an ordinary payment", primary: false }],
+      payee: name(r), date: r.date,
+      title: "Was this a one-off?",
+      detail: `It's far bigger than anything else in ${label(r.category)} lately.`,
+      choices: [
+        { id: "pay", label: "Yes, a one-off from my pay", primary: true, hint: oneOffHints(r.category).pay },
+        { id: "savings", label: "Yes, and savings paid for it", primary: false, hint: oneOffHints(r.category).savings },
+        { id: "no", label: "No, it's a normal payment", primary: false, hint: oneOffHints(r.category).no },
+      ],
     });
   }
   return [...asked.values()];
 }
 
 const label = (category: string) => (CATEGORIES[category] ?? [category])[0];
+
+/** What each answer to a one-off question changes, said on its button, so a person picks by the effect. */
+const oneOffHints = (category: string) => ({
+  savings: `Stays in ${label(category)}, but not in this month's budget or in what it kept.`,
+  pay: `Stays in ${label(category)}, but not in the budget. It still lowers what the month kept.`,
+  no: `Counts in ${label(category)} and this month's budget, as usual.`,
+});
 
 /** Answers one open question. Unknown or already-answered questions are a 404, so a double tap is harmless to show. */
 export async function answer(conn: Conn, id: string, choice: string): Promise<void> {
