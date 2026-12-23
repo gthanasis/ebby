@@ -2,12 +2,7 @@
  "body": {
   "by_category": [
    {
-    "amount": 650.0,
-    "category": "housing",
-    "count": 1
-   },
-   {
-    "amount": 319.59,
+    "amount": 319.59000000000003,
     "category": "delivery",
     "count": 15
    },
@@ -22,38 +17,38 @@
     "count": 8
    },
    {
-    "amount": 122.0,
-    "category": "bills",
-    "count": 3
-   },
-   {
     "amount": 57.61000000000001,
     "category": "coffee_bars",
     "count": 9
    },
    {
-    "amount": 49.57000000000001,
+    "amount": 49.57,
     "category": "subscriptions",
     "count": 4
    },
    {
-    "amount": 45.0,
+    "amount": 45,
     "category": "health",
     "count": 1
    },
    {
-    "amount": 40.0,
+    "amount": 40,
     "category": "cash",
     "count": 1
    },
    {
-    "amount": 38.050000000000004,
+    "amount": 38.05000000000001,
     "category": "car",
     "count": 6
    },
    {
-    "amount": 25.0,
+    "amount": 25,
     "category": "people",
+    "count": 1
+   },
+   {
+    "amount": 19,
+    "category": "bills",
     "count": 1
    },
    {
@@ -62,7 +57,7 @@
     "count": 1
    }
   ],
-  "count": 65,
+  "count": 62,
   "current": true,
   "daily": [
    {
@@ -86,7 +81,7 @@
     "date": "2026-09-29"
    },
    {
-    "amount": 677.29,
+    "amount": 27.29,
     "date": "2026-10-01"
    },
    {
@@ -94,7 +89,7 @@
     "date": "2026-10-02"
    },
    {
-    "amount": 99.94999999999999,
+    "amount": 57.949999999999996,
     "date": "2026-10-03"
    },
    {
@@ -106,7 +101,7 @@
     "date": "2026-10-05"
    },
    {
-    "amount": 86.95,
+    "amount": 25.95,
     "date": "2026-10-06"
    },
    {
@@ -142,7 +137,7 @@
     "date": "2026-10-14"
    },
    {
-    "amount": 45.0,
+    "amount": 45,
     "date": "2026-10-15"
    },
    {
@@ -167,16 +162,10 @@
    }
   ],
   "end": "2026-10-23",
-  "income": 2400.0,
+  "income": 2400,
   "merchants": [
    {
-    "amount": 650.0,
-    "category": "housing",
-    "count": 1,
-    "merchant": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
-   },
-   {
-    "amount": 240.91999999999996,
+    "amount": 240.92,
     "category": "delivery",
     "count": 11,
     "merchant": "Wolt"
@@ -194,74 +183,80 @@
     "merchant": "Sklavenitis"
    },
    {
-    "amount": 61.0,
-    "category": "bills",
-    "count": 1,
-    "merchant": "ΔΕΗ"
-   },
-   {
-    "amount": 45.0,
+    "amount": 45,
     "category": "health",
     "count": 1,
     "merchant": "Gym Fitness Athletic"
    },
    {
-    "amount": 42.0,
-    "category": "bills",
-    "count": 1,
-    "merchant": "Cosmote"
-   },
-   {
-    "amount": 40.0,
+    "amount": 40,
     "category": "cash",
     "count": 1,
     "merchant": "ΑΝΑΛΗΨΗ ATM"
+   },
+   {
+    "amount": 25,
+    "category": "people",
+    "count": 1,
+    "merchant": "Nikos Alexiou"
+   },
+   {
+    "amount": 21.6,
+    "category": "subscriptions",
+    "count": 1,
+    "merchant": "Claude.Ai Subscription"
+   },
+   {
+    "amount": 21.17,
+    "category": "eating_out",
+    "count": 5,
+    "merchant": "Coffee Island"
    }
   ],
   "month": "2026-10",
   "monthly": [
    {
-    "income": 0.0,
+    "income": 0,
     "month": "2026-04",
     "spent": 276.52
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-05",
-    "spent": 2148.49
+    "spent": 1395.49
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-06",
-    "spent": 2037.37
+    "spent": 1284.37
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-07",
-    "spent": 2122.02
+    "spent": 1369.02
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-08",
-    "spent": 2884.12
+    "spent": 2131.12
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-09",
-    "spent": 1835.77
+    "spent": 1082.77
    },
    {
-    "income": 2400.0,
+    "income": 2400,
     "month": "2026-10",
-    "spent": 1704.49
+    "spent": 951.49
    }
   ],
   "oldest_month": "2026-04",
   "prev_month": "2026-09",
-  "prev_to_date": 1691.16,
-  "prev_total": 1835.77,
+  "prev_to_date": 938.16,
+  "prev_total": 1082.77,
   "start": "2026-09-25",
-  "total": 1704.49
+  "total": 951.49
  },
  "status": 200
 }

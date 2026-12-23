@@ -2,52 +2,50 @@
  "body": {
   "ai": false,
   "averages": {
-   "bills": 122.83333333333333,
-   "car": 77.515,
+   "bills": 37,
+   "car": 77.51500000000001,
    "cash": 41.666666666666664,
-   "coffee_bars": 89.2733333333333,
+   "coffee_bars": 89.27333333333333,
    "delivery": 228.05833333333337,
-   "eating_out": 128.02166666666665,
-   "groceries": 312.9183333333332,
+   "eating_out": 128.02166666666668,
+   "groceries": 312.91833333333335,
    "health": 63.69833333333333,
-   "housing": 541.6666666666666,
    "leisure": 8.836666666666666,
    "people": 7.5,
    "personal_care": 3.998333333333333,
-   "shopping": 133.75333333333336,
-   "subscriptions": 41.308333333333344,
-   "travel": 83.0
+   "shopping": 133.75333333333333,
+   "subscriptions": 41.30833333333334,
+   "travel": 83
   },
-  "committed": 45.0,
+  "committed": 807,
   "devices": 0,
   "extra_pay": [],
   "payday_detected": {
-   "amount": 2400.0,
+   "amount": 2400,
    "day": 25,
    "last": "2026-09-25",
    "months": 6
   },
   "plan": {
    "budgets": {
-    "bills": 154.0,
-    "car": 103.0,
-    "cash": 51.0,
-    "coffee_bars": 116.0,
-    "delivery": 295.0,
-    "eating_out": 167.0,
-    "groceries": 398.0,
-    "health": 77.0,
-    "housing": 692.0,
-    "leisure": 13.0,
-    "people": 13.0,
-    "shopping": 167.0,
-    "subscriptions": 51.0,
-    "travel": 103.0
+    "bills": 52,
+    "car": 105,
+    "cash": 52,
+    "coffee_bars": 118,
+    "delivery": 301,
+    "eating_out": 170,
+    "groceries": 408,
+    "health": 79,
+    "leisure": 13,
+    "people": 13,
+    "shopping": 170,
+    "subscriptions": 52,
+    "travel": 105
    },
-   "keep": 0.0,
+   "keep": 0,
    "limits": {},
    "split": "auto",
-   "take_home": 2400.0
+   "take_home": 2400
   },
   "settings": {
    "alerts": true,
@@ -59,7 +57,7 @@
    "payday": 25,
    "weekly_read": true
   },
-  "total": 2400.0
+  "total": 1638
  },
  "status": 200
 }

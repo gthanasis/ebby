@@ -1,0 +1,127 @@
+{
+ "body": {
+  "bills": 753,
+  "categories": [
+   {
+    "amount": 319.59,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "count": 15,
+    "usual": 257.11
+   },
+   {
+    "amount": 177.82,
+    "category": {
+     "id": "eating_out",
+     "label": "Eating out",
+     "symbol": "fork.knife"
+    },
+    "count": 15,
+    "usual": 130.45
+   },
+   {
+    "amount": 163.2,
+    "category": {
+     "id": "groceries",
+     "label": "Groceries",
+     "symbol": "cart"
+    },
+    "count": 8,
+    "usual": 313.89
+   },
+   {
+    "amount": 57.61,
+    "category": {
+     "id": "coffee_bars",
+     "label": "Coffee & bars",
+     "symbol": "cup.and.saucer"
+    },
+    "count": 9,
+    "usual": 82.28
+   },
+   {
+    "amount": 49.57,
+    "category": {
+     "id": "subscriptions",
+     "label": "Subscriptions & tech",
+     "symbol": "laptopcomputer"
+    },
+    "count": 4,
+    "usual": 49.57
+   },
+   {
+    "amount": 45,
+    "category": {
+     "id": "health",
+     "label": "Health & fitness",
+     "symbol": "heart"
+    },
+    "count": 1,
+    "usual": 75.24
+   },
+   {
+    "amount": 40,
+    "category": {
+     "id": "cash",
+     "label": "Cash",
+     "symbol": "banknote"
+    },
+    "count": 1,
+    "usual": 0
+   },
+   {
+    "amount": 38.05,
+    "category": {
+     "id": "car",
+     "label": "Car & transport",
+     "symbol": "car"
+    },
+    "count": 6,
+    "usual": 62.91
+   },
+   {
+    "amount": 25,
+    "category": {
+     "id": "people",
+     "label": "Sent to people",
+     "symbol": "person.2"
+    },
+    "count": 1,
+    "usual": 0
+   },
+   {
+    "amount": 19,
+    "category": {
+     "id": "bills",
+     "label": "Utilities & phone",
+     "symbol": "doc.text"
+    },
+    "count": 1,
+    "usual": 0
+   },
+   {
+    "amount": 16.65,
+    "category": {
+     "id": "shopping",
+     "label": "Shopping",
+     "symbol": "bag"
+    },
+    "count": 1,
+    "usual": 96.58
+   }
+  ],
+  "count": 62,
+  "end": "2026-10-23",
+  "month": "2026-10",
+  "next_month": null,
+  "partial": true,
+  "prev_month": "2026-09",
+  "start": "2026-09-25",
+  "total": 951.49,
+  "usual": 1104.16
+ },
+ "status": 200
+}

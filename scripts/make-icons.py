@@ -11,21 +11,21 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "web/public/icons"
-GREEN, WATER = "#1f7a5a", "#f6f5f2"  # the light theme's accent, and the paper colour of the old bars
-
-COIN = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+# The tide: a faint back wave (the month as it was) and a solid front one (what's left), in the light theme's
+# accent and paper colours. The iPhone's icons, including its dark and tinted ones, are the same drawing.
+COIN = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs><clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath></defs>
-  <circle cx="32" cy="32" r="30" fill="{GREEN}"/>
-  <path clip-path="url(#c)" d="M0 39 C10 33 22 33 32 39 S54 45 64 39 V64 H0Z" fill="{WATER}"/>
-  <path d="M7 28 C15 23.5 24 23.5 32 28 S49 32.5 57 28" fill="none" stroke="{WATER}" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="30" fill="#1f7a5a"/>
+  <g clip-path="url(#c)">
+    <path d="M0 31.25 C10.6 35.6 21.3 35.6 32 31.25 S53.4 26.9 64 31.25 V64 H0Z" fill="#f6f5f2" fill-opacity=".34"/>
+    <path d="M0 38.25 C10.6 33.9 21.3 33.9 32 38.25 S53.4 42.6 64 38.25 V64 H0Z" fill="#f6f5f2"/>
+  </g>
 </svg>"""
 
-# Full bleed: the water runs edge to edge and sits inside Android's 80% safe zone where it matters.
-SQUARE = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="{GREEN}"/>
-  <path d="M0 40 C10 34 22 34 32 40 S54 46 64 40 V64 H0Z" fill="{WATER}"/>
-  <path d="M10 29 C17 25 25 25 32 29 S47 33 54 29" fill="none" stroke="{WATER}" stroke-opacity=".45" stroke-width="2.8" stroke-linecap="round"/>
-</svg>"""
+# Full bleed, with a slight top-to-bottom gradient: the waves cross the middle, inside Android's 80% safe zone.
+SQUARE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25875f"/><stop offset="1" stop-color="#1a6c4f"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#bg)"/>
+      <path d="M0 500 C170 570 340 570 512 500 S854 430 1024 500 V1024 H0Z" fill="#f6f5f2" fill-opacity="0.34"/>
+      <path d="M0 612 C170 542 340 542 512 612 S854 682 1024 612 V1024 H0Z" fill="#f6f5f2"/></svg>"""
 
 ICONS = [("favicon.png", COIN, 64), ("icon-192.png", COIN, 192), ("icon-512.png", COIN, 512),
          ("apple-touch-icon.png", SQUARE, 180), ("icon-maskable-512.png", SQUARE, 512)]

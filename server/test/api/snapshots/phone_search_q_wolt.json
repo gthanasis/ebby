@@ -1,0 +1,559 @@
+{
+ "body": {
+  "items": [
+   {
+    "amount": 21.35,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-19",
+    "id": "demo-alpha-current:demo-507",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.26,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-18",
+    "id": "demo-alpha-current:demo-504",
+    "name": "Wolt"
+   },
+   {
+    "amount": 30.67,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-12",
+    "id": "demo-alpha-current:demo-493",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.31,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-10",
+    "id": "demo-alpha-current:demo-490",
+    "name": "Wolt"
+   },
+   {
+    "amount": 21.46,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-09",
+    "id": "demo-alpha-current:demo-484",
+    "name": "Wolt"
+   },
+   {
+    "amount": 11.45,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-07",
+    "id": "demo-alpha-current:demo-480",
+    "name": "Wolt"
+   },
+   {
+    "amount": 14.92,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-06",
+    "id": "demo-alpha-current:demo-476",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.45,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-04",
+    "id": "demo-alpha-current:demo-472",
+    "name": "Wolt"
+   },
+   {
+    "amount": 31.1,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-03",
+    "id": "demo-alpha-current:demo-467",
+    "name": "Wolt"
+   },
+   {
+    "amount": 17.92,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-10-02",
+    "id": "demo-alpha-current:demo-462",
+    "name": "Wolt"
+   },
+   {
+    "amount": 13.03,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-27",
+    "id": "demo-alpha-current:demo-447",
+    "name": "Wolt"
+   },
+   {
+    "amount": 25.79,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-17",
+    "id": "demo-alpha-current:demo-427",
+    "name": "Wolt"
+   },
+   {
+    "amount": 18.75,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-13",
+    "id": "demo-alpha-current:demo-418",
+    "name": "Wolt"
+   },
+   {
+    "amount": 30.25,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-10",
+    "id": "demo-alpha-current:demo-412",
+    "name": "Wolt"
+   },
+   {
+    "amount": 27,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-09",
+    "id": "demo-alpha-current:demo-409",
+    "name": "Wolt"
+   },
+   {
+    "amount": 31.76,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-08",
+    "id": "demo-alpha-current:demo-405",
+    "name": "Wolt"
+   },
+   {
+    "amount": 11.23,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-05",
+    "id": "demo-alpha-current:demo-397",
+    "name": "Wolt"
+   },
+   {
+    "amount": 13.27,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-04",
+    "id": "demo-alpha-current:demo-395",
+    "name": "Wolt"
+   },
+   {
+    "amount": 16.27,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-09-02",
+    "id": "demo-alpha-current:demo-387",
+    "name": "Wolt"
+   },
+   {
+    "amount": 14.68,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-29",
+    "id": "demo-alpha-current:demo-377",
+    "name": "Wolt"
+   },
+   {
+    "amount": 23.42,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-28",
+    "id": "demo-alpha-current:demo-375",
+    "name": "Wolt"
+   },
+   {
+    "amount": 19.94,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-23",
+    "id": "demo-alpha-current:demo-362",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.42,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-18",
+    "id": "demo-alpha-current:demo-349",
+    "name": "Wolt"
+   },
+   {
+    "amount": 19.82,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-17",
+    "id": "demo-alpha-current:demo-346",
+    "name": "Wolt"
+   },
+   {
+    "amount": 29.48,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-15",
+    "id": "demo-alpha-current:demo-341",
+    "name": "Wolt"
+   },
+   {
+    "amount": 13.16,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-12",
+    "id": "demo-alpha-current:demo-333",
+    "name": "Wolt"
+   },
+   {
+    "amount": 13.76,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-09",
+    "id": "demo-alpha-current:demo-323",
+    "name": "Wolt"
+   },
+   {
+    "amount": 20.95,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-08",
+    "id": "demo-alpha-current:demo-317",
+    "name": "Wolt"
+   },
+   {
+    "amount": 29.22,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-07",
+    "id": "demo-alpha-current:demo-312",
+    "name": "Wolt"
+   },
+   {
+    "amount": 13.77,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-02",
+    "id": "demo-alpha-current:demo-299",
+    "name": "Wolt"
+   },
+   {
+    "amount": 30.68,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-08-01",
+    "id": "demo-alpha-current:demo-294",
+    "name": "Wolt"
+   },
+   {
+    "amount": 12.55,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-31",
+    "id": "demo-alpha-current:demo-290",
+    "name": "Wolt"
+   },
+   {
+    "amount": 17.77,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-29",
+    "id": "demo-alpha-current:demo-285",
+    "name": "Wolt"
+   },
+   {
+    "amount": 30.5,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-23",
+    "id": "demo-alpha-current:demo-270",
+    "name": "Wolt"
+   },
+   {
+    "amount": 19.84,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-19",
+    "id": "demo-alpha-current:demo-259",
+    "name": "Wolt"
+   },
+   {
+    "amount": 15.95,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-16",
+    "id": "demo-alpha-current:demo-251",
+    "name": "Wolt"
+   },
+   {
+    "amount": 22.15,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-10",
+    "id": "demo-alpha-current:demo-238",
+    "name": "Wolt"
+   },
+   {
+    "amount": 25.72,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-05",
+    "id": "demo-alpha-current:demo-220",
+    "name": "Wolt"
+   },
+   {
+    "amount": 23.23,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-07-04",
+    "id": "demo-alpha-current:demo-217",
+    "name": "Wolt"
+   },
+   {
+    "amount": 14.91,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-27",
+    "id": "demo-alpha-current:demo-199",
+    "name": "Wolt"
+   },
+   {
+    "amount": 17.58,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-25",
+    "id": "demo-alpha-current:demo-193",
+    "name": "Wolt"
+   },
+   {
+    "amount": 15.77,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-22",
+    "id": "demo-alpha-current:demo-186",
+    "name": "Wolt"
+   },
+   {
+    "amount": 29.25,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-20",
+    "id": "demo-alpha-current:demo-175",
+    "name": "Wolt"
+   },
+   {
+    "amount": 19.3,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-16",
+    "id": "demo-alpha-current:demo-165",
+    "name": "Wolt"
+   },
+   {
+    "amount": 28.81,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-15",
+    "id": "demo-alpha-current:demo-161",
+    "name": "Wolt"
+   },
+   {
+    "amount": 24.15,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-07",
+    "id": "demo-alpha-current:demo-134",
+    "name": "Wolt"
+   },
+   {
+    "amount": 26.55,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-06-04",
+    "id": "demo-alpha-current:demo-125",
+    "name": "Wolt"
+   },
+   {
+    "amount": 21.86,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-05-31",
+    "id": "demo-alpha-current:demo-117",
+    "name": "Wolt"
+   },
+   {
+    "amount": 11.76,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-05-26",
+    "id": "demo-alpha-current:demo-106",
+    "name": "Wolt"
+   },
+   {
+    "amount": 18.74,
+    "category": {
+     "id": "delivery",
+     "label": "Delivery",
+     "symbol": "takeoutbag.and.cup.and.straw"
+    },
+    "date": "2026-05-19",
+    "id": "demo-alpha-current:demo-83",
+    "name": "Wolt"
+   }
+  ],
+  "more": true,
+  "q": "wolt"
+ },
+ "status": 200
+}

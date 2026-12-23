@@ -1,21 +1,54 @@
 {
  "body": {
   "due": 45,
-  "expected": 45,
+  "expected": 807,
   "items": [
    {
     "count": 0,
     "due_on": null,
     "expected": 45,
-    "id": 1,
+    "id": 4,
     "kind": "chosen",
     "name": "Gym",
     "paid": 0,
     "paid_on": null,
     "status": "due"
+   },
+   {
+    "count": 1,
+    "due_on": null,
+    "expected": 70,
+    "id": 2,
+    "kind": "fixed",
+    "name": "Power",
+    "paid": 61,
+    "paid_on": "2026-10-06",
+    "status": "paid"
+   },
+   {
+    "count": 1,
+    "due_on": null,
+    "expected": 42,
+    "id": 3,
+    "kind": "fixed",
+    "name": "Phone",
+    "paid": 42,
+    "paid_on": "2026-10-03",
+    "status": "paid"
+   },
+   {
+    "count": 1,
+    "due_on": null,
+    "expected": 650,
+    "id": 1,
+    "kind": "fixed",
+    "name": "Rent",
+    "paid": 650,
+    "paid_on": "2026-10-01",
+    "status": "paid"
    }
   ],
-  "paid": 0
+  "paid": 753
  },
  "status": 200
 }

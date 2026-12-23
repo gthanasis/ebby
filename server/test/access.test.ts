@@ -61,6 +61,30 @@ describe("signing in", () => {
     expect((await put(ORIGIN)).status).toBe(200);
   });
 
+  it("the iPhone app's bearer token acts as its person, writes without an origin, and signs out", async () => {
+    const token = await sessionFor(ids.b);
+    const phone = (path: string, init: RequestInit = {}) => app.request(`http://localhost${path}`,
+      { ...init, headers: { Host: "localhost", Authorization: `Bearer ${token}`, ...(init.headers as Record<string, string>) } });
+    const text = await (await phone("/api/transactions")).text();
+    expect(text).toContain("Shop BBB");
+    expect(text).not.toContain("AAA");
+    const put = await phone("/api/settings", { method: "PUT", body: JSON.stringify({ alerts: true }), headers: { "Content-Type": "application/json" } });
+    expect(put.status).toBe(200);
+    expect((await phone("/auth/logout", { method: "POST" })).status).toBe(204);
+    expect((await phone("/api/me")).status).toBe(401);
+    expect((await as(null)("/api/me", { headers: { Authorization: "Bearer not-a-session" } })).status).toBe(401);
+  });
+
+  it("the iPhone app's sign-in starts the same Google flow and can only end in the app", async () => {
+    const res = await as(null)("/auth/google?app=ios");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toContain("accounts.google.com");
+    // A callback that doesn't match the flow goes back to the app with an error, never to an address from the request.
+    const flow = res.headers.get("set-cookie")!.split(";")[0];
+    const back = await as(null)("/auth/callback?code=x&state=wrong&redirect=https://evil.example", { headers: { Cookie: flow } });
+    expect(back.headers.get("location")).toBe("ebby://signed-in#error=failed");
+  });
+
   it("disabling someone signs them out at once", async () => {
     const c = await ensureUser("c@example.com");
     const client = as(await sessionFor(c));

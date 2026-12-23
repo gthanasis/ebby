@@ -1,0 +1,115 @@
+name: TestFlight
+
+# Push to `staging` and the people testing the iPhone app get it: archive ios/app, sign with the team's App Store
+# Connect API key, and upload. Like Ember's. Nothing runs until the maintainer adds the three secrets below and an app
+# record for com.thanasis.ebby in App Store Connect.
+on:
+  push:
+    branches: [staging]
+    paths: ["ios/**", ".github/workflows/testflight.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+# The job only reads the code; the App Store Connect key does the uploading.
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    name: Archive and upload
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TEAM_ID: B7T9M3PUVW
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    defaults:
+      run:
+        working-directory: ios/app
+    steps:
+      # Actions pinned to commits: this job holds the App Store Connect key.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check secrets
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
+            echo "::error::Add ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8_BASE64 to the repository secrets (see ios/README.md)."
+            exit 1
+          fi
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+
+      # The key lets xcodebuild create signing certificates and profiles in the cloud, so nothing has to be exported
+      # from a Mac.
+      - name: Write App Store Connect API key
+        env:
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          (umask 077; printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/keys/AuthKey.p8")
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          xcodebuild -project Ebby.xcodeproj -scheme Ebby -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test | tail -30
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Archive
+        run: |
+          xcodebuild -project Ebby.xcodeproj -scheme Ebby -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Ebby.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            archive | tail -30
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Upload to TestFlight
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/Ebby.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -30
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Summary
+        run: echo "Uploaded ebby for iPhone ($GITHUB_RUN_NUMBER) to TestFlight from ${GITHUB_SHA::7}." >> "$GITHUB_STEP_SUMMARY"
+
+      # Each run's fresh Mac makes a new "Apple Development" certificate, and Apple caps how many an account holds.
+      # Revoke the old throwaway ones; anything younger than 30 minutes may belong to a build still running.
+      - name: Revoke old CI certificates
+        if: always() && env.ASC_KEY_PATH != ''
+        working-directory: .
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asc"
+          "$RUNNER_TEMP/asc/bin/pip" install --quiet "pyjwt==2.15.1" "cryptography==50.0.2"
+          "$RUNNER_TEMP/asc/bin/python" scripts/revoke-ci-certs.py --min-age-minutes 30

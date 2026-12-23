@@ -3,7 +3,7 @@
   "rows": [
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -19.0,
+    "amount": -19,
     "booked": null,
     "category": "bills",
     "commitment_id": null,
@@ -63,7 +63,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -45.0,
+    "amount": -45,
     "booked": null,
     "category": "health",
     "commitment_id": null,
@@ -228,7 +228,7 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -40.0,
+    "amount": -40,
     "booked": null,
     "category": "cash",
     "commitment_id": null,
@@ -288,10 +288,10 @@
    },
    {
     "account_name": "Alpha Μισθοδοσία",
-    "amount": -61.0,
+    "amount": -61,
     "booked": null,
     "category": "bills",
-    "commitment_id": null,
+    "commitment_id": 2,
     "currency": "EUR",
     "date": "2026-10-06",
     "description": "ΔΕΗ",

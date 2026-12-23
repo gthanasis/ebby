@@ -1,0 +1,106 @@
+{
+ "body": {
+  "items": [
+   {
+    "amount": 45,
+    "chosen": true,
+    "due_on": null,
+    "every_months": 1,
+    "id": 4,
+    "name": "Gym",
+    "next_amount": null,
+    "next_date": null,
+    "over_usual": false,
+    "paid_on": null,
+    "set_aside": null,
+    "status": "to_come",
+    "usual": 45,
+    "usual_day": null
+   },
+   {
+    "amount": 61,
+    "chosen": false,
+    "due_on": null,
+    "every_months": 1,
+    "id": 2,
+    "name": "Power",
+    "next_amount": null,
+    "next_date": null,
+    "over_usual": false,
+    "paid_on": "2026-10-06",
+    "set_aside": null,
+    "status": "paid",
+    "usual": 70,
+    "usual_day": null
+   },
+   {
+    "amount": 42,
+    "chosen": false,
+    "due_on": null,
+    "every_months": 1,
+    "id": 3,
+    "name": "Phone",
+    "next_amount": null,
+    "next_date": null,
+    "over_usual": false,
+    "paid_on": "2026-10-03",
+    "set_aside": null,
+    "status": "paid",
+    "usual": 42,
+    "usual_day": null
+   },
+   {
+    "amount": 650,
+    "chosen": false,
+    "due_on": null,
+    "every_months": 1,
+    "id": 1,
+    "name": "Rent",
+    "next_amount": null,
+    "next_date": null,
+    "over_usual": false,
+    "paid_on": "2026-10-01",
+    "set_aside": null,
+    "status": "paid",
+    "usual": 650,
+    "usual_day": null
+   }
+  ],
+  "left": 0,
+  "month": "2026-10",
+  "paid_count": 3,
+  "subscriptions": {
+   "left": 45,
+   "paid_count": 0,
+   "to_come_count": 1
+  },
+  "suggested": [
+   {
+    "chosen": true,
+    "monthly": 21.6,
+    "name": "Claude (Anthropic)",
+    "question": "bill:Claude (Anthropic)"
+   },
+   {
+    "chosen": false,
+    "monthly": 19,
+    "name": "Eydap",
+    "question": "bill:Eydap"
+   },
+   {
+    "chosen": false,
+    "monthly": 18,
+    "name": "Vodafone",
+    "question": "bill:Vodafone"
+   },
+   {
+    "chosen": true,
+    "monthly": 13.99,
+    "name": "Netflix",
+    "question": "bill:Netflix"
+   }
+  ],
+  "to_come_count": 0
+ },
+ "status": 200
+}

@@ -19,7 +19,7 @@ export const CATEGORIES: Record<string, [string, string, boolean]> = {
   car: ["Car & transport", "mdi:car-outline", true],
   subscriptions: ["Subscriptions & tech", "mdi:laptop", true],
   shopping: ["Shopping", "mdi:shopping-outline", true],
-  bills: ["Bills", "mdi:file-document-outline", true],
+  bills: ["Utilities & phone", "mdi:file-document-outline", true],
   housing: ["Rent & home", "mdi:home-outline", true],
   loans: ["Loans & mortgage", "mdi:bank-transfer-out", true],
   insurance: ["Insurance", "mdi:shield-check-outline", true],

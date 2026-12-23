@@ -5,12 +5,6 @@
   "can_prev": false,
   "categories": [
    {
-    "category": "housing",
-    "count": 6,
-    "per_month": 390,
-    "spent": 3900
-   },
-   {
     "category": "groceries",
     "count": 96,
     "per_month": 204.07,
@@ -27,12 +21,6 @@
     "count": 66,
     "per_month": 94.59,
     "spent": 945.95
-   },
-   {
-    "category": "bills",
-    "count": 25,
-    "per_month": 85.9,
-    "spent": 859
    },
    {
     "category": "shopping",
@@ -77,6 +65,12 @@
     "spent": 290
    },
    {
+    "category": "bills",
+    "count": 13,
+    "per_month": 24.1,
+    "spent": 241
+   },
+   {
     "category": "people",
     "count": 3,
     "per_month": 7,
@@ -95,19 +89,182 @@
     "spent": 23.99
    }
   ],
-  "count": 489,
+  "count": 471,
   "elapsed": 300,
   "end": "2026-12-24",
   "explanation": null,
-  "fixed": [],
+  "fixed": [
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-10-06",
+    "id": "demo-alpha-current:demo-478",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-10-03",
+    "id": "demo-alpha-current:demo-471",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-10-01",
+    "id": "demo-alpha-current:demo-460",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-09-06",
+    "id": "demo-alpha-current:demo-403",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-09-03",
+    "id": "demo-alpha-current:demo-393",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-09-01",
+    "id": "demo-alpha-current:demo-386",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-08-06",
+    "id": "demo-alpha-current:demo-311",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-08-03",
+    "id": "demo-alpha-current:demo-303",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-08-01",
+    "id": "demo-alpha-current:demo-298",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-07-06",
+    "id": "demo-alpha-current:demo-227",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-07-03",
+    "id": "demo-alpha-current:demo-215",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-07-01",
+    "id": "demo-alpha-current:demo-211",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-06-06",
+    "id": "demo-alpha-current:demo-132",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-06-03",
+    "id": "demo-alpha-current:demo-124",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-06-01",
+    "id": "demo-alpha-current:demo-119",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   },
+   {
+    "amount": 61,
+    "category": "bills",
+    "commitment": "Power",
+    "commitment_id": 2,
+    "date": "2026-05-06",
+    "id": "demo-alpha-current:demo-49",
+    "name": "ΔΕΗ"
+   },
+   {
+    "amount": 42,
+    "category": "bills",
+    "commitment": "Phone",
+    "commitment_id": 3,
+    "date": "2026-05-03",
+    "id": "demo-alpha-current:demo-39",
+    "name": "Cosmote"
+   },
+   {
+    "amount": 650,
+    "category": "housing",
+    "commitment": "Rent",
+    "commitment_id": 1,
+    "date": "2026-05-01",
+    "id": "demo-alpha-current:demo-35",
+    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+   }
+  ],
   "highlights": [
    {
-    "after": 650,
-    "before": 433.33,
-    "category": "housing",
-    "from": "2026-07",
-    "kind": "trend",
-    "to": "2026-09"
+    "amount": 498,
+    "category": "travel",
+    "kind": "month",
+    "month": "2026-08",
+    "total": 2131.12,
+    "usual": 1369.02
    },
    {
     "after": 166,
@@ -126,19 +283,12 @@
     "to": "2026-09"
    },
    {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-05-01",
-    "id": "demo-alpha-current:demo-35",
-    "kind": "payment",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
-   },
-   {
-    "kind": "heavy_months",
-    "months": [
-     "2026-08"
-    ],
-    "of": 9
+    "after": 270.68,
+    "before": 185.44,
+    "category": "delivery",
+    "from": "2026-07",
+    "kind": "trend",
+    "to": "2026-09"
    }
   ],
   "key": "2026",
@@ -167,32 +317,32 @@
    {
     "done": true,
     "key": "2026-05",
-    "total": 2148.49
+    "total": 1395.49
    },
    {
     "done": true,
     "key": "2026-06",
-    "total": 2037.37
+    "total": 1284.37
    },
    {
     "done": true,
     "key": "2026-07",
-    "total": 2122.02
+    "total": 1369.02
    },
    {
     "done": true,
     "key": "2026-08",
-    "total": 2884.12
+    "total": 2131.12
    },
    {
     "done": true,
     "key": "2026-09",
-    "total": 1835.77
+    "total": 1082.77
    },
    {
     "done": false,
     "key": "2026-10",
-    "total": 1704.49
+    "total": 951.49
    },
    {
     "done": false,
@@ -440,13 +590,6 @@
     "name": "Card · fast food"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-10-06",
-    "id": "demo-alpha-current:demo-478",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 14.92,
     "category": "delivery",
     "date": "2026-10-06",
@@ -480,13 +623,6 @@
     "date": "2026-10-04",
     "id": "demo-alpha-current:demo-473",
     "name": "efood"
-   },
-   {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-10-03",
-    "id": "demo-alpha-current:demo-471",
-    "name": "Cosmote"
    },
    {
     "amount": 31.1,
@@ -557,13 +693,6 @@
     "date": "2026-10-02",
     "id": "demo-alpha-current:demo-463",
     "name": "Fournos Georgiou"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-10-01",
-    "id": "demo-alpha-current:demo-460",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 10.72,
@@ -937,13 +1066,6 @@
     "name": "Card · bars"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-09-06",
-    "id": "demo-alpha-current:demo-403",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 10.68,
     "category": "coffee_bars",
     "date": "2026-09-06",
@@ -1000,13 +1122,6 @@
     "name": "Card · bars"
    },
    {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-09-03",
-    "id": "demo-alpha-current:demo-393",
-    "name": "Cosmote"
-   },
-   {
     "amount": 27.98,
     "category": "delivery",
     "date": "2026-09-03",
@@ -1047,13 +1162,6 @@
     "date": "2026-09-02",
     "id": "demo-alpha-card:demo-388",
     "name": "Card · bars"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-09-01",
-    "id": "demo-alpha-current:demo-386",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 9.89,
@@ -1567,13 +1675,6 @@
     "name": "Skroutz"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-08-06",
-    "id": "demo-alpha-current:demo-311",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 28.24,
     "category": "groceries",
     "date": "2026-08-06",
@@ -1609,13 +1710,6 @@
     "name": "Oasa Athens Metro"
    },
    {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-08-03",
-    "id": "demo-alpha-current:demo-303",
-    "name": "Cosmote"
-   },
-   {
     "amount": 13.77,
     "category": "delivery",
     "date": "2026-08-02",
@@ -1642,13 +1736,6 @@
     "date": "2026-08-02",
     "id": "demo-alpha-current:demo-300",
     "name": "Fournos Georgiou"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-08-01",
-    "id": "demo-alpha-current:demo-298",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 30.68,
@@ -2127,13 +2214,6 @@
     "name": "Freenow"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-07-06",
-    "id": "demo-alpha-current:demo-227",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 18.9,
     "category": "delivery",
     "date": "2026-07-06",
@@ -2204,13 +2284,6 @@
     "name": "Card · bars"
    },
    {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-07-03",
-    "id": "demo-alpha-current:demo-215",
-    "name": "Cosmote"
-   },
-   {
     "amount": 21.55,
     "category": "groceries",
     "date": "2026-07-02",
@@ -2230,13 +2303,6 @@
     "date": "2026-07-02",
     "id": "demo-alpha-current:demo-213",
     "name": "Oasa Athens Metro"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-07-01",
-    "id": "demo-alpha-current:demo-211",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 7.81,
@@ -2764,13 +2830,6 @@
     "name": "Card · fast food"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-06-06",
-    "id": "demo-alpha-current:demo-132",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 11.74,
     "category": "coffee_bars",
     "date": "2026-06-06",
@@ -2813,13 +2872,6 @@
     "name": "Oasa Athens Metro"
    },
    {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-06-03",
-    "id": "demo-alpha-current:demo-124",
-    "name": "Cosmote"
-   },
-   {
     "amount": 36.96,
     "category": "groceries",
     "date": "2026-06-03",
@@ -2846,13 +2898,6 @@
     "date": "2026-06-02",
     "id": "demo-alpha-card:demo-122",
     "name": "Card · fast food"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-06-01",
-    "id": "demo-alpha-current:demo-119",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 21.86,
@@ -3317,13 +3362,6 @@
     "name": "Fournos Georgiou"
    },
    {
-    "amount": 61,
-    "category": "bills",
-    "date": "2026-05-06",
-    "id": "demo-alpha-current:demo-49",
-    "name": "ΔΕΗ"
-   },
-   {
     "amount": 17.83,
     "category": "delivery",
     "date": "2026-05-06",
@@ -3380,13 +3418,6 @@
     "name": "Oasa Athens Metro"
    },
    {
-    "amount": 42,
-    "category": "bills",
-    "date": "2026-05-03",
-    "id": "demo-alpha-current:demo-39",
-    "name": "Cosmote"
-   },
-   {
     "amount": 31.44,
     "category": "groceries",
     "date": "2026-05-03",
@@ -3406,13 +3437,6 @@
     "date": "2026-05-03",
     "id": "demo-alpha-current:demo-37",
     "name": "Uber"
-   },
-   {
-    "amount": 650,
-    "category": "housing",
-    "date": "2026-05-01",
-    "id": "demo-alpha-current:demo-35",
-    "name": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
    },
    {
     "amount": 41.39,
@@ -3635,8 +3659,8 @@
   "range": "year",
   "start": "2025-12-25",
   "today": "2026-10-20",
-  "total": 13008.78,
-  "usual": 2122.02
+  "total": 8490.78,
+  "usual": 1369.02
  },
  "status": 200
 }

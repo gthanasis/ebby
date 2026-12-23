@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { namePayee, pinPayment, remember, request, setCategory, type Category, type Payment } from "../lib/api";
+import { namePayee, pinPayment, remember, request, setCategory, setOneOff, type Category, type Payment } from "../lib/api";
 import { useAction } from "../lib/action";
 import { euro, shortDay } from "../lib/format";
 import { hrefFor } from "./App";
@@ -34,7 +34,8 @@ export function PaymentSheetHost({ byId, changed, children }: { byId: Record<str
   );
 }
 
-/** One payment: both days, the account, its category and fixed cost to change, and a note for the assistant. */
+/** One payment: both days, the account, its category and fixed cost to change, whether savings paid for it, and a note
+ * for the assistant. */
 function PaymentSheet({ id, byId, onChanged, onClose }: { id: string; byId: Record<string, Category>; onChanged: () => void; onClose: () => void }) {
   const [p, setP] = useState<Payment | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +60,9 @@ function PaymentSheet({ id, byId, onChanged, onClose }: { id: string; byId: Reco
     return load();
   }));
   const pin = (value: string) => run(() => pinPayment(id, value === "" ? null : Number(value)).then((r) => { setP(r); onChanged(); }));
+  const oneOff = (value: "savings" | "pay" | "no") => run(() => setOneOff(id, value).then((r) => { setP(r); onChanged(); }));
+  // Only spending can be a one-off: not a fixed cost, a transfer or money in.
+  const spending = !!p && p.amount < 0 && p.commitment_id == null && !!cat?.spending;
   const name = (e: FormEvent) => {
     e.preventDefault();
     if (!p || who.trim() === p.merchant) return;
@@ -112,7 +116,33 @@ function PaymentSheet({ id, byId, onChanged, onClose }: { id: string; byId: Reco
                 <option value="">None, it's spending</option>
                 {p.costs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select></b>
+              {spending && <>
+                <span>Paid from</span>
+                <b><Select variant="sm" aria-label="Paid from" value={p.one_off === "savings" || p.one_off === "pay" ? p.one_off : "no"} disabled={busy} onChange={(e) => oneOff(e.target.value as "savings" | "pay" | "no")}>
+                  <option value="no">This month's budget</option>
+                  <option value="pay">This month's pay, a one-off</option>
+                  <option value="savings">Savings, a one-off</option>
+                </Select></b>
+              </>}
             </div>
+            {spending && (p.one_off === "savings" || p.one_off === "pay") && (
+              <p className="hint">A one-off: it stays in {cat?.label ?? p.category} and in the year, but not against the month's budget.
+                {p.one_off === "savings" ? " Savings paid it, so it isn't taken from what the month kept." : ""}</p>
+            )}
+            {spending && p.savings_move && (
+              <div className="notice">
+                <Icon icon="mdi:piggy-bank-outline" />
+                <div>
+                  <b>Paid from savings?</b>
+                  <p className="num">{euro(p.savings_move.amount)} came out of {p.savings_move.account} {p.savings_move.date === p.date ? "the same day" : "the day before"}.
+                    {" "}If that paid for it, it stays in {cat?.label ?? p.category} but leaves the month's budget.</p>
+                  <div className="row-actions">
+                    <button className="chip" disabled={busy} onClick={() => oneOff("savings")}>From savings</button>
+                    <button className="chip" disabled={busy} onClick={() => oneOff("no")}>No</button>
+                  </div>
+                </div>
+              </div>
+            )}
             {p.commitment && (
               <p className="hint">
                 {p.pinned ? `Linked to ${p.commitment} by hand.` : `Every ${p.name} payment goes to ${p.commitment}.`} It counts as a fixed cost, not as spending.

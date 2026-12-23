@@ -2,111 +2,231 @@
  "body": {
   "items": [
    {
-    "amount": 45.0,
+    "amount": 45,
     "count": 0,
     "created_at": "2026-10-20T06:00:00+00:00",
     "every_months": 1,
     "history": [
      {
       "month": "2026-05",
-      "spent": 0.0
+      "spent": 0
      },
      {
       "month": "2026-06",
-      "spent": 0.0
+      "spent": 0
      },
      {
       "month": "2026-07",
-      "spent": 0.0
+      "spent": 0
      },
      {
       "month": "2026-08",
-      "spent": 0.0
+      "spent": 0
      },
      {
       "month": "2026-09",
-      "spent": 0.0
+      "spent": 0
      },
      {
       "month": "2026-10",
-      "spent": 0.0
+      "spent": 0
      }
     ],
-    "id": 1,
+    "id": 4,
     "kind": "chosen",
-    "monthly_limit": 45.0,
+    "monthly_limit": 45,
     "name": "Gym",
     "next_date": null,
     "note": "Three times a week, worth it",
-    "off_bank": 0.0,
+    "off_bank": 0,
     "over": false,
     "services": [],
-    "spent": 0.0,
+    "spent": 0,
+    "user_id": 1
+   },
+   {
+    "amount": null,
+    "count": 1,
+    "created_at": "2026-10-20T06:00:00+00:00",
+    "every_months": 1,
+    "history": [
+     {
+      "month": "2026-05",
+      "spent": 42
+     },
+     {
+      "month": "2026-06",
+      "spent": 42
+     },
+     {
+      "month": "2026-07",
+      "spent": 42
+     },
+     {
+      "month": "2026-08",
+      "spent": 42
+     },
+     {
+      "month": "2026-09",
+      "spent": 42
+     },
+     {
+      "month": "2026-10",
+      "spent": 42
+     }
+    ],
+    "id": 3,
+    "kind": "fixed",
+    "monthly_limit": 42,
+    "name": "Phone",
+    "next_date": null,
+    "note": "",
+    "off_bank": 0,
+    "over": false,
+    "services": [
+     "Cosmote"
+    ],
+    "spent": 42,
+    "user_id": 1
+   },
+   {
+    "amount": null,
+    "count": 1,
+    "created_at": "2026-10-20T06:00:00+00:00",
+    "every_months": 1,
+    "history": [
+     {
+      "month": "2026-05",
+      "spent": 61
+     },
+     {
+      "month": "2026-06",
+      "spent": 61
+     },
+     {
+      "month": "2026-07",
+      "spent": 61
+     },
+     {
+      "month": "2026-08",
+      "spent": 61
+     },
+     {
+      "month": "2026-09",
+      "spent": 61
+     },
+     {
+      "month": "2026-10",
+      "spent": 61
+     }
+    ],
+    "id": 2,
+    "kind": "fixed",
+    "monthly_limit": 70,
+    "name": "Power",
+    "next_date": null,
+    "note": "",
+    "off_bank": 0,
+    "over": false,
+    "services": [
+     "ΔΕΗ"
+    ],
+    "spent": 61,
+    "user_id": 1
+   },
+   {
+    "amount": null,
+    "count": 1,
+    "created_at": "2026-10-20T06:00:00+00:00",
+    "every_months": 1,
+    "history": [
+     {
+      "month": "2026-05",
+      "spent": 650
+     },
+     {
+      "month": "2026-06",
+      "spent": 650
+     },
+     {
+      "month": "2026-07",
+      "spent": 650
+     },
+     {
+      "month": "2026-08",
+      "spent": 650
+     },
+     {
+      "month": "2026-09",
+      "spent": 650
+     },
+     {
+      "month": "2026-10",
+      "spent": 650
+     }
+    ],
+    "id": 1,
+    "kind": "fixed",
+    "monthly_limit": 650,
+    "name": "Rent",
+    "next_date": null,
+    "note": "",
+    "off_bank": 0,
+    "over": false,
+    "services": [
+     "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
+    ],
+    "spent": 650,
     "user_id": 1
    }
   ],
-  "limit": 45.0,
+  "limit": 807,
   "month": "2026-10",
   "over": [],
-  "spent": 0.0,
+  "spent": 753,
   "suggestions": [
    {
-    "limit": 720.0,
-    "monthly": 650.0,
-    "service": "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ"
-   },
-   {
-    "limit": 70.0,
-    "monthly": 61.0,
-    "service": "ΔΕΗ"
-   },
-   {
-    "limit": 50.0,
-    "monthly": 45.0,
+    "limit": 50,
+    "monthly": 45,
     "service": "Gym Fitness Athletic"
    },
    {
-    "limit": 50.0,
-    "monthly": 42.0,
-    "service": "Cosmote"
-   },
-   {
-    "limit": 50.0,
+    "limit": 50,
     "monthly": 39.3,
     "service": "Pharmacy Markou"
    },
    {
-    "limit": 30.0,
+    "limit": 30,
     "monthly": 21.6,
     "service": "Claude (Anthropic)"
    },
    {
-    "limit": 30.0,
-    "monthly": 19.0,
+    "limit": 30,
+    "monthly": 19,
     "service": "Eydap"
    },
    {
-    "limit": 20.0,
-    "monthly": 18.0,
+    "limit": 20,
+    "monthly": 18,
     "service": "Vodafone"
    },
    {
-    "limit": 20.0,
+    "limit": 20,
     "monthly": 14.55,
     "service": "Coffee Island"
    },
    {
-    "limit": 20.0,
+    "limit": 20,
     "monthly": 13.99,
     "service": "Netflix"
    },
    {
-    "limit": 20.0,
+    "limit": 20,
     "monthly": 10.99,
     "service": "Spotify"
    },
    {
-    "limit": 10.0,
+    "limit": 10,
     "monthly": 2.99,
     "service": "Apple"
    }
