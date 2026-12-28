@@ -42,9 +42,11 @@ import { categoryList, describe, facts } from "./sorter.js";
 
 const BATCH = 12;          // payees a run looks at
 const REVIEW = 8;          // payments that look misfiled, a run
+const REVIEW_MIN = 10;     // € : a smaller payment in the wrong place isn't worth a question
+const ASK_MOST = 5;        // questions a run adds; the rest of the payees wait for the next run
 const MAX_ROUNDS = 10;     // model calls a run makes at most
 const LATER_DAYS = 7;      // a payee left undecided is looked at again after this
-const REVIEW_DAYS = 365;   // how far back it looks for misfiled payments
+const REVIEW_DAYS = 365;   // how far back it looks, at payees left in Other and at misfiled payments
 
 type Message = Anthropic.Beta.BetaMessageParam;
 type Reply = { content: Anthropic.Beta.BetaContentBlock[]; stop_reason: string | null };
@@ -84,7 +86,7 @@ export async function waiting(conn: Conn, limit = BATCH): Promise<SortItem[]> {
   const decisions = new Map((await decisionsRepo.all(conn)).map((d) => [d.service, d]));
   const now = clock.now();
   const out: SortItem[] = [];
-  for (const q of await questions(conn, 50)) {
+  for (const q of await questions(conn, 50, REVIEW_DAYS)) {
     if (out.length >= limit) break;
     if (!due(decisions.get(q.service), now) || await hasRule(conn, q.service)) continue;
     const item = await describe(conn, q, null);
@@ -115,7 +117,7 @@ export async function suspects(conn: Conn, limit = REVIEW): Promise<Suspect[]> {
     const [usual, n] = sorted(counts.entries(), ([c, k]) => [-k, c])[0];
     if (n * 3 < rs.length * 2) continue;
     for (const r of rs) {
-      if (r.category === usual || r.category === "other" || `tx:${r.id}` in rules || seen.has(`tx:${r.id}`)) continue;
+      if (r.amount < REVIEW_MIN || r.category === usual || r.category === "other" || `tx:${r.id}` in rules || seen.has(`tx:${r.id}`)) continue;
       out.push({ id: r.id, payee, date: r.date, amount: r.amount, category: r.category, usual, others: n });
     }
   }
@@ -128,7 +130,10 @@ async function briefing(conn: Conn, batch: SortItem[], review: Suspect[]): Promi
   const parts = [`Today is ${localToday().isoformat()}.`];
   const lines = await memory.promptLines(conn);
   if (lines.text) parts.push(`What the person told you, and what you learned from their answers (id, then the line):\n${lines.text}`);
-  if (batch.length) parts.push(`Payees waiting in Other (${batch.length}):\n\n${batch.map(facts).join("\n\n")}`);
+  if (batch.length) {
+    parts.push(`Payees waiting in Other (${batch.length}), biggest first. Ask about at most ${ASK_MOST} this run; any others you `
+      + `can't sort, leave without a call, and they come back next time:\n\n${batch.map(facts).join("\n\n")}`);
+  }
   if (review.length) {
     parts.push(`Payments that may be in the wrong place (${review.length}): draft a move with propose_set_payment_category when it's `
       + `plainly misfiled; leave it when it could be right.\n`
@@ -163,6 +168,9 @@ async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, Sor
     return ["Done.", false];
   }
   if (use.name === "ask_person") {
+    if ([...outcomes.values()].filter((o) => o.action === "asked").length >= ASK_MOST) {
+      return [`That's ${ASK_MOST} questions for this run: leave the rest without a call, they come back next time.`, true];
+    }
     const guesses = [...new Set<string>((args.guesses ?? []).filter((g: string) => g in CATEGORIES && g !== "other"))].slice(0, 3);
     if (!guesses.length) return ["Give at least one category to offer.", true];
     outcomes.set(payee, { action: "asked", category: guesses[0], guesses, reason });
@@ -227,7 +235,10 @@ export async function run(model: Model | null = null): Promise<RunResult | null>
       results.push({ type: "tool_result" as const, tool_use_id: u.id, content, ...(isError ? { is_error: true } : {}) });
     }
     const left = [...batch.keys()].filter((p) => !outcomes.has(p));
-    const nudge = left.length ? `Still to decide: ${left.map((p) => `"${p}"`).join(", ")}.` : "Every payee is decided. Write the note for the person.";
+    const asksLeft = ASK_MOST - [...outcomes.values()].filter((o) => o.action === "asked").length;
+    const nudge = left.length && asksLeft > 0
+      ? `Still to decide: ${left.map((p) => `"${p}"`).join(", ")}. ${asksLeft} more ${asksLeft === 1 ? "question" : "questions"} at most.`
+      : "Done with the payees. Write the note for the person.";
     if (round < MAX_ROUNDS - 1) results.push({ type: "text", text: nudge } as any);
     messages.push({ role: "user", content: results });
   }
@@ -289,7 +300,7 @@ export async function recentlySorted(conn: Conn): Promise<{ service: string; cat
 export async function openAsks(conn: Conn): Promise<(Decision & { guessed: string[]; amount: number; date: string })[]> {
   const asked = new Map((await decisionsRepo.all(conn)).filter((d) => d.action === "asked" && d.answer == null).map((d) => [d.service, d]));
   const out = [];
-  for (const q of await questions(conn, 50)) {
+  for (const q of await questions(conn, 50, REVIEW_DAYS)) {
     const d = asked.get(q.service);
     if (d) out.push({ ...d, guessed: JSON.parse(d.guesses) as string[], amount: q.amount, date: q.date });
   }
