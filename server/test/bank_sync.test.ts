@@ -207,7 +207,7 @@ describe("debit cards", () => {
     const card = [t("c1", 66.91, "2026-10-01", "2026-10-03", "Αγορά", "5411"), t("c2", 23.1, "2026-10-02", "2026-10-04", "Αγορά", "5812"),
       t("c3", 50, "2026-10-03", "2026-10-03", "Αγορά", "6012"), t("c4", 50, "2026-10-10", "2026-10-12", "Αγορά", "5411")];
     const account = [t("a1", 66.91, "2026-10-03", "2026-10-01", "AB VASILOPOULOS S.A."), t("a2", 23.1, "2026-10-04", "2026-10-02", "WOLT"),
-      t("a3", 50, "2026-10-03", "2026-10-03", "REVOLUT**7587*"), t("a4", 50, "2026-10-10", "2026-10-10", "ΑWΒ 325002101055185")];
+      t("a3", 50, "2026-10-03", "2026-10-03", "REVOLUT**7587*"), t("a4", 50, "2026-10-10", "2026-10-10", "ΑWΒ 123004567890123")];
     await db.asUser(user, () => db.connect(async (conn) => {
       await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('card', 'u1', 'Enter Visa', 1, 'Alpha Bank')");
       await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('current', 'u2', 'Savings', 0, 'Alpha Bank')");

@@ -8,7 +8,7 @@
  */
 
 // Bumped whenever the rules below change, so everyone's stored history is sorted again (jobs/sync).
-export const VERSION = 2;
+export const VERSION = 3;
 
 /** id: [label, mdi icon, counts as spending] */
 export const CATEGORIES: Record<string, [string, string, boolean]> = {
@@ -54,7 +54,14 @@ const translate = (s: string) => [...s].map((c) => LOOKALIKE[c] ?? c).join("");
 /** Python's " ".join(s.split()). */
 export const squash = (s: string) => s.split(/\s+/u).filter(Boolean).join(" ");
 const key = (text: string) => translate(squash(text.toUpperCase()));
-const keys = (...words: string[]) => words.map(key);
+
+/** A keyword matches where a word starts; one written with a trailing space ("AB ") only as a whole word, so a short
+ * shop name doesn't match inside another word ("AB" in ΠΑΡΑΒΟΛΟ). Letters, digits and "_" are word characters, so
+ * "*GITHUB" and "WWW.AMAZON" still match, as Python's re would. */
+type Keyword = RegExp;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const keys = (...words: string[]): Keyword[] => words.map((w) =>
+  new RegExp(`(?<![\\p{L}\\p{N}_])${escape(key(w))}${/\s$/.test(w) ? "(?![\\p{L}\\p{N}_])" : ""}`, "u"));
 
 const isCased = (c: string) => c.toUpperCase() !== c.toLowerCase();
 /** Python's str.title(): a letter after anything that isn't a letter starts a word. */
@@ -80,7 +87,7 @@ export function merchantName(description: string): string {
   return text;
 }
 
-const DESCRIPTION_RULES: [string[], string][] = [
+const DESCRIPTION_RULES: [Keyword[], string][] = [
   [keys("ΠΛΗΡΩΜΗ ΚΑΡΤΑΣ", "ΠΛΗΡΩΜΗ VISA", "ΠΛΗΡΩΜΗ MASTERCARD"), "card_payment"],
   [keys("ΑWΒ", "ΕΚΔΟΣΗ ΕΝΤΟΛΗΣ", "ΠΡΟΙΟΝ ΕΝΤΟΛΗΣ", "ΑΝΤ. ΕΚΔΟΣΗΣ", "REVOLUT", "ΚΑΤΑΘΕΣΗ"), "transfer"],
   [keys("ΝΟΙΚΙ", "ΕΝΟΙΚΙΟ"), "housing"],
@@ -94,7 +101,7 @@ const DESCRIPTION_RULES: [string[], string][] = [
   [keys("ΣΥΝΔΡΟΜΕΣ"), "subscriptions"],
 ];
 
-const MERCHANT_RULES: [string[], string][] = [
+const MERCHANT_RULES: [Keyword[], string][] = [
   // Before delivery: its "BOX" would otherwise catch subscription names that contain it.
   [keys("NETFLIX", "SPOTIFY", "CURSOR", "OPENAI", "ANTHROPIC", "GOOGLE", "ITUNES", "APPLE.COM", "YOUTUBE",
     "DISNEY", "GITHUB", "ICLOUD", "MICROSOFT", "ADOBE", "CHATGPT", "CLAUDE", "PATREON",
@@ -125,7 +132,7 @@ const MERCHANT_RULES: [string[], string][] = [
     "ACTION STORES", "LOGITECH", "GLOBALE", "TARGET", "SHOP", "PAYPAL"), "shopping"],
   [keys("BARBER", "HAIR"), "personal_care"],
   [keys("PET ", "ANIMAL.GR"), "pets"],
-  [keys("PHARM", "ΦΑΡΜΑΚ", "GYM", "FITNESS", "FITN", "CLINIC", "IATR", "SURGERY"), "health"],
+  [keys("PHARM", "ΦΑΡΜΑΚ", "FARMAKEIO", "GYM", "FITNESS", "FITN", "CLINIC", "IATR", "SURGERY"), "health"],
   [keys("AEGEAN", "RYANAIR", "BOOKING", "AIRBNB", "HOTEL", "FERRY", "BLUE STAR", "SEAJETS", "MYTRIP"), "travel"],
   [keys("CAFE", "COFFEE", "KAFE", "FLAKE", "DOMINO", "PIZZA", "BAKERY", "BURGER"), "eating_out"],
 ];
@@ -168,12 +175,12 @@ export function categorize(description: string, mcc: string | null | undefined, 
   const fromRevolut = revolut(k, outgoing, ownerNames);
   if (fromRevolut) return fromRevolut;
   for (const [words, category] of DESCRIPTION_RULES) {
-    if (words.some((w) => k.startsWith(w) || ` ${k}`.includes(` ${w}`))) return category;
+    if (words.some((w) => w.test(k))) return category;
   }
   if (k.startsWith(key("IRIS"))) return outgoing ? "people" : "income";
   if (!outgoing && !isCard) return "income";
   for (const [words, category] of MERCHANT_RULES) {
-    if (words.some((w) => k.includes(w))) return category;
+    if (words.some((w) => w.test(k))) return category;
   }
   const code = parseCode(mcc);
   const byCode = code > 0 ? mccCategory(code) : null;

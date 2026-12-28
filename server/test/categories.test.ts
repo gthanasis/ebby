@@ -40,6 +40,14 @@ describe("categories", () => {
     expect(out("Anytime Fitness")).toBe("health");
     expect(Object.keys(CATEGORIES)).toEqual(expect.arrayContaining(["insurance", "loans", "investments", "education", "kids", "gifts"]));
   });
+  it("a short shop name matches only as a word of its own", () => {
+    expect(out("Ε-ΠΑΡΑΒΟΛΟ-RF0000000")).toBe("other");       // "AB " not inside ΠΑΡΑΒΟΛΟ
+    expect(out("AB VASILOPOULOS 123")).toBe("groceries");
+    expect(out("SANDBOX GAMES")).toBe("other");                       // not "BOX " delivery
+    expect(out("CITY BARBERSHOP")).toBe("personal_care");  // not "SHOP" inside a word
+    expect(out("PAYPAL *GITHUB INC")).toBe("subscriptions");    // a word may start after punctuation
+    expect(out("FARMAKEIO PAPADOPOULOU")).toBe("health");
+  });
   it("transfers to yourself use your own names", () => {
     expect(categorize("To Maria Papadopoulou", null, true, false, ["Maria Papadopoulou"])).toBe("transfer");
     expect(categorize("To Maria Papadopoulou", null, true, false, ["Nikos K"])).toBe("people");
