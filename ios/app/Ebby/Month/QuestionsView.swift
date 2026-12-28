@@ -55,10 +55,13 @@ struct QuestionsView: View {
                     Text(q.date.map { "\(payee) · \(Day.short($0))" } ?? payee)
                         .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                 }
-                // Bills come back every month; a one-off is one payment, a payee to sort its last 90 days.
-                Text(q.kind == "bill" || q.kind == "same_bill" ? Money.whole(q.amount) + " a month" : Money.whole(q.amount))
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
+                // Bills come back every month; a one-off is one payment, a payee to sort its last 90 days. A change ebby
+                // drafted says what it is in its title.
+                if q.kind != "change" {
+                    Text(q.kind == "bill" || q.kind == "same_bill" ? Money.whole(q.amount) + " a month" : Money.whole(q.amount))
+                        .font(.title2.weight(.semibold))
+                        .monospacedDigit()
+                }
             }
             Text(q.title).font(.headline)
             Text(q.detail).font(.subheadline).foregroundStyle(.secondary)
