@@ -150,6 +150,39 @@ describe("sorting agent", () => {
     expect(await db.asUser(me, () => withPayCalendar(() => at("2026-12-29T12:00:00Z", () => agent.run(idle.model))))).toBeNull();
   });
 
+  it("keeps at most five questions waiting, and asks more only as they're answered", async () => {
+    const me = await ensureUser("sorting-agent-cap@example.com");
+    const inMe = <T>(fn: (conn: db.Conn) => Promise<T>) => db.asUser(me, () => withPayCalendar(() => db.connect(fn)));
+    const names = ["ALFA ONE", "BRAVO TWO", "CHARLIE THREE", "DELTA FOUR", "ECHO FIVE", "FOXTROT SIX", "GOLF SEVEN"];
+    await inMe(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('acc-C', 'uid-C', 'Main', 0, 'Alpha Bank')");
+      for (const [i, text] of names.entries()) {
+        await conn.execute(`INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, category, raw)
+          VALUES(?, 'acc-C', '2026-12-10', ?, 'EUR', 'BOOK', ?, '', 'other', ?)`, [`acc-C:${i}`, -(100 - i), text, pyDumps({ remittance_information: [text],
+          credit_debit_indicator: "DBIT", transaction_amount: { amount: String(100 - i), currency: "EUR" } })]);
+      }
+      await ingest.recategorize(conn);
+    });
+    const askAll = (payees: string[]) => scripted([payees.map((p) => ({ name: "ask_person", input: { payee: p, guesses: ["shopping"], reason: "No clue." } }))]);
+    const run = (now: string, m: agent.Model) => db.asUser(me, () => withPayCalendar(() => at(now, () => agent.run(m))));
+
+    const first = askAll(["Alfa One", "Bravo Two", "Charlie Three", "Delta Four", "Echo Five", "Foxtrot Six", "Golf Seven"]);
+    expect(await run("2026-12-28T12:00:00Z", first.model)).toEqual({ sorted: 0, asked: 5, drafted: 0 });
+    expect(first.seen[1]).toContain("all the questions for this run");
+
+    // Five wait: the next rounds don't call Claude at all.
+    const idle = scripted([]);
+    expect(await run("2026-12-28T12:05:00Z", idle.model)).toBeNull();
+    expect(idle.calls()).toBe(0);
+
+    // One answered makes room for one more; the two it had no room for come back at once, not in a week.
+    await inMe((conn) => at("2026-12-28T13:00:00Z", () => answer(conn, "category:Alfa One", "shopping")));
+    const next = askAll(["Foxtrot Six", "Golf Seven"]);
+    expect(await run("2026-12-28T13:05:00Z", next.model)).toEqual({ sorted: 0, asked: 1, drafted: 0 });
+    expect(next.seen[0]).toContain('Payee \\"Foxtrot Six');
+    expect(next.seen[0]).toContain("Ask about at most 1 this run");
+  });
+
   it("leaves alone a payee the person placed, even in Other", async () => {
     const me = await ensureUser("sorting-agent-rule@example.com");
     await db.asUser(me, () => withPayCalendar(() => db.connect(async (conn) => {
