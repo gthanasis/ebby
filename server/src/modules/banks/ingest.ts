@@ -9,6 +9,7 @@ import * as transactionsRepo from "../../shared/ledger/transactions.js";
 import { pyDumps } from "../../shared/utils/python.js";
 import { readSettings } from "../../shared/settings.js";
 import { categorize, merchantName, TOP_UP_MCC } from "../../shared/categories.js";
+import { accountNumbers, NOBODY, type Own } from "../../shared/names.js";
 import { assignCommitments, renameService } from "../commitments/service.js";
 import { serviceIdsAnywhere, serviceName } from "../spending/services.js";
 
@@ -27,8 +28,18 @@ export function txKey(tx: Row): string {
   return tx.entry_reference || pyDumps([tx.booking_date ?? null, tx.transaction_amount ?? null, tx.remittance_information ?? null], { sortKeys: true });
 }
 
-export async function ownerNames(conn: Conn): Promise<string[]> {
-  return (await readSettings(conn)).owner_names;
+/** You, for telling your own money from anyone else's: your names from Settings, and every account number of yours a
+ * bank has shown on your own side of a payment, stored or among `incoming` (rows about to be stored). */
+export async function ownOf(conn: Conn, incoming: Row[] = []): Promise<Own> {
+  const mine = (tx: Row) => (tx.credit_debit_indicator === "DBIT" ? tx.debtor_account : tx.creditor_account)?.iban;
+  const ibans = [...await transactionsRepo.ownIbans(conn), ...incoming.map(mine).filter(Boolean)];
+  return { names: (await readSettings(conn)).owner_names, numbers: new Set(ibans.flatMap(accountNumbers)) };
+}
+
+/** What the bank says of a payment's other side: its name and account. */
+function party(tx: Row): string {
+  const other = (tx.credit_debit_indicator === "DBIT" ? [tx.creditor, tx.creditor_account] : [tx.debtor, tx.debtor_account]);
+  return [other[0]?.name, other[1]?.iban, other[1]?.other?.identification].filter(Boolean).join(" ");
 }
 
 export type TxRow = [string, string, string | null, number, string, string, string, string, string | null, string, string];
@@ -44,7 +55,7 @@ export function bankPayee(isCard: boolean, tx: Row): string {
 /** A bank row as stored: [id, account, date, amount, currency, status, description, merchant, mcc, category, raw].
  * names: your own names for payees, which stand in for the bank's as the merchant. */
 export function txRow(account: string, isCard: boolean, tx: Row, rules: Record<string, string>,
-                      mccHint: string | null = null, owners: string[] = [], names: Record<string, string> = {}): TxRow {
+                      mccHint: string | null = null, own: Own = NOBODY, names: Record<string, string> = {}): TxRow {
   const amount = tx.transaction_amount || {};
   const outgoing = tx.credit_debit_indicator === "DBIT";
   const value = parseFloat(amount.amount || 0) || 0;
@@ -57,7 +68,7 @@ export function txRow(account: string, isCard: boolean, tx: Row, rules: Record<s
   // Rules are keyed by merchant, or by "tx:<id>" for a single row (card rows have no merchant). A rule made before the
   // payee was named is keyed by the bank's payee, so it still holds.
   const category = rules[`tx:${txId}`] || (merchant && rules[merchant]) || (payee && rules[payee])
-    || categorize(description, mcc, outgoing, isCard, owners);
+    || categorize(description, mcc, outgoing, isCard, own, party(tx));
   return [txId, account, paidOn(tx), outgoing ? -value : value,
     amount.currency || "EUR", tx.status || "BOOK", description, merchant, mcc ?? null, category, pyDumps(tx, { ensureAscii: false })];
 }
@@ -77,10 +88,10 @@ export function paidOn(tx: Row): string | null {
  * so when one does, everything is sorted again from the new text. */
 export async function saveWindow(conn: Conn, account: string, isCard: boolean, start: string, end: string, transactions: Row[]): Promise<number> {
   const rules = await rulesRepo.all(conn);
-  const owners = await ownerNames(conn);
+  const own = await ownOf(conn, transactions);
   const names = await payeeNamesRepo.all(conn);
   await transactionsRepo.deletePending(conn, account, start, end);
-  const rows = transactions.map((tx) => txRow(account, isCard, tx, rules, null, owners, names)).filter((r) => r[2] != null);
+  const rows = transactions.map((tx) => txRow(account, isCard, tx, rules, null, own, names)).filter((r) => r[2] != null);
   const before = await transactionsRepo.descriptionsOf(conn, rows.map((r) => r[0]));
   let changed = 0;
   for (const row of rows) changed += await transactionsRepo.upsertBankRow(conn, row);
@@ -108,10 +119,10 @@ export async function redate(conn: Conn): Promise<number> {
 export async function recategorize(conn: Conn) {
   const rules = await rulesRepo.all(conn);
   const cards = await accountsRepo.cardFlags(conn);
-  const owners = await ownerNames(conn);
+  const own = await ownOf(conn);
   const names = await payeeNamesRepo.all(conn);
   for (const r of await transactionsRepo.allRaw(conn)) {
-    const row = txRow(r.account, cards[r.account] ?? false, JSON.parse(r.raw), rules, r.mcc, owners, names);
+    const row = txRow(r.account, cards[r.account] ?? false, JSON.parse(r.raw), rules, r.mcc, own, names);
     await transactionsRepo.setSorted(conn, r.id, row[6], row[7], row[9]);
   }
   await assignCommitments(conn);

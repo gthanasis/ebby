@@ -568,6 +568,13 @@ export async function setSorted(conn: Conn, id: string, description: string, mer
   await conn.execute("UPDATE transactions SET description = ?, merchant = ?, category = ? WHERE id = ?", [description, merchant, category, id]);
 }
 
+/** Your own accounts' IBANs, as banks show them on your side of a payment. */
+export async function ownIbans(conn: Conn): Promise<string[]> {
+  return (await conn.execute<{ iban: string }>(`
+    SELECT DISTINCT CASE WHEN amount < 0 THEN raw::jsonb->'debtor_account'->>'iban' ELSE raw::jsonb->'creditor_account'->>'iban' END AS iban
+    FROM transactions WHERE raw LIKE '%iban%' ORDER BY 1`)).rows.map((r) => r.iban).filter(Boolean);
+}
+
 /** The stored text of each of these rows that exists. */
 export async function descriptionsOf(conn: Conn, ids: string[]): Promise<Map<string, string>> {
   if (!ids.length) return new Map();

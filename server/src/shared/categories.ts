@@ -90,7 +90,7 @@ export function merchantName(description: string): string {
 
 const DESCRIPTION_RULES: [Keyword[], string][] = [
   [keys("ΠΛΗΡΩΜΗ ΚΑΡΤΑΣ", "ΠΛΗΡΩΜΗ VISA", "ΠΛΗΡΩΜΗ MASTERCARD"), "card_payment"],
-  [keys("ΑWΒ", "ΕΚΔΟΣΗ ΕΝΤΟΛΗΣ", "ΠΡΟΙΟΝ ΕΝΤΟΛΗΣ", "ΑΝΤ. ΕΚΔΟΣΗΣ", "REVOLUT", "ΚΑΤΑΘΕΣΗ"), "transfer"],
+  [keys("ΕΚΔΟΣΗ ΕΝΤΟΛΗΣ", "ΠΡΟΙΟΝ ΕΝΤΟΛΗΣ", "ΑΝΤ. ΕΚΔΟΣΗΣ", "REVOLUT", "ΚΑΤΑΘΕΣΗ"), "transfer"],
   [keys("ΝΟΙΚΙ", "ΕΝΟΙΚΙΟ"), "housing"],
   [keys("ΔΟΣΗ ΔΑΝΕΙΟΥ", "ΔΟΣΗ ΣΤΕΓΑΣΤΙΚΟΥ", "ΔΟΣΗ ΚΑΤΑΝΑΛΩΤΙΚΟΥ", "LOAN INSTALMENT", "LOAN REPAYMENT", "MORTGAGE"), "loans"],
   [keys("ΑΣΦΑΛΙΣΤΡ", "SYNALLAGI ASFALISTRO", "ΑΣΦΑΛΙΣΤΙΚ"), "insurance"],
@@ -146,18 +146,24 @@ export function mccCategory(mcc: number): string | null {
 }
 
 import { MCC_RANGES } from "./reference/mcc.js";
+import { accountNumbers, namesYou, NOBODY, type Own } from "./names.js";
+
+/** The other side is you: your name, or the number of one of your own accounts. */
+function isYou(text: string, own: Own): boolean {
+  return namesYou(text, own.names) || accountNumbers(text).some((n) => own.numbers.has(n));
+}
 
 // Revolut pockets and currency exchanges. Word ends as Python sees them: Greek letters are word characters too.
 const CURRENCY = /^(TO|EXCHANGED TO) [A-Z]{3}(?![\p{L}\p{N}_])/u;
 const PERSON = /^(SENT FROM REVOLUT TO|TO|FROM) (.+)$/su;
 
-function revolut(k: string, outgoing: boolean, ownerNames: string[]): string | null {
+function revolut(k: string, outgoing: boolean, own: Own): string | null {
   if (k.startsWith("TO INVESTMENT")) return "investments";
   if (CURRENCY.test(k) || k.includes("TOP-UP") || k.includes("TOP UP")) return "transfer";
   const m = PERSON.exec(k);
   if (m) {
     const who = m[2];
-    if (ownerNames.some((n) => who.includes(key(n)) || key(n).includes(who))) return "transfer";
+    if (namesYou(who, own.names)) return "transfer";
     return outgoing ? "people" : "income";
   }
   return null;
@@ -169,16 +175,19 @@ function parseCode(mcc: string | null | undefined): number {
   return /^\s*[+-]?\d+\s*$/.test(String(mcc)) ? parseInt(String(mcc), 10) : -1;
 }
 
-/** ownerNames: your own names as banks print them (Settings), so transfers to yourself aren't spending. */
+/** own: your names (Settings) and account numbers, so money moved between your own accounts, or from yours at a bank
+ * ebby doesn't read, isn't spending or pay. party: what the bank says of the other side (its name and account). */
 export function categorize(description: string, mcc: string | null | undefined, outgoing: boolean, isCard: boolean,
-                           ownerNames: string[] = []): string {
+                           own: Own = NOBODY, party = ""): string {
   const k = key(description);
-  const fromRevolut = revolut(k, outgoing, ownerNames);
+  const fromRevolut = revolut(k, outgoing, own);
   if (fromRevolut) return fromRevolut;
+  if (!isCard && isYou(`${description} ${party}`, own)) return "transfer";
   for (const [words, category] of DESCRIPTION_RULES) {
     if (words.some((w) => w.test(k))) return category;
   }
-  if (k.startsWith(key("IRIS"))) return outgoing ? "people" : "income";
+  // A transfer by phone number (IRIS) or from Alpha's web banking (AWB) that isn't to or from you is with a person.
+  if (k.startsWith(key("IRIS")) || k.startsWith(key("ΑWΒ"))) return outgoing ? "people" : "income";
   // Only card payments carry a category code, so money into an account with one is a card refund: it goes back where
   // the purchase went.
   const code = parseCode(mcc);

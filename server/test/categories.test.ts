@@ -53,8 +53,18 @@ describe("categories", () => {
     expect(out("Ανάληψη μετρητών")).toBe("cash");
   });
   it("transfers to yourself use your own names", () => {
-    expect(categorize("To Maria Papadopoulou", null, true, false, ["Maria Papadopoulou"])).toBe("transfer");
-    expect(categorize("To Maria Papadopoulou", null, true, false, ["Nikos K"])).toBe("people");
+    const own = (...names: string[]) => ({ names, numbers: new Set(["4567890123"]) });
+    expect(categorize("To Maria Papadopoulou", null, true, false, own("Maria Papadopoulou"))).toBe("transfer");
+    expect(categorize("To Maria Papadopoulou", null, true, false, own("Nikos K"))).toBe("people");
+    // Any bank, Greek or Latin letters, surname first, cut off at the bank's width
+    expect(categorize("ΠΑΠΑΔΟΠΟΥΛΟΥ ΜΑΡΙΑ Γ", null, false, false, own("Maria Papadopoulou"))).toBe("transfer");
+    expect(categorize("ΙRΙS ΠΑΠΑΔΟΠΟΥΛΟΥ ΜΑΡ", null, false, false, own("Maria Papadopoulou"))).toBe("transfer");
+    expect(categorize("ΑWΒ ΜΑΡΙΑ ΓΕΩΡΓΙΟΥ", null, false, false, own("Maria Papadopoulou"))).toBe("income");
+    expect(categorize("ΕΛΕΝΗ ΚΟΝΤΟΥ", null, false, false, own("Eleni Kontou"))).toBe("transfer");
+    // or one of your own account numbers in the text, or as the other side's account
+    expect(categorize("ΑWΒ 123004567890123", null, true, false, own())).toBe("transfer");
+    expect(categorize("ΑWΒ 123004500000000", null, true, false, own())).toBe("people");
+    expect(categorize("Payment", null, true, false, own(), "GR96014012301234567890123")).toBe("transfer");
   });
   it("merchant names: Greek look-alikes read as Latin, references dropped", () => {
     expect(merchantName("WΟLΤ ΔΕΛΙΒΕΡΥ")).toBe("WΟLΤ ΔΕΛΙΒΕΡΥ");  // has Greek-only letters: left as it is

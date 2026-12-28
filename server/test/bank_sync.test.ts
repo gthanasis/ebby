@@ -10,6 +10,7 @@ import { users } from "./fixtures.js";
 import * as ingest from "../src/modules/banks/ingest.js";
 import * as rulesRepo from "../src/shared/ledger/rules.js";
 import * as transactionsRepo from "../src/shared/ledger/transactions.js";
+import { NOBODY } from "../src/shared/names.js";
 
 type Row = Record<string, any>;
 const tx = (day: string, amount: number, text: string, out = true, extra: Row = {}): Row => ({
@@ -82,11 +83,11 @@ describe("fetching from the bank", () => {
   it("a payee you named shows your name, and keeps a rule made before you named it", () => {
     const iris = tx("2026-10-27", 60, "ΙRΙS 6900000001", true);
     expect(ingest.bankPayee(false, iris)).toBe("Iris 6900000001");
-    const named = ingest.txRow("acc", false, iris, {}, null, [], { "Iris 6900000001": "Maria" });
+    const named = ingest.txRow("acc", false, iris, {}, null, NOBODY, { "Iris 6900000001": "Maria" });
     expect([named[6], named[7], named[9]]).toEqual(["ΙRΙS 6900000001", "Maria", "people"]);  // the bank's text stays as it was
-    const ruled = ingest.txRow("acc", false, iris, { "Iris 6900000001": "bills" }, null, [], { "Iris 6900000001": "Maria" });
+    const ruled = ingest.txRow("acc", false, iris, { "Iris 6900000001": "bills" }, null, NOBODY, { "Iris 6900000001": "Maria" });
     expect(ruled[9]).toBe("bills");
-    expect(ingest.txRow("acc", false, iris, { Maria: "leisure", "Iris 6900000001": "bills" }, null, [], { "Iris 6900000001": "Maria" })[9]).toBe("leisure");
+    expect(ingest.txRow("acc", false, iris, { Maria: "leisure", "Iris 6900000001": "bills" }, null, NOBODY, { "Iris 6900000001": "Maria" })[9]).toBe("leisure");
   });
 
   it("a payment is dated the day you paid, not the day the bank booked it", () => {
@@ -221,7 +222,9 @@ describe("debit cards", () => {
     // also moved €50 to your savings.
     const card = [t("c1", 66.91, "2026-10-01", "2026-10-03", "Αγορά", "5411"), t("c2", 23.1, "2026-10-02", "2026-10-04", "Αγορά", "5812"),
       t("c3", 50, "2026-10-03", "2026-10-03", "Αγορά", "6012"), t("c4", 50, "2026-10-10", "2026-10-12", "Αγορά", "5411")];
-    const account = [t("a1", 66.91, "2026-10-03", "2026-10-01", "AB VASILOPOULOS S.A."), t("a2", 23.1, "2026-10-04", "2026-10-02", "WOLT"),
+    // The bank shows your savings account's IBAN on your side of a payment; the transfer's text names its number.
+    const account = [{ ...t("a1", 66.91, "2026-10-03", "2026-10-01", "AB VASILOPOULOS S.A."), debtor_account: { iban: "GR9601401230123004567890123" } },
+      t("a2", 23.1, "2026-10-04", "2026-10-02", "WOLT"),
       t("a3", 50, "2026-10-03", "2026-10-03", "REVOLUT**7587*"), t("a4", 50, "2026-10-10", "2026-10-10", "ΑWΒ 123004567890123")];
     await db.asUser(user, () => db.connect(async (conn) => {
       await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('card', 'u1', 'Enter Visa', 1, 'Alpha Bank')");
