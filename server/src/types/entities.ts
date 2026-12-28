@@ -81,7 +81,7 @@ export interface WeeklyRead {
   budgets: Record<string, number> | null;
 }
 
-/** remembered: the lines of what the assistant remembers that the guess leaned on. */
+/** The sorting agent's guess for a payee it asked about. remembered: lines of what the assistant remembers it leaned on. */
 export interface SorterGuess { category: string; reason: string; at: string; remembered?: string[] }
 
 /** Every key meta holds, and what's stored under it (explain:<range>:<start> keys hold an Explanation). */
@@ -100,8 +100,6 @@ export interface MetaDocuments {
   /** Accounts chosen as savings; unset means the ones named like savings. */
   savings_accounts: string[];
   assistant_conversation: number;
-  /** Claude's guess per payee in the sorter, made once. */
-  sorter_guesses: Record<string, SorterGuess>;
   /** Cool-down alerts sent: pay month → category → level reached. */
   alerts_sent: Record<string, Record<string, number>>;
   /** Commitment alerts sent: pay month → commitment ids. */

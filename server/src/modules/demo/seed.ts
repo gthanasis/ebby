@@ -132,6 +132,7 @@ export async function seed(email = EMAIL): Promise<Row> {
         await ingest.saveWindow(conn, accId, accId === CARD, dates[0], dates[dates.length - 1], txs);
       }
       await ingest.dedupe(conn);
+      await ingest.markRegularPay(conn);  // as a sync does
       // A set-up person: rent, power and the phone are bills, taken out before spending.
       for (const [name, service, monthly] of [["Rent", "ΕΝΟΙΚΙΟ ΔΙΑΜΕΡΙΣΜΑΤΟΣ", 650], ["Power", "ΔΕΗ", 70], ["Phone", "Cosmote", 42]] as const) {
         await commitmentsRepo.add(conn, { name, kind: "fixed", monthly_limit: monthly, note: "", services: pyDumps([service]),

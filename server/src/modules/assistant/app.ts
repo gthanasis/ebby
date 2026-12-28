@@ -11,7 +11,7 @@ export const READS = [
   "GET /api/transactions", "GET /api/payment", "GET /api/overview", "GET /api/pace", "GET /api/year", "GET /api/kept",
   "GET /api/plan", "GET /api/fixed", "GET /api/commitments", "GET /api/commitments/services",
   "GET /api/goals", "GET /api/goals/overview", "GET /api/habits", "GET /api/habits/weekly", "GET /api/habits/rules/:hid",
-  "GET /api/sorter", "GET /api/assistant/memory",
+  "GET /api/sorter", "GET /api/assistant/memory", "GET /api/assistant/sorted",
 ];
 
 export const WRITES = [
@@ -20,7 +20,7 @@ export const WRITES = [
   "POST /api/habits/rules", "PATCH /api/habits/rules/:hid", "DELETE /api/habits/rules/:hid", "PUT /api/habits/savings-accounts",
   "POST /api/wishlist", "POST /api/wishlist/:wid/decide", "POST /api/yearly", "DELETE /api/yearly/:yid",
   "PUT /api/payment/commitment", "PUT /api/payment/one-off", "PUT /api/payment/as-pay", "PUT /api/transactions/:txId{.+}/category", "PUT /api/transactions/:txId{.+}/payee",
-  "POST /api/service/move", "POST /api/sorter/undo", "POST /api/assistant/answer",
+  "POST /api/service/move", "POST /api/sorter/undo", "POST /api/assistant/sorted/undo", "POST /api/assistant/answer",
   "PUT /api/plan", "PUT /api/plan/limit", "PUT /api/settings",
   "POST /api/assistant/memory", "PUT /api/assistant/memory/:id", "DELETE /api/assistant/memory/:id",
 ];
@@ -32,7 +32,7 @@ export const OUT_OF_REACH = [
   "POST /api/onboarding/done", "POST /api/people", "PATCH /api/people/:userId",
   "POST /api/push/subscribe", "POST /api/push/unsubscribe", "POST /api/push/test",
   "POST /api/assistant/chat", "POST /api/assistant/chat/stream", "POST /api/assistant/actions/:actionId/confirm",
-  "POST /api/assistant/actions/:actionId/cancel", "POST /api/assistant/new", "POST /api/sorter/guess",
+  "POST /api/assistant/actions/:actionId/cancel", "POST /api/assistant/new",
   "POST /api/spending/explain", "POST /api/insights/refresh", "POST /api/plan/suggest",
   "POST /api/sync", "POST /api/sync/live", "POST /api/auth/start", "POST /api/auth/complete",
   // The iPhone app's screens: the same numbers as the reads above, shaped for the phone.

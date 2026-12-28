@@ -67,6 +67,6 @@ export async function serviceTransactionIds(conn: Conn, category: string, name: 
   return (await serviceRows(conn, category, name)).map((r) => r.id);
 }
 
-export async function serviceIdsAnywhere(conn: Conn, name: string): Promise<Row[]> {
+export async function serviceIdsAnywhere(conn: Conn, name: string): Promise<(transactionsRepo.PayeeFields & { id: string })[]> {
   return (await transactionsRepo.payees(conn)).filter((r) => sn(r) === name);
 }

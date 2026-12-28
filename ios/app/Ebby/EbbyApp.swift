@@ -16,6 +16,7 @@ struct EbbyApp: App {
                         Tab("Month", systemImage: "calendar") { MonthView() }
                         Tab("Spending", systemImage: "chart.pie") { SpendingView() }
                         Tab("Kept", systemImage: "chart.bar") { KeptView() }
+                        Tab("ebby", systemImage: "sparkles") { AssistantView() }
                     }
                 }
             }

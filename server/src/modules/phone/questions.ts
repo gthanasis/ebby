@@ -9,6 +9,10 @@
  * - one_off: a big payment in this pay month or the last that looks like a one-off: about as much came out of a
  *   savings account that day or the day before, or it's far bigger than anything else in its category lately. Paid
  *   from savings, a one-off from this month's pay, or an ordinary payment: the answer is stored on the payment.
+ * - category: a payee the rules left in Other that the sorting agent couldn't settle. Its guesses are the answers;
+ *   one moves every payment to that payee, now and later. "None of these" leaves it for the sorter.
+ * - change: something the sorting agent drafted (a payment it thinks is misfiled, a fixed cost it noticed). Yes makes
+ *   the change, No drops it. These come first: ebby asks for them itself.
  *
  * Biggest first, a handful at a time. Nothing waits on an answer: until then a payment counts where the rules put it.
  */
@@ -27,6 +31,9 @@ import { resplit } from "../plan/service.js";
 import { SAVINGS_MIN, savingsAccountIds } from "../plan/savings.js";
 import { serviceName } from "../spending/services.js";
 import { CATEGORIES } from "../../shared/categories.js";
+import * as agent from "../assistant/agent.js";
+import * as chat from "../assistant/service.js";
+import { setServiceCategory } from "../banks/ingest.js";
 
 const MOST = 5;       // questions open at once
 const SMALLEST = 10;  // € a month: below this a regular payment isn't worth a question
@@ -36,7 +43,7 @@ const ONE_OFF_MIN = 500;   // € : a payment smaller than this is never a one-o
 const ONE_OFF_TIMES = 3;   // ... and it has to be this many times the biggest other in its category lately
 
 export interface OpenQuestion {
-  id: string; kind: "bill" | "same_bill" | "one_off"; name: string; amount: number; commitment: number | null; payment: string | null;
+  id: string; kind: "bill" | "same_bill" | "one_off" | "category" | "change"; name: string; amount: number; commitment: number | null; payment: string | null;
   chosen: boolean;
   title: string; detail: string; choices: { id: string; label: string; primary: boolean; hint?: string }[];
   /** For a question about one payment: whom it went to and when, shown above the amount. */
@@ -96,7 +103,17 @@ export async function openQuestions(conn: Conn): Promise<OpenQuestion[]> {
     });
   }
   out.push(...await oneOffQuestions(conn));
-  return sorted(out, (q) => [-q.amount, q.id]).slice(0, MOST);
+  out.push(...await categoryQuestions(conn));
+  return [...await drafts(conn), ...sorted(out, (q) => [-q.amount, q.id])].slice(0, MOST);
+}
+
+/** The sorting agent's drafts, oldest first. */
+async function drafts(conn: Conn): Promise<OpenQuestion[]> {
+  return (await chat.agentDrafts(conn)).map((d) => ({
+    id: `change:${d.id}`, kind: "change", name: "", amount: 0, commitment: null, payment: null, chosen: false,
+    title: d.summary, detail: d.detail ?? "Nothing changes until you say yes.",
+    choices: [{ id: "yes", label: "Yes, do it", primary: true }, { id: "no", label: "No", primary: false }],
+  }));
 }
 
 /** Big payments in this pay month or the last that look like one-offs and haven't been answered. Savings paying for
@@ -136,6 +153,21 @@ async function oneOffQuestions(conn: Conn): Promise<OpenQuestion[]> {
   return [...asked.values()];
 }
 
+/** The sorting agent's open questions: its guesses first, likeliest filled. amount: what went to the payee in the
+ * last 90 days. */
+async function categoryQuestions(conn: Conn): Promise<OpenQuestion[]> {
+  return (await agent.openAsks(conn)).map((d) => ({
+    id: `category:${d.service}`, kind: "category", name: d.service, amount: d.amount, commitment: null, payment: d.tx_id, chosen: false,
+    payee: d.service, date: d.date,
+    title: "What was this?",
+    detail: d.reason,
+    choices: [
+      ...d.guessed.map((c, i) => ({ id: c, label: label(c), primary: i === 0 })),
+      { id: "none", label: "None of these", primary: false },
+    ],
+  }));
+}
+
 const label = (category: string) => (CATEGORIES[category] ?? [category])[0];
 
 /** What each answer to a one-off question changes, said on its button, so a person picks by the effect. */
@@ -151,6 +183,18 @@ export async function answer(conn: Conn, id: string, choice: string): Promise<vo
   if (!q.choices.some((c) => c.id === choice)) fail(400, "That isn't one of the answers.");
   if (q.kind === "one_off") {
     await transactionsRepo.setOneOff(conn, q.payment!, choice as "savings" | "pay" | "no");
+    return;
+  }
+  if (q.kind === "change") {
+    const action = Number(q.id.slice("change:".length));
+    if (choice === "yes") await chat.runActionIn(conn, action);
+    else await chat.cancelActionIn(conn, action);
+    return;
+  }
+  if (q.kind === "category") {
+    if (choice === "none") return agent.noneOfThese(conn, q.name);
+    await setServiceCategory(conn, q.name, choice);
+    await agent.answered(conn, q.name, choice);
     return;
   }
   if (choice === "no") {

@@ -23,6 +23,10 @@ export async function remove(conn: Conn, id: number) {
   await conn.db.deleteFrom("assistant_memory").where("id", "=", id).execute();
 }
 
+export async function removeLearned(conn: Conn, service: string) {
+  await conn.db.deleteFrom("assistant_memory").where("source", "=", "learned").where("service", "=", service).execute();
+}
+
 export async function markUsed(conn: Conn, ids: number[]) {
   if (ids.length) await conn.db.updateTable("assistant_memory").set((eb) => ({ used: eb("used", "+", 1) })).where("id", "in", ids).execute();
 }
