@@ -329,6 +329,7 @@ export interface KeptMonth {
   fixed: number;
   kept: number;
   projected: number | null;
+  left_out: boolean;
 }
 export interface Kept {
   goal: number | null;
@@ -516,6 +517,22 @@ export interface PhoneStatement {
   projected: number | null;
   goal: number | null;
   from_savings: number;
+  left_out: boolean;
+}
+export interface PhonePay {
+  month: string;
+  start: string;
+  end: string;
+  total: number;
+  items: {
+    id: string;
+    date: string;
+    name: string;
+    account: string;
+    amount: number;
+    kind: "income" | "transfer" | "other";
+    counted: boolean;
+  }[];
 }
 export interface PhoneKept {
   goal: number | null;
@@ -529,6 +546,7 @@ export interface PhoneKept {
     partial: boolean;
     kept: number;
     projected: number | null;
+    left_out: boolean;
   }[];
 }
 export interface PhoneQuestion {
@@ -1183,4 +1201,6 @@ export interface Payment {
     amount: number;
     date: string;
   } | null;
+  counts_as_pay: boolean | null;
+  as_pay: boolean | null;
 }

@@ -7,6 +7,7 @@
    "name": "Alpha Bank Bonus Visa"
   },
   "amount": -28.24,
+  "as_pay": null,
   "booked": null,
   "category": "groceries",
   "commitment": null,
@@ -29,6 +30,7 @@
     "name": "Rent"
    }
   ],
+  "counts_as_pay": null,
   "currency": "EUR",
   "date": "2026-10-20",
   "description": "Αγορά",

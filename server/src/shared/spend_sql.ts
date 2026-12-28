@@ -12,5 +12,8 @@ export const SPEND_SQL = `duplicate_of IS NULL AND commitment_id IS NULL AND cur
 export const FREE_SQL = `${SPEND_SQL} AND (one_off IS NULL OR one_off = 'no')`;
 // What a month kept counts as spent: spending less what savings paid for, which this month's pay never covered.
 export const KEPT_SQL = `${SPEND_SQL} AND one_off IS DISTINCT FROM 'savings'`;
+/** Money in that counts as pay: income, unless said otherwise (as_pay false), and anything said to be pay (a transfer
+ * passing on pay from a bank that isn't connected). */
+export const PAY_SQL = "COALESCE(as_pay, category = 'income') AND currency = 'EUR'";
 export type OneOff = "savings" | "pay" | "no";
 export const COMMITTED_SQL = "duplicate_of IS NULL AND commitment_id IS NOT NULL AND currency = 'EUR'";

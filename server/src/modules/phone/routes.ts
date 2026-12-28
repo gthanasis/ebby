@@ -1,4 +1,5 @@
-/** The iPhone app's reads, one per screen, and its one write: answering a question. */
+/** The iPhone app's reads, one per screen, and its writes: answering a question, budgets and keep, and what counts as
+ * pay in a month. */
 
 import type { Hono } from "hono";
 import { z } from "zod";
@@ -10,7 +11,7 @@ import { thisMonth } from "../../shared/months.js";
 import { toPhoneCategories } from "./converters.js";
 import { setBudget, setKeep } from "../plan/service.js";
 import { answer, openQuestions } from "./questions.js";
-import { billsOf, categoryOf, keptOf, month, search, spendingOf, statementOf } from "./service.js";
+import { billsOf, categoryOf, keptOf, month, payOf, search, setLeftOut, setPay, spendingOf, statementOf } from "./service.js";
 
 const MONTH = /^\d{4}-\d{2}$/;
 
@@ -73,6 +74,21 @@ export function routes(app: Hono) {
   app.get("/api/phone/statement", async (c) => {
     const key = monthParam(c.req.query("month"));
     return c.json(await db.connect((conn) => statementOf(conn, key)));
+  });
+
+  app.get("/api/phone/pay", async (c) => {
+    const key = monthParam(c.req.query("month"));
+    return c.json(await db.connect((conn) => payOf(conn, key)));
+  });
+
+  app.put("/api/phone/pay", async (c) => {
+    const b = await body(c, z.object({ month: z.string().regex(MONTH), id: z.string(), counted: z.boolean() }));
+    return c.json(await db.connect((conn) => setPay(conn, monthParam(b.month), b.id, b.counted)));
+  });
+
+  app.put("/api/phone/left-out", async (c) => {
+    const b = await body(c, z.object({ month: z.string().regex(MONTH), left_out: z.boolean() }));
+    return c.json(await db.connect((conn) => setLeftOut(conn, monthParam(b.month), b.left_out)));
   });
 
   app.get("/api/phone/questions", async (c) => c.json(questionsOut(await db.connect((conn) => openQuestions(conn)))));

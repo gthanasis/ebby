@@ -7,6 +7,7 @@
    {
     "end": "2026-05-25",
     "kept": 266.28,
+    "left_out": false,
     "month": "2026-05",
     "partial": false,
     "projected": null,
@@ -15,6 +16,7 @@
    {
     "end": "2026-06-25",
     "kept": 362.63,
+    "left_out": false,
     "month": "2026-06",
     "partial": false,
     "projected": null,
@@ -23,6 +25,7 @@
    {
     "end": "2026-07-25",
     "kept": 63.49,
+    "left_out": false,
     "month": "2026-07",
     "partial": false,
     "projected": null,
@@ -31,6 +34,7 @@
    {
     "end": "2026-08-25",
     "kept": -269.63,
+    "left_out": false,
     "month": "2026-08",
     "partial": false,
     "projected": null,
@@ -39,6 +43,7 @@
    {
     "end": "2026-09-25",
     "kept": 564.23,
+    "left_out": false,
     "month": "2026-09",
     "partial": false,
     "projected": null,
@@ -47,6 +52,7 @@
    {
     "end": "2026-10-23",
     "kept": 695.51,
+    "left_out": false,
     "month": "2026-10",
     "partial": true,
     "projected": 568.32,

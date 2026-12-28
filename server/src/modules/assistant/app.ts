@@ -19,7 +19,7 @@ export const WRITES = [
   "POST /api/commitments", "PUT /api/commitments/:cid", "DELETE /api/commitments/:cid",
   "POST /api/habits/rules", "PATCH /api/habits/rules/:hid", "DELETE /api/habits/rules/:hid", "PUT /api/habits/savings-accounts",
   "POST /api/wishlist", "POST /api/wishlist/:wid/decide", "POST /api/yearly", "DELETE /api/yearly/:yid",
-  "PUT /api/payment/commitment", "PUT /api/payment/one-off", "PUT /api/transactions/:txId{.+}/category", "PUT /api/transactions/:txId{.+}/payee",
+  "PUT /api/payment/commitment", "PUT /api/payment/one-off", "PUT /api/payment/as-pay", "PUT /api/transactions/:txId{.+}/category", "PUT /api/transactions/:txId{.+}/payee",
   "POST /api/service/move", "POST /api/sorter/undo", "POST /api/assistant/answer",
   "PUT /api/plan", "PUT /api/plan/limit", "PUT /api/settings",
   "POST /api/assistant/memory", "PUT /api/assistant/memory/:id", "DELETE /api/assistant/memory/:id",
@@ -38,7 +38,7 @@ export const OUT_OF_REACH = [
   // The iPhone app's screens: the same numbers as the reads above, shaped for the phone.
   "GET /api/phone/month", "GET /api/phone/bills", "GET /api/phone/spending", "GET /api/phone/category", "GET /api/phone/kept",
   "GET /api/phone/statement", "GET /api/phone/questions", "POST /api/phone/answer", "PUT /api/phone/budget", "PUT /api/phone/keep", "GET /api/phone/search",
-  "GET /api/phone/categories",
+  "GET /api/phone/categories", "GET /api/phone/pay", "PUT /api/phone/pay", "PUT /api/phone/left-out",
 ];
 
 const reads = READS.map(routeMatcher);

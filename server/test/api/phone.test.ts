@@ -148,6 +148,38 @@ describe("the phone", () => {
     await put(before.kept.goal ?? 0);
   });
 
+  it("a transfer switched on as pay gives the month its pay, and a month left out leaves Kept's total", async () => {
+    const put = (path: string, b: object) => api.request(path, { method: "PUT", body: JSON.stringify(b), headers: { Origin: "http://localhost" } });
+    const user = await ensureUser(EMAIL);
+    // Pay sent on from a bank that isn't connected arrives as a transfer, so ebby doesn't count it.
+    await db.asUser(user, () => db.connect((conn) => conn.execute(`INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, category, raw)
+      VALUES('test-pay', 'demo-alpha-current', '2026-09-10', 1000, 'EUR', 'BOOK', 'From my other bank', 'From my other bank', 'transfer', '{}')`)));
+    const before = await api.json("/api/phone/statement?month=2026-09");
+    const pay = await api.json("/api/phone/pay?month=2026-09");
+    expect(pay.items.find((i: any) => i.id === "test-pay")).toMatchObject({ kind: "transfer", counted: false, amount: 1000 });
+    expect(pay.total).toBe(before.pay);
+
+    const after = await (await put("/api/phone/pay", { month: "2026-09", id: "test-pay", counted: true })).json();
+    expect(after.total).toBeCloseTo(before.pay + 1000, 2);
+    const st = await api.json("/api/phone/statement?month=2026-09");
+    expect([st.pay, st.kept]).toEqual([pyRoundish(before.pay + 1000), pyRoundish(before.kept + 1000)]);
+    // The payment's own sheet says so, and null hands it back to its category.
+    expect((await api.json("/api/payment?id=test-pay")).counts_as_pay).toBe(true);
+    expect((await (await put("/api/payment/as-pay", { id: "test-pay", as_pay: null })).json()).counts_as_pay).toBe(false);
+    expect((await api.json("/api/phone/statement?month=2026-09")).pay).toBe(before.pay);
+
+    // Left out: still listed, but not in the total or the average.
+    const kept = await api.json("/api/phone/kept");
+    const sept = kept.months.find((m: any) => m.month === "2026-09");
+    expect((await (await put("/api/phone/left-out", { month: "2026-09", left_out: true })).json()).left_out).toBe(true);
+    const out = await api.json("/api/phone/kept");
+    expect(out.months.find((m: any) => m.month === "2026-09").left_out).toBe(true);
+    expect([out.total, out.finished]).toEqual([pyRoundish(kept.total - sept.kept), kept.finished - 1]);
+    await put("/api/phone/left-out", { month: "2026-09", left_out: false });
+    expect((await api.json("/api/phone/kept")).total).toBe(kept.total);
+    await db.asUser(user, () => db.connect((conn) => conn.execute("DELETE FROM transactions WHERE id = 'test-pay'")));
+  });
+
   it("answers to no question, or not one of the choices, are refused", async () => {
     expect((await answer("bill:Vodafone", "yes")).status).toBe(404);  // answered already
     const open = (await questions())[0];

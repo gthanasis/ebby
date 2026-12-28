@@ -19,6 +19,7 @@ final class ContractTests: XCTestCase {
         XCTAssertFalse(try snapshot("phone_category_category_delivery", as: CategoryScreen.self).payments.isEmpty)
         XCTAssertFalse(try snapshot("phone_kept", as: KeptScreen.self).months.isEmpty)
         XCTAssertEqual(try snapshot("phone_statement_month_2026_09", as: Statement.self).month, "2026-09")
+        XCTAssertTrue(try snapshot("phone_pay_month_2026_09", as: PayScreen.self).items.contains { $0.kind == "income" && $0.counted })
         XCTAssertFalse(try snapshot("phone_questions", as: Questions.self).items.isEmpty)
         XCTAssertFalse(try snapshot("phone_search_q_wolt", as: SearchResults.self).items.isEmpty)
         XCTAssertFalse(try snapshot("phone_categories", as: [Ebby.Category].self).isEmpty)

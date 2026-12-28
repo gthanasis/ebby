@@ -20,6 +20,7 @@ private struct PaymentContent: View {
     @State private var picked: Category?
     @State private var note: String?
     @State private var oneOff: String?
+    @State private var asPay: Bool?
 
     var body: some View {
         List {
@@ -53,6 +54,13 @@ private struct PaymentContent: View {
             } footer: {
                 if let note { Text(note) }
                 else if p.commitment != nil { Text("A bill's payments are taken out first and never count as spending.") }
+            }
+            if let counts = p.countsAsPay {
+                Section {
+                    Toggle("Count as pay", isOn: Binding(get: { asPay ?? counts }, set: { on in Task { await setAsPay(on) } }))
+                } footer: {
+                    Text("Kept counts it as pay. Pay sent on from a bank ebby doesn't see comes in as a transfer: switch it on.")
+                }
             }
             if p.commitment == nil && p.amount < 0 {
                 Section {
@@ -96,6 +104,15 @@ private struct PaymentContent: View {
         do {
             _ = try await api.send("PUT", "/api/payment/one-off", body: OneOffAnswer(id: p.id, oneOff: value), as: PaymentDetail.self)
             oneOff = value
+        } catch {
+            note = error.localizedDescription
+        }
+    }
+
+    private func setAsPay(_ on: Bool) async {
+        do {
+            _ = try await api.send("PUT", "/api/payment/as-pay", body: AsPayAnswer(id: p.id, asPay: on), as: PaymentDetail.self)
+            asPay = on
         } catch {
             note = error.localizedDescription
         }
