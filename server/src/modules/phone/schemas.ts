@@ -86,6 +86,17 @@ export const PhoneStatement = z.strictObject({
   goal: z.number().nullable(),
   // One-offs savings paid for: spending, but not in this statement, since this month's pay didn't cover them.
   from_savings: z.number(),
+  left_out: z.boolean(),  // left out of Kept's total and average by hand
+});
+
+/** Everything that came in during a pay month, and whether each counts as pay. kind: income, a transfer, or anything
+ * else (a refund). total: what counts. */
+export const PhonePay = z.strictObject({
+  month: z.string(), start: z.string(), end: z.string(), total: z.number(),
+  items: z.array(z.strictObject({
+    id: z.string(), date: z.string(), name: z.string(), account: z.string(), amount: z.number(),
+    kind: z.enum(["income", "transfer", "other"]), counted: z.boolean(),
+  })),
 });
 
 /** What the pay months kept. total and average are over the finished months that had pay. */
@@ -93,6 +104,7 @@ export const PhoneKept = z.strictObject({
   goal: z.number().nullable(), total: z.number(), average: z.number().nullable(), finished: z.number(),
   months: z.array(z.strictObject({
     month: z.string(), start: z.string(), end: z.string(), partial: z.boolean(), kept: z.number(), projected: z.number().nullable(),
+    left_out: z.boolean(),
   })),
 });
 
@@ -111,7 +123,7 @@ export const PhoneSearch = z.strictObject({ q: z.string(), items: z.array(PhoneP
 
 export const schemas = {
   PhoneCategory, PhoneCategoryTotal, PhoneLeft, PhoneOneOff, PhoneMonth, PhoneBill, PhoneSuggestedBill, PhoneBills, PhoneSpending,
-  PhonePayment, PhoneCategoryMonth, PhoneStatement, PhoneKept, PhoneQuestion, PhoneQuestions, PhoneSearch,
+  PhonePayment, PhoneCategoryMonth, PhoneStatement, PhonePay, PhoneKept, PhoneQuestion, PhoneQuestions, PhoneSearch,
 };
 
 export const responses = {
@@ -121,6 +133,9 @@ export const responses = {
   "GET /api/phone/category": PhoneCategoryMonth,
   "GET /api/phone/kept": PhoneKept,
   "GET /api/phone/statement": PhoneStatement,
+  "GET /api/phone/pay": PhonePay,
+  "PUT /api/phone/pay": PhonePay,
+  "PUT /api/phone/left-out": PhoneStatement,
   "GET /api/phone/questions": PhoneQuestions,
   "POST /api/phone/answer": PhoneQuestions,
   "PUT /api/phone/budget": PhoneCategoryMonth,

@@ -2,6 +2,7 @@
  * plan says to keep. A cost paid every few months (rent paid ahead, a yearly insurance) counts at its monthly share
  * in every month, so the month it goes out doesn't read as a loss and the months between as a win. */
 
+import * as db from "../../shared/db.js";
 import type { Conn } from "../../shared/db.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
 import { dayProgress, monthBounds, shift, thisMonth } from "../../shared/months.js";
@@ -14,6 +15,7 @@ import { getPlan } from "./service.js";
 export async function kept(conn: Conn, count = 6): Promise<Kept> {
   const plan = await getPlan(conn);
   const costs = await commitmentsRepo.all(conn);
+  const leftOut = new Set((await db.getMeta(conn, "kept_left_out")) ?? []);
   const current = thisMonth();
   const months: KeptMonth[] = [];
   for (let k = count; k >= 0; k--) {
@@ -41,10 +43,10 @@ export async function kept(conn: Conn, count = 6): Promise<Kept> {
     }
     months.push({
       month, start, end, partial, income, spending, fixed: pyRound(fixed, 2), kept: pyRound(kept, 2),
-      projected: projected == null ? null : pyRound(projected, 2),
+      projected: projected == null ? null : pyRound(projected, 2), left_out: leftOut.has(month),
     });
   }
-  const done = months.filter((m) => !m.partial && m.income > 0);
+  const done = months.filter((m) => !m.partial && m.income > 0 && !m.left_out);
   const average = done.length ? pyRound(sum(done.map((m) => m.kept)) / done.length, 2) : null;
   return toKept(plan?.keep ?? null, months, average);
 }

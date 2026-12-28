@@ -3,7 +3,7 @@
  * and what a month kept uses KEPT_SQL, which leaves out what savings paid for. */
 
 import { first, type Conn, type Row } from "../db.js";
-import { COMMITTED_SQL, FREE_SQL, KEPT_SQL, SPEND_ARGS, SPEND_SQL, type OneOff } from "../spend_sql.js";
+import { COMMITTED_SQL, FREE_SQL, KEPT_SQL, PAY_SQL, SPEND_ARGS, SPEND_SQL, type OneOff } from "../spend_sql.js";
 
 // SPEND_SQL for queries that join accounts.
 let T = SPEND_SQL;
@@ -46,7 +46,7 @@ export async function spentAndIncomeByDay(conn: Conn, start: string, end: string
   return (await conn.execute<{ date: string; spent: number; income: number }>(`
     SELECT date,
       -SUM(CASE WHEN ${SPEND_SQL} THEN amount ELSE 0 END) AS spent,
-      SUM(CASE WHEN category = 'income' AND currency = 'EUR' THEN amount ELSE 0 END) AS income
+      SUM(CASE WHEN ${PAY_SQL} THEN amount ELSE 0 END) AS income
     FROM transactions WHERE date >= ? AND date < ? GROUP BY date
   `, [...SPEND_ARGS, start, end])).rows;
 }
@@ -60,7 +60,7 @@ export async function topMerchants(conn: Conn, start: string, end: string): Prom
 }
 
 export async function income(conn: Conn, start: string, end: string): Promise<number> {
-  return first((await conn.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND category = 'income' AND currency = 'EUR'",
+  return first((await conn.execute(`SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND ${PAY_SQL}`,
     [start, end])).one());
 }
 
@@ -313,17 +313,34 @@ export async function fixedRows(conn: Conn, firstDay: string, lastDay: string): 
 export async function detail(conn: Conn, id: string): Promise<(PayeeFields & {
   id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
   account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-  one_off: OneOff | null;
+  one_off: OneOff | null; as_pay: boolean | null;
 }) | undefined> {
   return (await conn.execute<PayeeFields & {
     id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
     account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-    one_off: OneOff | null;
+    one_off: OneOff | null; as_pay: boolean | null;
   }>(`SELECT t.id, t.date, t.amount, t.currency, t.category, t.status, t.merchant, t.description, t.mcc, a.is_card,
         NULLIF(t.raw::json->>'booking_date', t.date) AS booked, a.name AS account_name, a.bank, a.last4,
         t.commitment_id, c.name AS commitment, (t.commitment_pinned IS NOT NULL OR t.not_fixed) AS pinned,
-        t.one_off
+        t.one_off, t.as_pay
       FROM transactions t JOIN accounts a ON a.id = t.account LEFT JOIN commitments c ON c.id = t.commitment_id WHERE t.id = ?`, [id])).one();
+}
+
+/** Says whether money that came in counts as pay; null goes back to its category deciding (income counts). */
+export async function setAsPay(conn: Conn, id: string, asPay: boolean | null): Promise<number> {
+  return (await conn.execute("UPDATE transactions SET as_pay = ? WHERE id = ? AND amount > 0", [asPay, id])).rowCount;
+}
+
+export type MoneyIn = PayeeFields & { id: string; date: string; amount: number; category: string; account_name: string; counted: boolean };
+
+/** Everything that came in from first up to (not including) end, card copies left out, biggest first within a day. */
+export async function moneyIn(conn: Conn, start: string, end: string): Promise<MoneyIn[]> {
+  return (await conn.execute<MoneyIn>(`
+    SELECT t.id, t.date, t.amount, t.category, t.merchant, t.description, t.mcc, a.is_card, a.name AS account_name,
+      COALESCE(${PAY_SQL.replace(/\b(as_pay|category|currency)\b/g, "t.$1")}, false) AS counted
+    FROM transactions t JOIN accounts a ON a.id = t.account
+    WHERE t.date >= ? AND t.date < ? AND t.amount > 0 AND t.duplicate_of IS NULL AND t.currency = 'EUR'
+    ORDER BY t.date, t.amount DESC, t.id`, [start, end])).rows;
 }
 
 /** Links one payment to a fixed cost by hand, or with null marks it as spending whatever its payee. */

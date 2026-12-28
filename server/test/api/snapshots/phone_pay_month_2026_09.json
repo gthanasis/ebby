@@ -1,0 +1,29 @@
+{
+ "body": {
+  "end": "2026-09-25",
+  "items": [
+   {
+    "account": "Alpha Μισθοδοσία",
+    "amount": 2400,
+    "counted": true,
+    "date": "2026-08-25",
+    "id": "demo-alpha-current:demo-369",
+    "kind": "income",
+    "name": "ΕΡΓΟΔΟΤΗΣ ΑΕ"
+   },
+   {
+    "account": "Revolut EUR",
+    "amount": 150,
+    "counted": false,
+    "date": "2026-08-27",
+    "id": "demo-revolut:demo-374",
+    "kind": "transfer",
+    "name": "Top-Up"
+   }
+  ],
+  "month": "2026-09",
+  "start": "2026-08-25",
+  "total": 2400
+ },
+ "status": 200
+}

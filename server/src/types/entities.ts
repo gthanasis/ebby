@@ -107,5 +107,7 @@ export interface MetaDocuments {
   commitment_alerts: Record<string, number[]>;
   /** Questions answered No on the phone (phone/questions.ts ids), never asked again. */
   declined_questions: string[];
+  /** Pay months left out of what Kept adds up (their history is missing something), by key: "2026-03". */
+  kept_left_out: string[];
 }
 export type MetaKey = keyof MetaDocuments;
