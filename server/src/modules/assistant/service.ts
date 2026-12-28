@@ -49,8 +49,10 @@ const SPEND_IDS = sorted(SPENDING);
 
 
 type Schema = Record<string, unknown>;
+/** Drafts are strict, so a change is always well formed. Reads aren't: a request compiles only so much strict schema
+ * (Haiku refuses the whole set), and a read with a bad filter just comes back with an error to correct. */
 const tool = (name: string, description: string, props: Record<string, Schema>, required?: string[]) => ({
-  name, description, strict: true,
+  name, description, strict: name.startsWith("propose_"),
   input_schema: { type: "object", properties: props, required: required ?? Object.keys(props), additionalProperties: false },
 });
 const opt = (kind: string, description?: string): Schema => ({ type: [kind, "null"], ...(description ? { description } : {}) });
