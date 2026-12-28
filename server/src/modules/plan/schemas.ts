@@ -107,7 +107,7 @@ export const KeptMonth = z.strictObject({
   income: z.number(), spending: z.number(), fixed: z.number(), kept: z.number(), projected: z.number().nullable(),
 });
 
-/** What the pay months kept against the plan's goal (keep). average: over the finished months with income. on_track:
+/** What the pay months kept against the plan's goal (keep). average: over the finished months pay came in. on_track:
  * that average reaches the goal; null without a plan or a finished month. */
 export const Kept = z.strictObject({
   goal: z.number().nullable(), months: z.array(KeptMonth), average: z.number().nullable(), on_track: z.boolean().nullable(),

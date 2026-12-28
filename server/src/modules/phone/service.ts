@@ -15,7 +15,7 @@ import { localToday, monthBounds, shift, thisMonth } from "../../shared/months.j
 import { PyDate, pyRound, sorted, sum } from "../../shared/utils/python.js";
 import type { Commitment } from "../commitments/converters.js";
 import { commitmentsView, fixedMonth } from "../commitments/service.js";
-import { kept as keptMonths } from "../plan/kept.js";
+import { kept as keptMonths, payIn } from "../plan/kept.js";
 import { budgetsFor, getPlan } from "../plan/service.js";
 import { todayView } from "../plan/today.js";
 import * as spending from "../spending/service.js";
@@ -111,12 +111,13 @@ export async function categoryOf(conn: Conn, category: string, key: string) {
 }
 
 /** What each of the last pay months kept, oldest first, from the first month pay was seen: before it the history
- * holds only the tail of some spending, which would read as a loss. */
+ * holds spending without the pay that covered it (pay went to a bank that isn't connected), which would read as a loss. */
 export async function keptOf(conn: Conn, count: number) {
   const k = await keptMonths(conn, count);
-  const first = k.months.findIndex((m) => m.income > 0);
+  const takeHome = (await getPlan(conn))?.take_home;
+  const first = k.months.findIndex((m) => payIn(m.income, takeHome));
   k.months = first === -1 ? k.months.slice(-1) : k.months.slice(first);
-  const finished = k.months.filter((m) => !m.partial && m.income > 0);
+  const finished = k.months.filter((m) => !m.partial && payIn(m.income, takeHome));
   return {
     goal: k.goal, total: pyRound(sum(finished.map((m) => m.kept)), 2), average: k.average, finished: finished.length,
     months: k.months.map((m) => ({ month: m.month, start: m.start, end: m.end, partial: m.partial, kept: m.kept, projected: m.projected })),

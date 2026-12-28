@@ -10,6 +10,15 @@ import * as commitmentsRepo from "../commitments/repo.js";
 import { type Kept, type KeptMonth, toKept } from "./converters.js";
 import { getPlan } from "./service.js";
 
+/** Pay counts as in when the month has taken in at least this share of the plan's take-home. Below it, what came in
+ * is a refund or a friend paying back, not pay: the month still waits for its pay, and a month before ebby saw any
+ * pay (it went to a bank that isn't connected) isn't a loss. */
+const PAY_SHARE = 0.6;
+
+/** Whether a month's pay has come in. With no take-home in the plan, any income counts. */
+export const payIn = (income: number, takeHome: number | null | undefined) =>
+  takeHome ? income >= takeHome * PAY_SHARE : income > 0;
+
 /** The current pay month and the `count` before it, oldest first. */
 export async function kept(conn: Conn, count = 6): Promise<Kept> {
   const plan = await getPlan(conn);
@@ -33,18 +42,19 @@ export async function kept(conn: Conn, count = 6): Promise<Kept> {
     }
     const kept = income - spending - fixed;
     // A month still running: its free spending carried on at the pace so far, its one-offs once, the fixed costs not
-    // yet paid added, and the plan's pay if none has come in yet.
+    // yet paid added, and the plan's pay if it hasn't come in yet.
     let projected: number | null = null;
     if (partial && elapsed) {
       const free = await transactionsRepo.freeSpent(conn, start, end);
-      projected = Math.max(income, income ? 0 : plan?.take_home ?? 0) - free / elapsed * length - (spending - free) - fixedExpected;
+      const expected = income + (payIn(income, plan?.take_home) ? 0 : plan?.take_home ?? 0);
+      projected = expected - free / elapsed * length - (spending - free) - fixedExpected;
     }
     months.push({
       month, start, end, partial, income, spending, fixed: pyRound(fixed, 2), kept: pyRound(kept, 2),
       projected: projected == null ? null : pyRound(projected, 2),
     });
   }
-  const done = months.filter((m) => !m.partial && m.income > 0);
+  const done = months.filter((m) => !m.partial && payIn(m.income, plan?.take_home));
   const average = done.length ? pyRound(sum(done.map((m) => m.kept)) / done.length, 2) : null;
   return toKept(plan?.keep ?? null, months, average);
 }

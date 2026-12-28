@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { EMAIL } from "../../src/modules/demo/seed.js";
 import { ensureUser } from "../../src/modules/account/repo.js";
 import { toBill } from "../../src/modules/phone/converters.js";
+import { payIn } from "../../src/modules/plan/kept.js";
 import * as db from "../../src/shared/db.js";
 import { contractApp } from "./contract.js";
 
@@ -146,6 +147,19 @@ describe("the phone", () => {
     expect(m.left.amount).toBeCloseTo(before.left.amount - 100, 0);
     expect((await put(99999)).status).toBe(400);
     await put(before.kept.goal ?? 0);
+  });
+
+  it("Kept starts at the first month pay came in: a friend paying back €20 isn't pay, so it's no month of losses", async () => {
+    const user = await ensureUser(EMAIL);
+    const run = (sql: string, args: unknown[] = []) => db.asUser(user, () => db.connect((conn) => conn.execute(sql, args)));
+    await run(`INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, category, raw)
+      VALUES('test-payback', 'demo-alpha-current', '2026-03-10', 20, 'EUR', 'BOOK', 'Friend', 'Friend', 'income', '{}')`);
+    const k = await api.json("/api/phone/kept?months=11");
+    expect(k.months[0].month).toBe("2026-05");
+    expect(k.finished).toBe(5);
+    await run("DELETE FROM transactions WHERE id = 'test-payback'");
+    // Under 60% of the plan's take-home, the month is still waiting for its pay.
+    expect([payIn(30, 2400), payIn(2400, 2400), payIn(1200, 2400), payIn(30, null), payIn(0, null)]).toEqual([false, true, false, true, false]);
   });
 
   it("answers to no question, or not one of the choices, are refused", async () => {
