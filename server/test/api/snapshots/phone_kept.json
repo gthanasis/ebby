@@ -1,16 +1,16 @@
 {
  "body": {
-  "average": 194.45,
+  "average": 197.4,
   "finished": 5,
   "goal": 0,
   "months": [
    {
     "end": "2026-05-25",
-    "kept": 251.51,
+    "kept": 266.28,
     "month": "2026-05",
     "partial": false,
     "projected": null,
-    "start": "2026-04-24"
+    "start": "2026-04-25"
    },
    {
     "end": "2026-06-25",
@@ -21,8 +21,8 @@
     "start": "2026-05-25"
    },
    {
-    "end": "2026-07-24",
-    "kept": 277.98,
+    "end": "2026-07-25",
+    "kept": 63.49,
     "month": "2026-07",
     "partial": false,
     "projected": null,
@@ -30,11 +30,11 @@
    },
    {
     "end": "2026-08-25",
-    "kept": -484.12,
+    "kept": -269.63,
     "month": "2026-08",
     "partial": false,
     "projected": null,
-    "start": "2026-07-24"
+    "start": "2026-07-25"
    },
    {
     "end": "2026-09-25",
@@ -53,7 +53,7 @@
     "start": "2026-09-25"
    }
   ],
-  "total": 972.23
+  "total": 987.0
  },
  "status": 200
 }

@@ -10,7 +10,7 @@
      "symbol": "takeoutbag.and.cup.and.straw"
     },
     "count": 15,
-    "usual": 257.11
+    "usual": 241.42
    },
    {
     "amount": 177.82,
@@ -30,7 +30,7 @@
      "symbol": "cart"
     },
     "count": 8,
-    "usual": 313.89
+    "usual": 364.07
    },
    {
     "amount": 57.61,
@@ -80,7 +80,7 @@
      "symbol": "car"
     },
     "count": 6,
-    "usual": 62.91
+    "usual": 78.6
    },
    {
     "amount": 25,
@@ -121,7 +121,7 @@
   "prev_month": "2026-09",
   "start": "2026-09-25",
   "total": 951.49,
-  "usual": 1104.16
+  "usual": 1198.88
  },
  "status": 200
 }

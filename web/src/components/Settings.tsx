@@ -79,7 +79,7 @@ export function SettingsScreen({ byId, version, section, commitment, status, me,
       <div className="group-label">Budget</div>
       <Card className="list">
         <Row icon="mdi:cash-multiple" title="Monthly income" value={p ? `${euroRound(p.take_home)}${s.extra_pay ? " · 14 salaries" : ""}` : "Not set"} section="income" />
-        <Row icon="mdi:calendar-month-outline" title="Payday" value={`${paydayLabel(s.payday ?? 1)}${s.month_start === "pay" ? ", or when pay lands" : ""}`} section="payday" />
+        <Row icon="mdi:calendar-month-outline" title="Payday" value={`${paydayLabel(s.payday ?? 1)}${startsOnPay(s) ? ", or when pay lands" : ""}`} section="payday" />
         <Row icon="mdi:repeat" title="Fixed costs" value={`${euroRound(view.committed)} a month`} section="fixed" />
         <Row icon="mdi:chart-pie" title="Category budgets" value={p ? (p.split === "auto" ? "Automatic" : "Custom") : "Not set"} section="budgets" />
       </Card>
@@ -249,11 +249,15 @@ function PaydayScreen({ view, onChanged }: { view: PlanView; onChanged: () => vo
   );
 }
 
+/** Months start when pay arrives unless someone chose the payday, or has no payday (calendar months): the server's
+ * startsOnPay (shared/months.ts) reads the setting the same way. */
+const startsOnPay = (s: PlanView["settings"]) => (s.month_start ? s.month_start === "pay" : String(s.payday ?? 1) !== "1");
+
 /** Whether a month starts on the payday whatever happens, or waits for the pay to land. */
 function MonthStart({ view, onChanged }: { view: PlanView; onChanged: () => void }) {
   const s = view.settings;
   const day = s.payday ?? 1;
-  const onPay = s.month_start === "pay";
+  const onPay = startsOnPay(s);
   const wait = s.pay_wait_days ?? 5;
   const { busy, error, run } = useAction();
   const set = (change: Parameters<typeof saveSettings>[0]) => run(() => saveSettings(change).then(onChanged));

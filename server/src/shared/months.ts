@@ -102,12 +102,19 @@ export function payStarts(payday: Payday, deposits: { date: string; amount: numb
   return new PayCalendar(payday, starts, waiting, recent ? { date: recent.date, amount: recent.amount, payer: recent.payer } : null);
 }
 
-/** The calendar a person's settings give: their payday, and with month_start "pay", the days pay really came. */
+/** Whether months start when pay arrives. That's the default with a payday: pay that comes a few days early (a holiday,
+ * a bonus) is the next month's pay, and counting it in the month before shows one month with two pays and the next
+ * with none. Only someone who chose months on the payday whatever happens, or who has no payday (calendar months),
+ * gets fixed months. web/src/components/Settings.tsx reads the setting the same way. */
+export const startsOnPay = (s: { payday?: Payday | string | number; month_start?: "payday" | "pay" }) =>
+  s.month_start ? s.month_start === "pay" : String(s.payday ?? 1) !== "1";
+
+/** The calendar a person's settings give: their payday, and when months start on pay, the days pay really came. */
 async function readCalendar(): Promise<PayCalendar> {
   return db.connect(async (conn) => {
     const s = await readSettings(conn);
     const day: Payday = s.payday === "last" ? "last" : Number(s.payday);
-    if (s.month_start !== "pay") return new PayCalendar(day);
+    if (!startsOnPay(s)) return new PayCalendar(day);
     const today = clock.today();
     const deposits = (await transactionsRepo.payDepositsFrom(conn, PAYDAY_MIN, today.addDays(-430).isoformat()))
       .map((d) => ({ date: d.date, amount: d.amount, payer: d.merchant || d.description }));
