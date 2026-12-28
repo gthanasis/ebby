@@ -44,9 +44,9 @@ struct StatementView: View {
                 } footer: {
                     Text(footer(s))
                 }
-                if !s.partial {
+                if !s.partial, s.leftOut != nil {
                     Section {
-                        Toggle("Leave this month out", isOn: Binding(get: { s.leftOut }, set: { out in Task { await leaveOut(out) } }))
+                        Toggle("Leave this month out", isOn: Binding(get: { s.leftOut == true }, set: { out in Task { await leaveOut(out) } }))
                     } footer: {
                         Text(note ?? "For a month ebby can't get right: it stays here, but isn't in Kept's total or average.")
                     }

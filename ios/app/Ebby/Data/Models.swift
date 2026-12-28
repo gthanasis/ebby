@@ -113,8 +113,8 @@ struct KeptScreen: Codable, Hashable {
         let partial: Bool
         let kept: Double
         let projected: Double?
-        /// Left out of the total and average by hand.
-        let leftOut: Bool
+        /// Left out of the total and average by hand. Nil from a server older than the switch.
+        let leftOut: Bool?
         var id: String { month }
     }
     let goal: Double?
@@ -131,8 +131,8 @@ struct Statement: Codable, Hashable {
     let projected, goal: Double?
     /// One-offs savings paid for: spending, but in no line here.
     let fromSavings: Double
-    /// Left out of Kept's total and average by hand.
-    let leftOut: Bool
+    /// Left out of Kept's total and average by hand. Nil from a server older than the switch.
+    let leftOut: Bool?
 }
 
 /// Everything that came in during a pay month, and whether each counts as pay: GET /api/phone/pay.
