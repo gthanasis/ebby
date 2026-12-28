@@ -87,4 +87,26 @@ describe("categories", () => {
     }));
     expect(cats).toEqual({ "acc-R:0": "insurance", "acc-R:1": "health" });
   });
+
+  it("moving card payments that have no name saves one rule for their type of shop, which new ones follow", async () => {
+    const me = await ensureUser("move-card@example.com");
+    const card = (id: string, mcc: string) => [id, mcc, pyDumps({ remittance_information: ["Αγορά"], merchant_category_code: mcc,
+      credit_debit_indicator: "DBIT", transaction_amount: { amount: "9", currency: "EUR" } })];
+    const result = await db.asUser(me, () => db.connect(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('visa', 'uid-V', 'Visa', 1, 'Alpha Bank')");
+      const add = (id: string, mcc: string) => conn.execute(`INSERT INTO transactions(id, account, date, amount, currency, status, description,
+        merchant, mcc, category, raw) VALUES(?, 'visa', '2026-10-01', -9, 'EUR', 'BOOK', 'Αγορά', '', ?, 'shopping', ?)`, card(id, mcc));
+      for (const id of ["visa:1", "visa:2", "visa:3"]) await add(id, "5995");
+      await add("visa:4", "5411");
+      expect(await ingest.moveService(conn, ["visa:1", "visa:2", "visa:3"], "gifts")).toBe(3);
+      await add("visa:5", "5995");  // a later purchase at the same type of shop
+      await ingest.recategorize(conn);
+      return {
+        rules: (await conn.execute("SELECT merchant, category FROM rules")).rows,
+        cats: Object.fromEntries((await conn.execute("SELECT id, category FROM transactions ORDER BY id")).rows.map((r) => [r.id, r.category])),
+      };
+    }));
+    expect(result.rules).toEqual([{ merchant: "card:5995", category: "gifts" }]);
+    expect(result.cats).toEqual({ "visa:1": "gifts", "visa:2": "gifts", "visa:3": "gifts", "visa:4": "groceries", "visa:5": "gifts" });
+  });
 });

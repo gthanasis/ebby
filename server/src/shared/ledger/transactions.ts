@@ -122,9 +122,11 @@ export async function countByMerchant(conn: Conn, merchant: string): Promise<num
     WHERE merchant = ? AND duplicate_of IS NULL AND status != 'OFFSET'`, [merchant])).one()!.n);
 }
 
-export async function merchantsOf(conn: Conn, ids: string[]): Promise<{ id: string; merchant: string }[]> {
+export async function merchantsOf(conn: Conn, ids: string[]): Promise<{ id: string; merchant: string; mcc: string | null; is_card: number }[]> {
   if (!ids.length) return [];
-  return (await conn.execute<{ id: string; merchant: string }>(`SELECT id, merchant FROM transactions WHERE id IN (${ids.map(() => "?").join(",")})`, ids)).rows;
+  return (await conn.execute<{ id: string; merchant: string; mcc: string | null; is_card: number }>(`
+    SELECT t.id, t.merchant, t.mcc, a.is_card FROM transactions t JOIN accounts a ON a.id = t.account
+    WHERE t.id IN (${ids.map(() => "?").join(",")})`, ids)).rows;
 }
 
 /** Other payments to a payee still in a different category and without a rule of their own. */

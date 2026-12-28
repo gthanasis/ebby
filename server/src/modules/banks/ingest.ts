@@ -65,9 +65,11 @@ export function txRow(account: string, isCard: boolean, tx: Row, rules: Record<s
   // Account rows of debit-card purchases carry no code; dedupe() copies the card row's onto them.
   const mcc = tx.merchant_category_code || mccHint;
   const txId = `${account}:${txKey(tx)}`;
-  // Rules are keyed by merchant, or by "tx:<id>" for a single row (card rows have no merchant). A rule made before the
-  // payee was named is keyed by the bank's payee, so it still holds.
+  // Rules are keyed by merchant, by "card:<code>" for card rows with no merchant (all you know of them is the type of
+  // shop), or by "tx:<id>" for a single row. A rule made before the payee was named is keyed by the bank's payee, so it
+  // still holds.
   const category = rules[`tx:${txId}`] || (merchant && rules[merchant]) || (payee && rules[payee])
+    || (!merchant && isCard && rules[`card:${mcc ?? ""}`])
     || categorize(description, mcc, outgoing, isCard, own, party(tx));
   return [txId, account, paidOn(tx), outgoing ? -value : value,
     amount.currency || "EUR", tx.status || "BOOK", description, merchant, mcc ?? null, category, pyDumps(tx, { ensureAscii: false })];
@@ -175,12 +177,25 @@ export async function dedupe(conn: Conn): Promise<number> {
   return made;
 }
 
+/** The rule a payment follows when its whole service moves: its payee's, or for a card row with no payee, its type of
+ * shop's. Only a payment with neither gets a rule of its own. */
+export function serviceRuleKey(r: { id: string; merchant: string | null; mcc: string | null; is_card: number | boolean }): string {
+  if (r.merchant) return r.merchant;
+  return r.is_card ? `card:${r.mcc ?? ""}` : `tx:${r.id}`;
+}
+
+/** These payments go to category, now and in future, with every other payment to the same payees. */
+export async function moveService(conn: Conn, ids: string[], category: string): Promise<number> {
+  const rows = await transactionsRepo.merchantsOf(conn, ids);
+  for (const key of new Set(rows.map(serviceRuleKey))) await rulesRepo.set(conn, key, category);
+  await recategorize(conn);
+  return rows.length;
+}
+
 /** All payments to a service go to category, now and in future (rules keyed by merchant). */
 export async function setServiceCategory(conn: Conn, name: string, category: string): Promise<number> {
   const rows = await serviceIdsAnywhere(conn, name);
-  for (const r of rows) {
-    await rulesRepo.set(conn, r.merchant || `tx:${r.id}`, category);
-  }
+  for (const key of new Set(rows.map(serviceRuleKey))) await rulesRepo.set(conn, key, category);
   await recategorize(conn);
   return rows.length;
 }
@@ -207,7 +222,10 @@ export async function namePayee(conn: Conn, txId: string, name: string): Promise
 /** Undo setServiceCategory: drop the service's rules so its payments go back to being worked out. */
 export async function clearServiceCategory(conn: Conn, name: string): Promise<number> {
   const rows = await serviceIdsAnywhere(conn, name);
-  for (const r of rows) await rulesRepo.remove(conn, r.merchant || `tx:${r.id}`);
+  for (const r of rows) {
+    await rulesRepo.remove(conn, serviceRuleKey(r));
+    await rulesRepo.remove(conn, `tx:${r.id}`);  // made by moves before services had rules of their own
+  }
   await recategorize(conn);
   return rows.length;
 }
