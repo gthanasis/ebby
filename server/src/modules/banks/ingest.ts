@@ -137,7 +137,7 @@ export async function dedupe(conn: Conn): Promise<number> {
     for (const r of unpaired) {
       // A wallet top-up's account copy is sorted as moving your own money, so only a top-up may pair with one.
       const topUp = TOP_UP_MCC.has(String(r.mcc ?? "").padStart(4, "0"));
-      const matches = await transactionsRepo.accountCopies(conn, card.bank, r.amount, r.date, topUp);
+      const matches = await transactionsRepo.accountCopies(conn, card.bank, r.amount, r.date, topUp ? "topUp" : "purchase");
       const m = matches.find((x) => !taken.has(x.id));
       if (m) { taken.add(m.id); pairs.push([r, m.id, topUp]); }
     }
@@ -147,6 +147,15 @@ export async function dedupe(conn: Conn): Promise<number> {
       made += await transactionsRepo.markDuplicate(conn, r.id, accountRow);
       // The code sorts a purchase's account copy; a top-up's copy is already an own transfer and stays one.
       if (r.mcc && !topUp) await transactionsRepo.fillMcc(conn, accountRow, r.mcc);
+    }
+    // A debit card's refund comes back twice too. Its account copy takes the card's code, which sorts it where the
+    // purchase went (money back on groceries, not income).
+    for (const r of (await transactionsRepo.cardRefunds(conn, card.id)).filter((x) => !x.duplicate_of)) {
+      const m = (await transactionsRepo.accountCopies(conn, card.bank, r.amount, r.date, "refund")).find((x) => !taken.has(x.id));
+      if (!m) continue;
+      taken.add(m.id);
+      made += await transactionsRepo.markDuplicate(conn, r.id, m.id);
+      if (r.mcc) await transactionsRepo.fillMcc(conn, m.id, r.mcc);
     }
   }
   // The account books a purchase days after you made it; the card row has the day you paid.

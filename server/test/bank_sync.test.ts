@@ -241,6 +241,29 @@ describe("debit cards", () => {
     }));
   });
 
+  it("a refund counts once, back in its purchase's category, not as income", async () => {
+    const t = (entry: string, amount: number, day: string, text: string, out: boolean, mcc: string | null = null) => ({
+      entry_reference: entry, merchant_category_code: mcc, credit_debit_indicator: out ? "DBIT" : "CRDT", status: "BOOK",
+      transaction_amount: { currency: "EUR", amount: String(amount) }, booking_date: day, value_date: day, remittance_information: [text],
+    });
+    const user = await ensureUser("dedupe-refund@example.com");
+    const card = [t("c1", 66.91, "2026-10-01", "Αγορά", true, "5411"), t("c2", 7.94, "2026-10-02", "Αγορά", true, "5734"),
+      t("c3", 7.94, "2026-10-14", "Επιστροφή", false, "5734")];
+    const account = [t("a1", 66.91, "2026-10-01", "AB VASILOPOULOS S.A.", true), t("a2", 7.94, "2026-10-02", "MYSOFTWARE LTD", true),
+      t("a3", 7.94, "2026-10-14", "MYSOFTWARE LTD", false)];
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('card', 'u1', 'Enter Visa', 1, 'Alpha Bank')");
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('current', 'u2', 'Savings', 0, 'Alpha Bank')");
+      await ingest.saveWindow(conn, "card", true, "2026-10-01", "2026-10-31", card);
+      await ingest.saveWindow(conn, "current", false, "2026-10-01", "2026-10-31", account);
+      expect((await conn.execute("SELECT category FROM transactions WHERE id LIKE '%a3'")).one()!.category).toBe("income");
+      expect(await ingest.dedupe(conn)).toBe(3);
+      const counted = (await conn.execute(`SELECT amount, category FROM transactions WHERE duplicate_of IS NULL ORDER BY amount`)).rows;
+      expect(counted).toEqual([{ amount: -66.91, category: "groceries" }, { amount: -7.94, category: "subscriptions" },
+        { amount: 7.94, category: "subscriptions" }]);
+    }));
+  });
+
   it("purchases that arrive after the card's history was paired are paired too", async () => {
     const t = (entry: string, amount: number, booked: string, value: string, text: string, mcc: string | null = null) => ({
       entry_reference: entry, merchant_category_code: mcc, credit_debit_indicator: "DBIT", status: "BOOK",

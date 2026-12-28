@@ -178,11 +178,13 @@ export function categorize(description: string, mcc: string | null | undefined, 
     if (words.some((w) => w.test(k))) return category;
   }
   if (k.startsWith(key("IRIS"))) return outgoing ? "people" : "income";
-  if (!outgoing && !isCard) return "income";
+  // Only card payments carry a category code, so money into an account with one is a card refund: it goes back where
+  // the purchase went.
+  const code = parseCode(mcc);
+  if (!outgoing && !isCard && code <= 0) return "income";
   for (const [words, category] of MERCHANT_RULES) {
     if (words.some((w) => w.test(k))) return category;
   }
-  const code = parseCode(mcc);
   const byCode = code > 0 ? mccCategory(code) : null;
   return byCode || "other";
 }

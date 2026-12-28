@@ -583,9 +583,17 @@ export async function clearOrphanDuplicates(conn: Conn) {
                       AND duplicate_of NOT IN (SELECT id FROM transactions)`);
 }
 
-export async function cardPurchases(conn: Conn, account: string): Promise<{ id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null }[]> {
-  return (await conn.execute<{ id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null }>(
+type CardRow = { id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null };
+
+export async function cardPurchases(conn: Conn, account: string): Promise<CardRow[]> {
+  return (await conn.execute<CardRow>(
     "SELECT id, date, amount, mcc, duplicate_of FROM transactions WHERE account = ? AND amount < 0 ORDER BY date, id", [account])).rows;
+}
+
+/** Money back on a card: refunds, and on a credit card its repayments, which have no account copy to pair with. */
+export async function cardRefunds(conn: Conn, account: string): Promise<CardRow[]> {
+  return (await conn.execute<CardRow>(
+    "SELECT id, date, amount, mcc, duplicate_of FROM transactions WHERE account = ? AND amount > 0 ORDER BY date, id", [account])).rows;
 }
 
 /** Account rows already paired with a card row. */
@@ -594,13 +602,16 @@ export async function paired(conn: Conn): Promise<Set<string>> {
 }
 
 /** Account rows at the same bank for the same amount, from a day before to six days after, nearest first.
- * ownTransfers: a card top-up of a wallet (Revolut, PayPal) whose account copy reads as moving your own money, so a
- * copy sorted as an own transfer counts too; a purchase never pairs with one, so a same-day transfer can't hide it. */
-export async function accountCopies(conn: Conn, bank: string, amount: number, date: string, ownTransfers = false): Promise<{ id: string }[]> {
+ * topUp: a card top-up of a wallet (Revolut, PayPal) whose account copy reads as moving your own money, so a copy
+ * sorted as an own transfer counts too; a purchase never pairs with one, so a same-day transfer can't hide it.
+ * refund: money back, whose account copy reads as money in until it's paired. */
+export async function accountCopies(conn: Conn, bank: string, amount: number, date: string,
+                                    kind: "purchase" | "topUp" | "refund" = "purchase"): Promise<{ id: string }[]> {
+  const excluded = ["investments", "card_payment", ...(kind === "topUp" ? [] : ["transfer"]), ...(kind === "refund" ? [] : ["income"])];
   return (await conn.execute<{ id: string }>(`
     SELECT t.id FROM transactions t JOIN accounts a ON a.id = t.account
     WHERE a.is_card = 0 AND a.bank = ? AND t.amount = ?
-      AND t.category NOT IN (${ownTransfers ? "" : "'transfer', "}'investments', 'card_payment', 'income')
+      AND t.category NOT IN (${excluded.map((c) => `'${c}'`).join(", ")})
       AND t.date::date - ?::date BETWEEN -1 AND 6
     ORDER BY abs(t.date::date - ?::date), t.id
   `, [bank, amount, date, date])).rows;
