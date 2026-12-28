@@ -53,7 +53,8 @@ const GREEK_ONLY = new Set("ΓΔΘΛΞΠΣΦΨΩ");
 const translate = (s: string) => [...s].map((c) => LOOKALIKE[c] ?? c).join("");
 /** Python's " ".join(s.split()). */
 export const squash = (s: string) => s.split(/\s+/u).filter(Boolean).join(" ");
-const key = (text: string) => translate(squash(text.toUpperCase()));
+// Accents dropped: banks write the same words with and without them ("Πληρωμή Κάρτας", "ΠΛΗΡΩΜΗ ΚΑΡΤΑΣ").
+const key = (text: string) => translate(squash(text.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase()));
 
 /** A keyword matches where a word starts; one written with a trailing space ("AB ") only as a whole word, so a short
  * shop name doesn't match inside another word ("AB" in ΠΑΡΑΒΟΛΟ). Letters, digits and "_" are word characters, so

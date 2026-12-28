@@ -48,6 +48,10 @@ describe("categories", () => {
     expect(out("PAYPAL *GITHUB INC")).toBe("subscriptions");    // a word may start after punctuation
     expect(out("FARMAKEIO PAPADOPOULOU")).toBe("health");
   });
+  it("accents don't matter", () => {
+    expect(categorize("Πληρωμή Κάρτας", "6011", false, true)).toBe("card_payment");
+    expect(out("Ανάληψη μετρητών")).toBe("cash");
+  });
   it("transfers to yourself use your own names", () => {
     expect(categorize("To Maria Papadopoulou", null, true, false, ["Maria Papadopoulou"])).toBe("transfer");
     expect(categorize("To Maria Papadopoulou", null, true, false, ["Nikos K"])).toBe("people");
