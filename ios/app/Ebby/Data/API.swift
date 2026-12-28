@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 /// What went wrong talking to the server, in words a person can read.
 enum APIError: LocalizedError, Equatable {
@@ -21,22 +22,18 @@ enum APIError: LocalizedError, Equatable {
 @MainActor
 @Observable
 final class API {
-    private static let serverKey = "server"
-    #if DEBUG
-    nonisolated static let defaultServer = "http://localhost:8010"
-    #else
-    nonisolated static let defaultServer = ""
-    #endif
+    nonisolated static let defaultServer = Shared.defaultServer
 
     /// Goes up after every write: screens reload with `.task(id: api.version)`.
     private(set) var version = 0
 
     var server: String {
         didSet {
-            UserDefaults.standard.set(server.trimmingCharacters(in: .whitespaces), forKey: Self.serverKey)
+            Shared.server = server.trimmingCharacters(in: .whitespaces)
             token = Keychain.token(for: base)
             needsSignIn = false
             version += 1
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -46,12 +43,14 @@ final class API {
     private(set) var needsSignIn = false
 
     init() {
-        server = UserDefaults.standard.string(forKey: Self.serverKey) ?? Self.defaultServer
+        server = Shared.server
+        Shared.server = server
+        Keychain.share(for: Shared.base(server))
         token = Keychain.token(for: base)
     }
 
     /// The server's address with no trailing slash.
-    var base: String { server.trimmingCharacters(in: CharacterSet(charactersIn: "/ ")) }
+    var base: String { Shared.base(server) }
 
     /// Where the sign-in sheet starts: the server's own Google sign-in, ending back in the app.
     var signInURL: URL? { URL(string: base + "/auth/google?app=ios") }
@@ -62,6 +61,7 @@ final class API {
         self.token = token
         needsSignIn = false
         version += 1
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Ends this phone's session on the server, then forgets it here.
@@ -70,6 +70,7 @@ final class API {
         Keychain.set(nil, for: base)
         token = nil
         needsSignIn = true
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     @ObservationIgnored private let session: URLSession = {

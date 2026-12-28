@@ -6,7 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E10000000000000000000075 /* EbbyWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E10000000000000000000070 /* EbbyWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		E10000000000000000000071 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E1000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10000000000000000000076;
+			remoteInfo = EbbyWidgetExtension;
+		};
 		E10000000000000000000069 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E1000000000000000000000A /* Project object */;
@@ -16,10 +27,28 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		E1000000000000000000007C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E10000000000000000000075 /* EbbyWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		E10000000000000000000001 /* Ebby.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ebby.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E10000000000000000000024 /* Ebby-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Ebby-Info.plist"; sourceTree = "<group>"; };
 		E10000000000000000000060 /* EbbyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EbbyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10000000000000000000070 /* EbbyWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EbbyWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E10000000000000000000072 /* EbbyWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "EbbyWidget-Info.plist"; sourceTree = "<group>"; };
+		E10000000000000000000073 /* Ebby.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Ebby.entitlements; sourceTree = "<group>"; };
+		E10000000000000000000074 /* EbbyWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EbbyWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +60,16 @@
 		E10000000000000000000061 /* EbbyTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = EbbyTests;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000077 /* EbbyWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EbbyWidget;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000078 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +89,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E10000000000000000000079 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,7 +103,12 @@
 			isa = PBXGroup;
 			children = (
 				E10000000000000000000024 /* Ebby-Info.plist */,
+				E10000000000000000000073 /* Ebby.entitlements */,
+				E10000000000000000000072 /* EbbyWidget-Info.plist */,
+				E10000000000000000000074 /* EbbyWidget.entitlements */,
 				E10000000000000000000002 /* Ebby */,
+				E10000000000000000000078 /* Shared */,
+				E10000000000000000000077 /* EbbyWidget */,
 				E10000000000000000000061 /* EbbyTests */,
 				E10000000000000000000009 /* Products */,
 			);
@@ -68,6 +119,7 @@
 			children = (
 				E10000000000000000000001 /* Ebby.app */,
 				E10000000000000000000060 /* EbbyTests.xctest */,
+				E10000000000000000000070 /* EbbyWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,13 +134,16 @@
 				E10000000000000000000004 /* Sources */,
 				E10000000000000000000003 /* Frameworks */,
 				E10000000000000000000005 /* Resources */,
+				E1000000000000000000007C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E10000000000000000000080 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				E10000000000000000000002 /* Ebby */,
+				E10000000000000000000078 /* Shared */,
 			);
 			name = Ebby;
 			productName = Ebby;
@@ -116,6 +171,27 @@
 			productReference = E10000000000000000000060 /* EbbyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		E10000000000000000000076 /* EbbyWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1000000000000000000007D /* Build configuration list for PBXNativeTarget "EbbyWidgetExtension" */;
+			buildPhases = (
+				E1000000000000000000007A /* Sources */,
+				E10000000000000000000079 /* Frameworks */,
+				E1000000000000000000007B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E10000000000000000000077 /* EbbyWidget */,
+				E10000000000000000000078 /* Shared */,
+			);
+			name = EbbyWidgetExtension;
+			productName = EbbyWidgetExtension;
+			productReference = E10000000000000000000070 /* EbbyWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -132,6 +208,9 @@
 					E10000000000000000000062 = {
 						CreatedOnToolsVersion = 26.0;
 						TestTargetID = E10000000000000000000006;
+					};
+					E10000000000000000000076 = {
+						CreatedOnToolsVersion = 26.0;
 					};
 				};
 			};
@@ -151,6 +230,7 @@
 			targets = (
 				E10000000000000000000006 /* Ebby */,
 				E10000000000000000000062 /* EbbyTests */,
+				E10000000000000000000076 /* EbbyWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -164,6 +244,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E10000000000000000000065 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1000000000000000000007B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -187,6 +274,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1000000000000000000007A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -194,6 +288,11 @@
 			isa = PBXTargetDependency;
 			target = E10000000000000000000006 /* Ebby */;
 			targetProxy = E10000000000000000000069 /* PBXContainerItemProxy */;
+		};
+		E10000000000000000000080 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E10000000000000000000076 /* EbbyWidgetExtension */;
+			targetProxy = E10000000000000000000071 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -243,6 +342,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Ebby.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B7T9M3PUVW;
@@ -271,6 +371,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Ebby.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B7T9M3PUVW;
@@ -330,6 +431,58 @@
 			};
 			name = Release;
 		};
+		E1000000000000000000007E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EbbyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B7T9M3PUVW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EbbyWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ebby;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanasis.ebby.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E1000000000000000000007F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EbbyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B7T9M3PUVW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EbbyWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = ebby;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.thanasis.ebby.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -356,6 +509,15 @@
 			buildConfigurations = (
 				E10000000000000000000068 /* Debug */,
 				E1000000000000000000006B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E1000000000000000000007D /* Build configuration list for PBXNativeTarget "EbbyWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1000000000000000000007E /* Debug */,
+				E1000000000000000000007F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
