@@ -72,18 +72,19 @@ export function paidOn(tx: Row): string | null {
   return valued < booked ? valued : booked;
 }
 
-/** Stores one fetched date window. Pending rows in it are replaced: they get new ids once booked. */
+/** Stores one fetched date window. Pending rows in it are replaced: they get new ids once booked. A bank can also
+ * change a booked row's text (Alpha books an instant transfer as "ΕΞΟΔΑ ΙΝSΤΑΝΤ…" and later as "ΕΝΤΟΛΗ ΙΝSΤΑΝΤ…"),
+ * so when one does, everything is sorted again from the new text. */
 export async function saveWindow(conn: Conn, account: string, isCard: boolean, start: string, end: string, transactions: Row[]): Promise<number> {
   const rules = await rulesRepo.all(conn);
   const owners = await ownerNames(conn);
   const names = await payeeNamesRepo.all(conn);
   await transactionsRepo.deletePending(conn, account, start, end);
+  const rows = transactions.map((tx) => txRow(account, isCard, tx, rules, null, owners, names)).filter((r) => r[2] != null);
+  const before = await transactionsRepo.descriptionsOf(conn, rows.map((r) => r[0]));
   let changed = 0;
-  for (const tx of transactions) {
-    const row = txRow(account, isCard, tx, rules, null, owners, names);
-    if (row[2] == null) continue;
-    changed += await transactionsRepo.upsertBankRow(conn, row);
-  }
+  for (const row of rows) changed += await transactionsRepo.upsertBankRow(conn, row);
+  if (rows.some((r) => before.has(r[0]) && before.get(r[0]) !== r[6])) await recategorize(conn);
   return changed;
 }
 
@@ -111,7 +112,7 @@ export async function recategorize(conn: Conn) {
   const names = await payeeNamesRepo.all(conn);
   for (const r of await transactionsRepo.allRaw(conn)) {
     const row = txRow(r.account, cards[r.account] ?? false, JSON.parse(r.raw), rules, r.mcc, owners, names);
-    await transactionsRepo.setMerchantAndCategory(conn, r.id, row[7], row[9]);
+    await transactionsRepo.setSorted(conn, r.id, row[6], row[7], row[9]);
   }
   await assignCommitments(conn);
 }

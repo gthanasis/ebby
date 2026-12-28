@@ -545,7 +545,7 @@ export async function upsertBankRow(conn: Conn, row: unknown[]): Promise<number>
   return (await conn.execute(`
     INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, mcc, category, raw)
     VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id, id) DO UPDATE SET amount = excluded.amount, status = excluded.status,
+    ON CONFLICT(user_id, id) DO UPDATE SET amount = excluded.amount, status = excluded.status, description = excluded.description,
       date = CASE WHEN EXISTS (SELECT 1 FROM transactions c WHERE c.duplicate_of = transactions.id
                                AND c.user_id = transactions.user_id) THEN transactions.date ELSE excluded.date END,
       raw = excluded.raw
@@ -564,8 +564,16 @@ export async function setDate(conn: Conn, id: string, date: string): Promise<num
   return (await conn.execute("UPDATE transactions SET date = ? WHERE id = ?", [date, id])).rowCount;
 }
 
-export async function setMerchantAndCategory(conn: Conn, id: string, merchant: string, category: string) {
-  await conn.execute("UPDATE transactions SET merchant = ?, category = ? WHERE id = ?", [merchant, category, id]);
+export async function setSorted(conn: Conn, id: string, description: string, merchant: string, category: string) {
+  await conn.execute("UPDATE transactions SET description = ?, merchant = ?, category = ? WHERE id = ?", [description, merchant, category, id]);
+}
+
+/** The stored text of each of these rows that exists. */
+export async function descriptionsOf(conn: Conn, ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map();
+  const rows = (await conn.execute<{ id: string; description: string }>(
+    "SELECT id, description FROM transactions WHERE id = ANY(?)", [ids])).rows;
+  return new Map(rows.map((r) => [r.id, r.description]));
 }
 
 // ---------- pairing debit-card rows with their account copies ----------

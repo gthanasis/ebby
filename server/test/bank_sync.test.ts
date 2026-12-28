@@ -167,6 +167,21 @@ describe("payments stored before the day-you-paid rule", () => {
   });
 });
 
+describe("a bank that changes a payment's text", () => {
+  it("has the payment sorted again from the new text", async () => {
+    const user = await ensureUser("retext@example.com");
+    const row = (text: string) => tx("2026-12-01", 80, text, true, { entry_reference: "202612010000000001" });
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('acc', 'u', 'Current', 0, 'Alpha Bank')");
+      await ingest.saveWindow(conn, "acc", false, "2026-12-01", "2026-12-31", [row("ΕΞΟΔΑ ΙΝSΤΑΝΤ ΤRΑΝSF")]);
+      const stored = () => conn.execute("SELECT description, category FROM transactions").then((r) => r.one());
+      expect(await stored()).toEqual({ description: "ΕΞΟΔΑ ΙΝSΤΑΝΤ ΤRΑΝSF", category: "fees" });
+      await ingest.saveWindow(conn, "acc", false, "2026-12-01", "2026-12-31", [row("ΕΝΤΟΛΗ ΙΝSΤΑΝΤ ΤRΑΝS")]);
+      expect(await stored()).toEqual({ description: "ΕΝΤΟΛΗ ΙΝSΤΑΝΤ ΤRΑΝS", category: "people" });
+    }));
+  });
+});
+
 describe("debit cards", () => {
   it("a paired purchase keeps the day you paid, across syncs", async () => {
     const t = (entry: string, amount: number, booked: string, value: string, text: string, mcc: string | null = null) => ({
