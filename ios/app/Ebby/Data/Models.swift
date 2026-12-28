@@ -113,6 +113,8 @@ struct KeptScreen: Codable, Hashable {
         let partial: Bool
         let kept: Double
         let projected: Double?
+        /// Left out of the total and average by hand. Nil from a server older than the switch.
+        let leftOut: Bool?
         var id: String { month }
     }
     let goal: Double?
@@ -129,7 +131,27 @@ struct Statement: Codable, Hashable {
     let projected, goal: Double?
     /// One-offs savings paid for: spending, but in no line here.
     let fromSavings: Double
+    /// Left out of Kept's total and average by hand. Nil from a server older than the switch.
+    let leftOut: Bool?
 }
+
+/// Everything that came in during a pay month, and whether each counts as pay: GET /api/phone/pay.
+struct PayScreen: Codable, Hashable {
+    struct Item: Codable, Hashable, Identifiable {
+        let id, date, name, account: String
+        let amount: Double
+        /// "income", "transfer" or "other".
+        let kind: String
+        let counted: Bool
+    }
+    let month, start, end: String
+    let total: Double
+    let items: [Item]
+}
+
+struct PayAnswer: Encodable { let month, id: String; let counted: Bool }
+struct LeftOutAnswer: Encodable { let month: String; let leftOut: Bool }
+struct AsPayAnswer: Encodable { let id: String; let asPay: Bool }
 
 /// A big payment the month's budget leaves out. Still spending in its category.
 struct OneOff: Codable, Hashable, Identifiable {
@@ -171,6 +193,8 @@ struct PaymentDetail: Codable, Hashable {
     let costs: [Cost]
     /// "savings", "pay", "no", or nil until said.
     let oneOff: String?
+    /// Money in: whether it counts as pay. Nil for money out.
+    let countsAsPay: Bool?
 }
 
 struct OneOffAnswer: Codable, Hashable { let id: String; let oneOff: String }

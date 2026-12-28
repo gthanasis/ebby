@@ -1,24 +1,26 @@
 {
  "body": {
-  "average": 40.06,
+  "average": 147.3,
   "goal": 0,
   "months": [
    {
     "end": "2026-08-25",
     "fixed": 753,
     "income": 2400,
-    "kept": -484.12,
+    "kept": -269.63,
+    "left_out": false,
     "month": "2026-08",
     "partial": false,
     "projected": null,
-    "spending": 2131.12,
-    "start": "2026-07-24"
+    "spending": 1916.63,
+    "start": "2026-07-25"
    },
    {
     "end": "2026-09-25",
     "fixed": 753,
     "income": 2400,
     "kept": 564.23,
+    "left_out": false,
     "month": "2026-09",
     "partial": false,
     "projected": null,
@@ -30,6 +32,7 @@
     "fixed": 753,
     "income": 2400,
     "kept": 695.51,
+    "left_out": false,
     "month": "2026-10",
     "partial": true,
     "projected": 568.32,

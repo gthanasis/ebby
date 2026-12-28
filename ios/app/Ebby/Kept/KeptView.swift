@@ -31,6 +31,8 @@ private struct KeptContent: View {
                         if m.partial, let heading = m.projected {
                             AmountRow(title: Day.month(m.month), detail: "Still running · heading for", amount: Money.whole(heading),
                                       amountTint: heading < 0 ? .red : .secondary)
+                        } else if m.leftOut == true {
+                            AmountRow(title: Day.month(m.month), detail: "Left out", amount: Money.whole(m.kept), amountTint: .secondary)
                         } else {
                             AmountRow(title: Day.month(m.month), amount: Money.whole(m.kept), amountTint: m.kept < 0 ? .red : .primary)
                         }
@@ -54,7 +56,8 @@ private struct KeptContent: View {
             ForEach(k.months) { m in
                 let value = m.partial ? (m.projected ?? m.kept) : m.kept
                 BarMark(x: .value("Month", m.month), y: .value("Kept", value))
-                    .foregroundStyle(value < 0 ? Color.red.opacity(m.partial ? 0.35 : 0.85) : Color.accentColor.opacity(m.partial ? 0.35 : 0.85))
+                    .foregroundStyle(m.leftOut == true ? Color.secondary.opacity(0.3)
+                        : value < 0 ? Color.red.opacity(m.partial ? 0.35 : 0.85) : Color.accentColor.opacity(m.partial ? 0.35 : 0.85))
                     .cornerRadius(3)
             }
             RuleMark(y: .value("Zero", 0)).foregroundStyle(.secondary.opacity(0.5))

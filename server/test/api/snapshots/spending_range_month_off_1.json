@@ -14,19 +14,19 @@
     "category": "groceries",
     "count": 9,
     "spent": 181.23,
-    "usual": 430.62
+    "usual": 429.08
    },
    {
     "category": "eating_out",
     "count": 9,
     "spent": 124.43,
-    "usual": 170.78
+    "usual": 173.69
    },
    {
     "category": "coffee_bars",
     "count": 15,
     "spent": 107.05,
-    "usual": 93.94
+    "usual": 95.03
    },
    {
     "category": "shopping",
@@ -38,7 +38,7 @@
     "category": "car",
     "count": 12,
     "spent": 88.78,
-    "usual": 109.09
+    "usual": 107.57
    },
    {
     "category": "subscriptions",
@@ -236,7 +236,7 @@
     "count": 9,
     "kind": "category",
     "spent": 181.23,
-    "usual": 430.62,
+    "usual": 429.08,
     "usual_count": 19
    },
    {
@@ -252,7 +252,7 @@
    }
   ],
   "key": "2026-09",
-  "last": 2131.12,
+  "last": 1916.63,
   "last_key": "2026-08",
   "length": 31,
   "off": -1,
@@ -758,13 +758,13 @@
     "key": "2026-04",
     "off": -6,
     "start": "2026-03-25",
-    "total": 276.52
+    "total": 291.29
    },
    {
     "key": "2026-05",
     "off": -5,
-    "start": "2026-04-24",
-    "total": 1395.49
+    "start": "2026-04-25",
+    "total": 1380.72
    },
    {
     "key": "2026-06",
@@ -776,13 +776,13 @@
     "key": "2026-07",
     "off": -3,
     "start": "2026-06-25",
-    "total": 1369.02
+    "total": 1583.51
    },
    {
     "key": "2026-08",
     "off": -2,
-    "start": "2026-07-24",
-    "total": 2131.12
+    "start": "2026-07-25",
+    "total": 1916.63
    },
    {
     "key": "2026-09",
@@ -791,8 +791,8 @@
     "total": 1082.77
    }
   ],
-  "usual": 1382.26,
-  "usual_full": 1382.26
+  "usual": 1482.12,
+  "usual_full": 1482.12
  },
  "status": 200
 }

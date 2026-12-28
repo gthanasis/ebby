@@ -11,6 +11,7 @@ import * as accountsRepo from "../../shared/ledger/accounts.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
 import { CATEGORIES } from "../../shared/categories.js";
 import { CASH_ACCOUNT } from "../../shared/constants.js";
+import { fail } from "../../shared/http.js";
 import { localToday, monthBounds, shift, thisMonth } from "../../shared/months.js";
 import { PyDate, pyRound, sorted, sum } from "../../shared/utils/python.js";
 import type { Commitment } from "../commitments/converters.js";
@@ -20,7 +21,7 @@ import { budgetsFor, getPlan } from "../plan/service.js";
 import { todayView } from "../plan/today.js";
 import * as spending from "../spending/service.js";
 import { sn } from "../spending/services.js";
-import { toBill, toCategoryTotal, toPhoneCategory, toSetAside, toStatement } from "./converters.js";
+import { toBill, toCategoryTotal, toPay, toPhoneCategory, toSetAside, toStatement } from "./converters.js";
 import { openQuestions } from "./questions.js";
 
 const ym = (month: string) => { const [y, m] = month.split("-").map(Number); return y * 12 + m; };
@@ -116,10 +117,10 @@ export async function keptOf(conn: Conn, count: number) {
   const k = await keptMonths(conn, count);
   const first = k.months.findIndex((m) => m.income > 0);
   k.months = first === -1 ? k.months.slice(-1) : k.months.slice(first);
-  const finished = k.months.filter((m) => !m.partial && m.income > 0);
+  const finished = k.months.filter((m) => !m.partial && m.income > 0 && !m.left_out);
   return {
     goal: k.goal, total: pyRound(sum(finished.map((m) => m.kept)), 2), average: k.average, finished: finished.length,
-    months: k.months.map((m) => ({ month: m.month, start: m.start, end: m.end, partial: m.partial, kept: m.kept, projected: m.projected })),
+    months: k.months.map((m) => ({ month: m.month, start: m.start, end: m.end, partial: m.partial, kept: m.kept, projected: m.projected, left_out: m.left_out })),
   };
 }
 
@@ -130,6 +131,28 @@ export async function statementOf(conn: Conn, key: string) {
   const fromSavings = (await transactionsRepo.oneOffs(conn, m.start, PyDate.fromisoformat(m.end).addDays(-1).isoformat()))
     .filter((p) => p.one_off === "savings");
   return toStatement(m, k.goal, pyRound(sum(fromSavings.map((p) => p.amount)), 2));
+}
+
+/** Everything that came in during a pay month, and whether each counts as pay: pay that reached a bank that isn't
+ * connected comes in as a transfer, and switching it on gives the month its pay. */
+export async function payOf(conn: Conn, key: string) {
+  const [start, end] = monthBounds(key);
+  const rows = await transactionsRepo.moneyIn(conn, start, end);
+  return toPay(key, start, end, rows.map((r) => ({ ...r, name: sn(r), account: r.account_name })));
+}
+
+/** Says whether one payment that came in during the month counts as pay. */
+export async function setPay(conn: Conn, key: string, id: string, counted: boolean) {
+  if (!(await transactionsRepo.setAsPay(conn, id, counted))) fail(404, "No such money in");
+  return payOf(conn, key);
+}
+
+/** Leaves a pay month out of what Kept adds up, or puts it back. */
+export async function setLeftOut(conn: Conn, key: string, out: boolean) {
+  const months = new Set((await db.getMeta(conn, "kept_left_out")) ?? []);
+  if (out) months.add(key); else months.delete(key);
+  await db.setMeta(conn, "kept_left_out", sorted([...months], (m) => m));
+  return statementOf(conn, key);
 }
 
 /** Payments whose payee or description holds the words, newest first, across every month. */

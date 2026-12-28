@@ -69,5 +69,7 @@ export function toPayment(r: Row, name: string, costs: { id: number; name: strin
     commitment_id: r.commitment_id ?? null, commitment: r.commitment ?? null, pinned: Boolean(r.pinned), costs, named,
     one_off: r.one_off ?? null,
     savings_move: move && { account: move.savings, amount: pyRound(move.moved, 2), date: move.moved_on },
+    counts_as_pay: r.amount > 0 && r.currency === "EUR" ? (r.as_pay ?? r.category === "income") : null,
+    as_pay: r.amount > 0 ? r.as_pay ?? null : null,
   };
 }

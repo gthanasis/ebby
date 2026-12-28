@@ -1,7 +1,7 @@
 /** Rows into the shapes the iPhone app draws: pure functions, no database. */
 
 import { CATEGORIES } from "../../shared/categories.js";
-import { PyDate, pyRound } from "../../shared/utils/python.js";
+import { PyDate, pyRound, sum } from "../../shared/utils/python.js";
 import type { FixedItem } from "../commitments/converters.js";
 
 /** An SF Symbol per category, for the phone. One missing falls back to a plain circle, never blank. */
@@ -54,9 +54,19 @@ export function toSetAside(c: CycleCost) {
 
 /** pay − bills − spending = kept. */
 export function toStatement(m: { month: string; start: string; end: string; partial: boolean; income: number; spending: number;
-  fixed: number; kept: number; projected: number | null }, goal: number | null, fromSavings: number) {
+  fixed: number; kept: number; projected: number | null; left_out: boolean }, goal: number | null, fromSavings: number) {
   return {
     month: m.month, start: m.start, end: m.end, partial: m.partial, pay: m.income, bills: m.fixed, spending: m.spending,
-    kept: m.kept, projected: m.projected, goal, from_savings: fromSavings,
+    kept: m.kept, projected: m.projected, goal, from_savings: fromSavings, left_out: m.left_out,
+  };
+}
+
+/** What came in during a pay month, each with the name Spending gives its payee; total: what counts as pay. */
+export function toPay(month: string, start: string, end: string,
+  rows: { id: string; date: string; name: string; account: string; amount: number; category: string; counted: boolean }[]) {
+  const kind = (c: string) => (c === "income" ? "income" : c === "transfer" ? "transfer" : "other") as "income" | "transfer" | "other";
+  return {
+    month, start, end, total: pyRound(sum(rows.filter((r) => r.counted).map((r) => r.amount)), 2),
+    items: rows.map((r) => ({ id: r.id, date: r.date, name: r.name, account: r.account, amount: pyRound(r.amount, 2), kind: kind(r.category), counted: r.counted })),
   };
 }

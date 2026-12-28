@@ -64,7 +64,8 @@ export interface Settings {
   extra_pay?: boolean;
   /** Your names as banks print them: transfers to these are your own. */
   owner_names?: string[];
-  /** When a new month starts: on the payday ("payday", the default) or when the pay arrives ("pay"). */
+  /** When a new month starts: on the payday ("payday") or when the pay arrives ("pay"). Unset: when the pay arrives,
+   * unless there's no payday (calendar months). See startsOnPay in shared/months.ts. */
   month_start?: "payday" | "pay";
   /** With month_start "pay": the most days after the payday a month waits for pay. */
   pay_wait_days?: number;
@@ -107,5 +108,7 @@ export interface MetaDocuments {
   commitment_alerts: Record<string, number[]>;
   /** Questions answered No on the phone (phone/questions.ts ids), never asked again. */
   declined_questions: string[];
+  /** Pay months left out of what Kept adds up (their history is missing something), by key: "2026-03". */
+  kept_left_out: string[];
 }
 export type MetaKey = keyof MetaDocuments;

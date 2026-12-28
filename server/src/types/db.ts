@@ -173,6 +173,7 @@ export interface Sessions {
 export interface Transactions {
   account: string;
   amount: number;
+  as_pay: boolean | null;
   category: string;
   commitment_id: number | null;
   commitment_pinned: number | null;
