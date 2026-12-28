@@ -88,55 +88,11 @@ export function merchantName(description: string): string {
   return text;
 }
 
-const DESCRIPTION_RULES: [Keyword[], string][] = [
-  [keys("ΠΛΗΡΩΜΗ ΚΑΡΤΑΣ", "ΠΛΗΡΩΜΗ VISA", "ΠΛΗΡΩΜΗ MASTERCARD"), "card_payment"],
-  [keys("ΕΚΔΟΣΗ ΕΝΤΟΛΗΣ", "ΠΡΟΙΟΝ ΕΝΤΟΛΗΣ", "ΑΝΤ. ΕΚΔΟΣΗΣ", "REVOLUT", "ΚΑΤΑΘΕΣΗ"), "transfer"],
-  [keys("ΝΟΙΚΙ", "ΕΝΟΙΚΙΟ"), "housing"],
-  [keys("ΔΟΣΗ ΔΑΝΕΙΟΥ", "ΔΟΣΗ ΣΤΕΓΑΣΤΙΚΟΥ", "ΔΟΣΗ ΚΑΤΑΝΑΛΩΤΙΚΟΥ", "LOAN INSTALMENT", "LOAN REPAYMENT", "MORTGAGE"), "loans"],
-  [keys("ΑΣΦΑΛΙΣΤΡ", "SYNALLAGI ASFALISTRO", "ΑΣΦΑΛΙΣΤΙΚ"), "insurance"],
-  [keys("ΕΞΟΔΑ", "ΕΤΗΣΙΑ ΣΥΝΔΡΟΜΗ", "ΦΟΡΟΣ", "ΤΟΚΟΙ ΥΠΕΡΗΜΕΡΙΑΣ"), "fees"],
-  [keys("ΑΝΑΛΗΨΗ", "ΥΠΕΡΑΝΑΛΗΨΗ", "ATM "), "cash"],
-  [keys("ΕΝΤΟΛΗ INSTANT", "ΕΝΤΟΛΗ ΙΝSΤΑΝΤ"), "people"],
-  [keys("ΔΙΑΦΟΡΕΣ ΠΛΗΡΩΜΕΣ"), "bills"],
-  [keys("SDDFTSID", "ΔΕΗ", "ΕΥΔΑΠ", "COSMOTE", "VODAFONE", "NOVA", "ΗΡΩΝ", "ZENITH"), "bills"],
-  [keys("ΣΥΝΔΡΟΜΕΣ"), "subscriptions"],
-];
-
-const MERCHANT_RULES: [Keyword[], string][] = [
-  // Before delivery: its "BOX" would otherwise catch subscription names that contain it.
-  [keys("NETFLIX", "SPOTIFY", "CURSOR", "OPENAI", "ANTHROPIC", "GOOGLE", "ITUNES", "APPLE.COM", "YOUTUBE",
-    "DISNEY", "GITHUB", "ICLOUD", "MICROSOFT", "ADOBE", "CHATGPT", "CLAUDE", "PATREON",
-    "HETZNER", "CLOUDFLARE", "VERCEL", "DIGITALOCEAN"), "subscriptions"],
-  [keys("WOLT", "EFOOD", "BOX ", "DELIVERY"), "delivery"],
-  [keys("AB ", "AB_", "ΑΒ_", "KRITIKOS", "LIDL", "SKLAVENITIS", "ΣΚΛΑΒΕΝΙΤΗΣ", "MASOUTIS", "MY MARKET",
-    "GALAXIAS", "BAZAAR", "MARGARONIS", "FOURNOS", "ARTOPOIEIO", "SUPER MARKET", "WHOLEFDS", "WHOLE FOODS",
-    "TRADER JOE", "ALBERT HEIJN", "JUMBO SUPERMARKT"), "groceries"],
-  [keys("ODOS", "AUTOPARK", "PARKING", "SHELL", "REVOIL", "EKO ", "AVIN", "BP ", "AEGEAN OIL", "ELINOIL",
-    "UBER", "UBR*", "FREENOW", "BEAT", "OASA", "ATHENS METRO", "MOREAS", "GEFYRA", "KTEO", "FUELS", "MOTORAID", "FEDOIL"), "car"],
-  [keys("STEAM", "PLAYSTATION", "NINTENDO", "CINEMA", "VILLAGE", "NOVIBET", "GAMEHOUSE"), "leisure"],
-  [keys("BINANCE", "COINBASE", "KRAKEN", "BITSTAMP", "CRYPTO.COM", "BITPANDA", "TRADE REPUBLIC", "ETORO", "DEGIRO",
-    "INTERACTIVE BROKERS", "IBKR", "TRADING 212", "TRADING212", "FREEDOM24", "LIGHTYEAR", "SCALABLE CAPITAL",
-    "ΜΑΚΡΟΧΡΟΝΙΟ ΑΠΟΤΑΜΙΕΥΤΙΚΟ"), "investments"],
-  [keys("INTERAMERICAN", "ETHNIKI ASFALISTIKI", "ΕΘΝΙΚΗ ΑΣΦΑΛΙΣΤΙΚΗ", "ALLIANZ", "GENERALI", "NN HELLAS", "NN HELLENIC",
-    "EUROLIFE", "ERGO ", "AXA ", "MINETTA", "HELLAS DIRECT", "INTERLIFE", "EUROPAIKI PISTI",
-    "ΕΥΡΩΠΑΪΚΗ ΠΙΣΤΗ", "METLIFE"), "insurance"],
-  [keys("UDEMY", "COURSERA", "DUOLINGO", "MASTERCLASS", "SKILLSHARE", "PLURALSIGHT", "FRONTISTIRIO",
-    "ΦΡΟΝΤΙΣΤΗΡΙΟ", "UNIVERSITY", "PANEPISTIMIO", "ΠΑΝΕΠΙΣΤΗΜΙΟ", "SCHOOL", "ΣΧΟΛΕΙΟ", "ΕΚΠΑΙΔΕΥΤ",
-    "ΔΙΔΑΚΤΡΑ", "BRITISH COUNCIL", "HELLENIC AMERICAN"), "education"],
-  [keys("ΠΑΙΔΙΚΟΣ ΣΤΑΘΜΟΣ", "PAIDIKOS STATHMOS", "BABY", "MOTHERCARE", "PAIDIKO", "ΠΑΙΔΙΚΑ", "PRENATAL",
-    "ZIPPY", "KIDS"), "kids"],
-  [keys("UNICEF", "ACTIONAID", "DOCTORS WITHOUT BORDERS", "ΓΙΑΤΡΟΙ ΧΩΡΙΣ ΣΥΝΟΡΑ", "RED CROSS", "ΕΡΥΘΡΟΣ ΣΤΑΥΡΟΣ",
-    "ΧΑΜΟΓΕΛΟ ΤΟΥ ΠΑΙΔΙΟΥ", "GREENPEACE", "WWF", "DONATION", "ΔΩΡΕΑ", "GOFUNDME", "FLOWERS",
-    "ΑΝΘΟΠΩΛΕΙΟ", "ANTHOPOLEIO"), "gifts"],
-  [keys("COSMOTE", "VODAFONE", "NOVA", "ΔΕΗ", "DEI ", "EYDAP"), "bills"],
-  [keys("SKROUTZ", "AMAZON", "IKEA", "PUBLIC", "PLAISIO", "KOTSOVOLOS", "JUMBO", "ZARA", "H&M", "ATTIKA", "LEROY MERLIN",
-    "ACTION STORES", "LOGITECH", "GLOBALE", "TARGET", "SHOP", "PAYPAL"), "shopping"],
-  [keys("BARBER", "HAIR"), "personal_care"],
-  [keys("PET ", "ANIMAL.GR"), "pets"],
-  [keys("PHARM", "ΦΑΡΜΑΚ", "FARMAKEIO", "GYM", "FITNESS", "FITN", "CLINIC", "IATR", "SURGERY"), "health"],
-  [keys("AEGEAN", "RYANAIR", "BOOKING", "AIRBNB", "HOTEL", "FERRY", "BLUE STAR", "SEAJETS", "MYTRIP"), "travel"],
-  [keys("CAFE", "COFFEE", "KAFE", "FLAKE", "DOMINO", "PIZZA", "BAKERY", "BURGER"), "eating_out"],
-];
+// Every country's words at once: a payment's text says which country's bank wrote it well enough.
+const compile = (rules: KeywordRule[]): [Keyword[], string][] =>
+  rules.map((r) => [keys(...(r.everywhere ?? []), ...(r.GR ?? [])), r.category]);
+const DESCRIPTION_RULES = compile(BANK_WORDING);
+const MERCHANT_RULES = compile(SHOPS);
 
 
 
@@ -146,6 +102,7 @@ export function mccCategory(mcc: number): string | null {
 }
 
 import { MCC_RANGES } from "./reference/mcc.js";
+import { BANK_WORDING, type KeywordRule, SHOPS } from "./reference/keywords.js";
 import { accountNumbers, namesYou, NOBODY, type Own } from "./names.js";
 
 /** The other side is you: your name, or the number of one of your own accounts. */
