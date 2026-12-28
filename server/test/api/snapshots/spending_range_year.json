@@ -259,14 +259,6 @@
   ],
   "highlights": [
    {
-    "amount": 498,
-    "category": "travel",
-    "kind": "month",
-    "month": "2026-08",
-    "total": 2131.12,
-    "usual": 1369.02
-   },
-   {
     "after": 166,
     "before": 0,
     "category": "travel",
@@ -289,6 +281,21 @@
     "from": "2026-07",
     "kind": "trend",
     "to": "2026-09"
+   },
+   {
+    "amount": 312,
+    "category": "travel",
+    "date": "2026-08-23",
+    "id": "demo-alpha-current:demo-513",
+    "kind": "payment",
+    "name": "Booking.Com"
+   },
+   {
+    "kind": "heavy_months",
+    "months": [
+     "2026-08"
+    ],
+    "of": 9
    }
   ],
   "key": "2026",
@@ -312,12 +319,12 @@
    {
     "done": true,
     "key": "2026-04",
-    "total": 276.52
+    "total": 291.29
    },
    {
     "done": true,
     "key": "2026-05",
-    "total": 1395.49
+    "total": 1380.72
    },
    {
     "done": true,
@@ -327,12 +334,12 @@
    {
     "done": true,
     "key": "2026-07",
-    "total": 1369.02
+    "total": 1583.51
    },
    {
     "done": true,
     "key": "2026-08",
-    "total": 2131.12
+    "total": 1916.63
    },
    {
     "done": true,
@@ -3660,7 +3667,7 @@
   "start": "2025-12-25",
   "today": "2026-10-20",
   "total": 8490.78,
-  "usual": 1369.02
+  "usual": 1380.72
  },
  "status": 200
 }

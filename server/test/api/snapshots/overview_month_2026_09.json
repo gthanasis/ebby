@@ -238,12 +238,12 @@
    {
     "income": 0,
     "month": "2026-04",
-    "spent": 276.52
+    "spent": 291.29
    },
    {
     "income": 2400,
     "month": "2026-05",
-    "spent": 1395.49
+    "spent": 1380.72
    },
    {
     "income": 2400,
@@ -253,12 +253,12 @@
    {
     "income": 2400,
     "month": "2026-07",
-    "spent": 1369.02
+    "spent": 1583.51
    },
    {
     "income": 2400,
     "month": "2026-08",
-    "spent": 2131.12
+    "spent": 1916.63
    },
    {
     "income": 2400,
@@ -268,8 +268,8 @@
   ],
   "oldest_month": "2026-04",
   "prev_month": "2026-08",
-  "prev_to_date": 2131.12,
-  "prev_total": 2131.12,
+  "prev_to_date": 1916.63,
+  "prev_total": 1916.63,
   "start": "2026-08-25",
   "total": 1082.77
  },

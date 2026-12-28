@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as db from "../src/shared/db.js";
 import type { Payday } from "../src/types/entities.js";
 import { users } from "./fixtures.js";
-import { monthBounds, monthOf, PayCalendar, payStarts, setPayday, shift, withPayday } from "../src/shared/months.js";
+import { monthBounds, monthOf, PayCalendar, payStarts, setPayday, shift, startsOnPay, withPayday } from "../src/shared/months.js";
 import { PyDate } from "../src/shared/utils/python.js";
 import { budgetsFor } from "../src/modules/plan/service.js";
 import { orthodoxEaster } from "../src/modules/plan/extra_pay.js";
@@ -97,6 +97,15 @@ describe("months that start when pay arrives", () => {
     const cal = on("2026-10-29");
     expect(cal.waiting).toBeNull();
     expect(cal.monthOf("2026-10-29")).toBe("2026-11");
+  });
+  it("pay that comes early with a Christmas bonus starts the next month, so neither month has two pays or none", () => {
+    const cal = on("2026-12-28", [...history, pay("2026-10-23"), pay("2026-11-25"), pay("2026-12-21", 3100), pay("2026-12-21")]);
+    expect(cal.monthBounds("2027-01")[0]).toBe("2026-12-21");
+    expect(cal.monthOf("2026-12-22")).toBe("2027-01");
+  });
+  it("months start on pay unless someone chose the payday, or has no payday", () => {
+    expect([startsOnPay({ payday: 25 }), startsOnPay({ payday: "last" }), startsOnPay({ payday: 25, month_start: "payday" }),
+      startsOnPay({ payday: 1 }), startsOnPay({}), startsOnPay({ payday: 1, month_start: "pay" })]).toEqual([true, true, false, false, false, true]);
   });
   it("a bonus isn't pay, and no deposits leaves the payday alone", () => {
     expect(on("2026-10-26", [...history, pay("2026-10-24", 300)]).waiting).not.toBeNull();

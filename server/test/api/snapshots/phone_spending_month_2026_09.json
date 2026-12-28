@@ -20,7 +20,7 @@
      "symbol": "cart"
     },
     "count": 9,
-    "usual": 430.62
+    "usual": 429.08
    },
    {
     "amount": 124.43,
@@ -30,7 +30,7 @@
      "symbol": "fork.knife"
     },
     "count": 9,
-    "usual": 170.78
+    "usual": 173.69
    },
    {
     "amount": 107.05,
@@ -40,7 +40,7 @@
      "symbol": "cup.and.saucer"
     },
     "count": 15,
-    "usual": 93.94
+    "usual": 95.03
    },
    {
     "amount": 96.58,
@@ -60,7 +60,7 @@
      "symbol": "car"
     },
     "count": 12,
-    "usual": 109.09
+    "usual": 107.57
    },
    {
     "amount": 49.57,
@@ -121,7 +121,7 @@
   "prev_month": "2026-08",
   "start": "2026-08-25",
   "total": 1082.77,
-  "usual": 1382.26
+  "usual": 1482.12
  },
  "status": 200
 }
