@@ -43,7 +43,7 @@ import { categoryList, describe, facts } from "./sorter.js";
 const BATCH = 12;          // payees a run looks at
 const REVIEW = 8;          // payments that look misfiled, a run
 const REVIEW_MIN = 10;     // € : a smaller payment in the wrong place isn't worth a question
-const ASK_MOST = 5;        // questions a run adds; the rest of the payees wait for the next run
+const ASK_MOST = 5;        // its questions waiting in things to check at once; it asks more only as they're answered
 const MAX_ROUNDS = 10;     // model calls a run makes at most
 const LATER_DAYS = 7;      // a payee left undecided is looked at again after this
 const REVIEW_DAYS = 365;   // how far back it looks, at payees left in Other and at misfiled payments
@@ -126,12 +126,12 @@ export async function suspects(conn: Conn, limit = REVIEW): Promise<Suspect[]> {
 
 const label = (c: string | null) => (c && CATEGORIES[c]?.[0]) || c || "";
 
-async function briefing(conn: Conn, batch: SortItem[], review: Suspect[]): Promise<string> {
+async function briefing(conn: Conn, batch: SortItem[], review: Suspect[], room: number): Promise<string> {
   const parts = [`Today is ${localToday().isoformat()}.`];
   const lines = await memory.promptLines(conn);
   if (lines.text) parts.push(`What the person told you, and what you learned from their answers (id, then the line):\n${lines.text}`);
   if (batch.length) {
-    parts.push(`Payees waiting in Other (${batch.length}), biggest first. Ask about at most ${ASK_MOST} this run; any others you `
+    parts.push(`Payees waiting in Other (${batch.length}), biggest first. Ask about at most ${room} this run; any others you `
       + `can't sort, leave without a call, and they come back next time:\n\n${batch.map(facts).join("\n\n")}`);
   }
   if (review.length) {
@@ -147,10 +147,11 @@ type Outcome = { action: "sorted" | "asked"; category: string; guesses: string[]
 
 /** Runs one tool call. Sorting and asking are recorded in outcomes; drafts are stored at once, waiting in things to
  * check, and their ids kept in drafts. Returns what the model is told. */
-async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, SortItem>, outcomes: Map<string, Outcome>, drafts: number[]): Promise<[string, boolean]> {
+async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, SortItem>, outcomes: Map<string, Outcome>, drafts: number[], room: number): Promise<[string, boolean]> {
   const args = { ...(use.input as Row) };
   if (chat.readOf(use.name)) return [pyDumps(await db.connect((conn) => chat.runRead(conn, use.name, args)), { ensureAscii: false }), false];
   if (use.name.startsWith("propose_")) {
+    if (asked(outcomes) + drafts.length >= room) return ["That's all the questions for this run: draft nothing more.", true];
     const out = await db.connect((conn) => chat.propose(conn, chat.AGENT_CONVERSATION, use.name, args));
     if (out.error) return [String(out.error), true];
     drafts.push(out.action_id);
@@ -168,8 +169,8 @@ async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, Sor
     return ["Done.", false];
   }
   if (use.name === "ask_person") {
-    if ([...outcomes.values()].filter((o) => o.action === "asked").length >= ASK_MOST) {
-      return [`That's ${ASK_MOST} questions for this run: leave the rest without a call, they come back next time.`, true];
+    if (asked(outcomes) + drafts.length >= room) {
+      return ["That's all the questions for this run: leave the rest without a call, they come back next time.", true];
     }
     const guesses = [...new Set<string>((args.guesses ?? []).filter((g: string) => g in CATEGORIES && g !== "other"))].slice(0, 3);
     if (!guesses.length) return ["Give at least one category to offer.", true];
@@ -177,6 +178,13 @@ async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, Sor
     return ["Added to things to check.", false];
   }
   return [`No tool named ${use.name}.`, true];
+}
+
+const asked = (outcomes: Map<string, Outcome>) => [...outcomes.values()].filter((o) => o.action === "asked").length;
+
+/** Its questions still waiting for the person: payees it asked about, and drafts. */
+async function waitingOnPerson(conn: Conn): Promise<number> {
+  return (await openAsks(conn)).length + (await chat.agentDrafts(conn)).length;
 }
 
 /** Claude, on the person's allowance, with the model picked in Settings. */
@@ -195,11 +203,13 @@ async function claudeModel(): Promise<Model> {
 
 export type RunResult = { sorted: number; asked: number; drafted: number };
 
-/** One run for the current person. Returns what it did; null when there was nothing to look at, or no Claude to ask
- * (no key, or the allowance is spent). */
+/** One run for the current person. Returns what it did; null when there was nothing to look at, no room for a
+ * question (ASK_MOST still unanswered: it waits for the person, rather than asking more every round), or no Claude to
+ * ask (no key, or the allowance is spent). */
 export async function run(model: Model | null = null): Promise<RunResult | null> {
-  const [items, review] = await db.connect(async (conn) => [await waiting(conn), await suspects(conn)] as const);
-  if (!items.length && !review.length) return null;
+  const [items, review, room] = await db.connect(async (conn) =>
+    [await waiting(conn), await suspects(conn), ASK_MOST - await waitingOnPerson(conn)] as const);
+  if ((!items.length && !review.length) || room <= 0) return null;
   if (!model) {
     if (!(await ai.available())) return null;
     try {
@@ -211,7 +221,7 @@ export async function run(model: Model | null = null): Promise<RunResult | null>
   }
   const batch = new Map(items.map((i) => [i.service, i]));
   const system = SORTING_AGENT.replace("{categories}", categoryList()).replace("{app}", APP_MAP);
-  const messages: Message[] = [{ role: "user", content: await db.connect((conn) => briefing(conn, items, review)) }];
+  const messages: Message[] = [{ role: "user", content: await db.connect((conn) => briefing(conn, items, review, room)) }];
   const outcomes = new Map<string, Outcome>();
   const drafts: number[] = [];
   let note = "";
@@ -231,19 +241,22 @@ export async function run(model: Model | null = null): Promise<RunResult | null>
     if (!uses.length) break;
     const results = [];
     for (const u of uses) {
-      const [content, isError] = await call(u, batch, outcomes, drafts);
+      const [content, isError] = await call(u, batch, outcomes, drafts, room);
       results.push({ type: "tool_result" as const, tool_use_id: u.id, content, ...(isError ? { is_error: true } : {}) });
     }
     const left = [...batch.keys()].filter((p) => !outcomes.has(p));
-    const asksLeft = ASK_MOST - [...outcomes.values()].filter((o) => o.action === "asked").length;
+    const asksLeft = room - asked(outcomes) - drafts.length;
     const nudge = left.length && asksLeft > 0
       ? `Still to decide: ${left.map((p) => `"${p}"`).join(", ")}. ${asksLeft} more ${asksLeft === 1 ? "question" : "questions"} at most.`
       : "Done with the payees. Write the note for the person.";
     if (round < MAX_ROUNDS - 1) results.push({ type: "text", text: nudge } as any);
     messages.push({ role: "user", content: results });
   }
-  // A run cut short keeps what it decided; the rest, payments to review too, are looked at next time.
-  return db.connect((conn) => save(conn, failed ? items.filter((i) => outcomes.has(i.service)) : items, failed ? [] : review, outcomes, drafts, note));
+  // A run cut short keeps what it decided; the rest, payments to review too, are looked at next time. So are the
+  // payees it had no question left for: they aren't "later", only not yet.
+  const full = asked(outcomes) + drafts.length >= room;
+  const kept = failed || full ? items.filter((i) => outcomes.has(i.service)) : items;
+  return db.connect((conn) => save(conn, kept, failed || full ? [] : review, outcomes, drafts, note));
 }
 
 /** A note as the post shows it: its first line, when short, is the headline. */
