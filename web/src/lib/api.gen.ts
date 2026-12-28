@@ -934,6 +934,12 @@ export interface Sorter {
   items: SortItem[];
   ai: boolean;
 }
+export interface AgentSorted {
+  service: string;
+  category: string;
+  reason: string;
+  at: string;
+}
 export interface Finding {
   title: string;
   detail: string;

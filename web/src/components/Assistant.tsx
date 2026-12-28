@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ApiError, cancelAction, confirmAction, newChat, streamChat, useApi,
-  type AssistantState, type ChatItem,
+  ApiError, cancelAction, confirmAction, newChat, streamChat, undoSorted, useApi,
+  type AgentSorted, type AssistantState, type ChatItem,
 } from "../lib/api";
 import { euroRound } from "../lib/format";
 import { hrefFor, type ScreenProps } from "./App";
@@ -10,7 +10,7 @@ import { ErrorNote, Icon } from "./ui";
 const STARTERS = ["How much did I spend on Wolt this month?", "20 bakery cash", "Where does my cash go?", "Can I afford €900 for Lisbon in March?"];
 
 /** The one place you type to the app: its questions first, then the chat. */
-export function AssistantScreen({ version, onChanged }: ScreenProps & { onChanged: () => void }) {
+export function AssistantScreen({ byId, version, onChanged }: ScreenProps & { onChanged: () => void }) {
   const { data, error, reload } = useApi<AssistantState>("/api/assistant", version);
   const [items, setItems] = useState<ChatItem[]>([]);
   // A question handed over from elsewhere (the sorter's "Ask"), ready to send or edit.
@@ -56,6 +56,7 @@ export function AssistantScreen({ version, onChanged }: ScreenProps & { onChange
           <Icon icon="mdi:chevron-right" />
         </a>
       )}
+      <SortedByAgent byId={byId} version={version} onChanged={() => { reload(); onChanged(); }} />
       {data && data.cash.unaccounted > 0 && (
         <div className="cashline num">
           <Icon icon="mdi:cash" />
@@ -87,6 +88,37 @@ export function AssistantScreen({ version, onChanged }: ScreenProps & { onChange
           <button className="send" type="submit" aria-label="Send" disabled={busy || !text.trim()}><Icon icon="mdi:arrow-up" /></button>
         </form>
       )}
+    </div>
+  );
+}
+
+/** What the sorting agent moved by itself lately: each payee, where it went and why, with Undo. */
+function SortedByAgent({ byId, version, onChanged }: Pick<ScreenProps, "byId" | "version"> & { onChanged: () => void }) {
+  const { data } = useApi<{ items: AgentSorted[] }>("/api/assistant/sorted", version);
+  const [items, setItems] = useState<AgentSorted[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (data) setItems(data.items); }, [data]);
+  if (!items?.length) return null;
+  const undo = (service: string) => {
+    setBusy(service);
+    undoSorted(service).then((r) => { setItems(r.items); onChanged(); }).finally(() => setBusy(null));
+  };
+  return (
+    <div className="ag-sorted">
+      <button className="ag-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="ricon ai"><Icon icon="mdi:creation-outline" /></span>
+        <span className="t"><b>Sorted {items.length} {items.length === 1 ? "payee" : "payees"} for you</b>
+          <span className="muted small">In the last 30 days. Undo any that's wrong.</span></span>
+        <Icon icon="mdi:chevron-down" className={open ? "flip" : undefined} />
+      </button>
+      {open && items.map((it) => (
+        <div key={it.service} className="ag-row">
+          <Icon icon={byId[it.category]?.icon ?? "mdi:dots-horizontal"} />
+          <span className="t"><b>{it.service}</b><span className="muted small">{byId[it.category]?.label ?? it.category} · {it.reason}</span></span>
+          <button className="chip" disabled={busy != null} onClick={() => undo(it.service)}>{busy === it.service ? "…" : "Undo"}</button>
+        </div>
+      ))}
     </div>
   );
 }

@@ -174,6 +174,14 @@ struct Question: Codable, Hashable, Identifiable {
 
 struct Questions: Codable, Hashable { let items: [Question] }
 
+/// A payee the sorting agent moved by itself, and why: GET /api/assistant/sorted, shared with the web.
+struct AgentSorted: Codable, Hashable, Identifiable {
+    let service, category, reason, at: String
+    var id: String { service }
+}
+struct AgentSortedList: Codable, Hashable { let items: [AgentSorted] }
+struct UndoSorted: Encodable { let service: String }
+
 struct SearchResults: Codable, Hashable {
     let q: String
     let items: [Payment]
