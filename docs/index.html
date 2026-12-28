@@ -386,13 +386,20 @@ cp .env.example .env && echo DEMO=1 >> .env</code></span></li>
       the shop type (its merchant category code). If none of these settles it, the payment goes to <b>Other</b> and waits
       for you.</p>
     <p>Some money isn't spending: income, transfers between your own accounts, investments and card repayments. ebby keeps
-      these out of your totals. A debit-card payment that a bank reports twice is matched and counted once.</p>
+      these out of your totals. A debit-card payment that a bank reports twice is matched and counted once, and so is a
+      refund, which goes back to the category of what you bought.</p>
+    <p>Money is between your own accounts when the other side is you: your name as any bank prints it (Greek or Latin
+      letters, in either order, even cut short), or the number of one of your accounts. Add the names banks use for you in
+      Settings. Shop names only count as whole words, so a short one like "AB" doesn't match inside another word. When a
+      bank changes a payment's text after it first appears, ebby sorts it again.</p>
+    <p>Only income from a payer who pays you most months counts as pay. A refund, a friend paying you back or a one-off
+      transfer is still shown, but doesn't count unless you switch it on.</p>
   </div>
 
   <div class="card prose">
     <div class="card-h"><h2><i data-i="check-circle-outline"></i>Teaching it</h2></div>
     <p>To move a payment, pick its new category. You can move just that one payment, or every payment to the same payee,
-      past and future. ebby re-sorts your history right away, so last month's totals change too.</p>
+      past and future. Card payments with no shop name move by their type of shop. ebby re-sorts your history right away, so last month's totals change too.</p>
     <p>The <b>Sorter</b>, in the Assistant tab, collects payees left in Other over the last 90 days, biggest first. You
       can clear them in a few taps. With the assistant switched on, each one comes with a guess and the reason for it.</p>
     <p>Some payments only you can explain, like a transfer that's your half of the rent, or a shop where you buy presents.
