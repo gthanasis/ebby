@@ -1,14 +1,19 @@
 /**
- * The sorting agent: after a bank sync, it goes through the payees the rules left in Other and either sorts them
- * (when the clues settle it) or asks the person, with its guesses as the answers.
+ * The sorting agent: after a bank sync it goes through what the rules couldn't settle, and does what it's sure of.
  *
- * Its memory is what the person told the assistant (memory.ts) and its own decisions (sorting_decisions): what it
- * sorted, asked or left for later, and what the person said back. A payee is looked at once; one left for later
- * again after a week; one the person told it something new about, afresh. Corrections (an undo, an answer it
- * didn't guess) go into every later run, so it learns this person's ways.
+ * - Payees left in Other: it sorts the ones the clues settle, and asks about the rest in things to check, its guesses
+ *   as the answers.
+ * - Payments that look misfiled (one ΔΕΗ in Shopping when the rest are Utilities): it drafts the move, which waits in
+ *   things to check for a yes.
+ * - Anything else it notices with the chat's tools (a regular payee that is plainly an empty fixed cost, say): a draft
+ *   in things to check, too. Only sorting a payee happens without a tap, and that can be undone.
  *
- * It runs its own short tool loop rather than the chat's: no conversation is kept, and nothing it does waits for a
- * button. What it sorts is shown with the reason and can be undone (undoSorted).
+ * Then it tells the person in the chat: a short post with what it moved and what it asks.
+ *
+ * Its memory: what the person told the assistant and what it learned from them (memory.ts; every undo and every answer
+ * it didn't guess becomes a line there, which the person can read and forget), and its own decisions
+ * (sorting_decisions), so it never asks twice: a payee is looked at once, one left for later again after a week, one
+ * the person said something new about afresh, and a payment it reviewed never again.
  */
 
 import type Anthropic from "@anthropic-ai/sdk";
@@ -17,7 +22,8 @@ import * as clock from "../../shared/clock.js";
 import * as db from "../../shared/db.js";
 import type { Conn, Row } from "../../shared/db.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
-import { fmt2, isoUtc, parseIso, pyDumps } from "../../shared/utils/python.js";
+import * as rulesRepo from "../../shared/ledger/rules.js";
+import { dayMonth, fmt2, fmt2c, isoUtc, parseIso, PyDate, pyDumps, sorted } from "../../shared/utils/python.js";
 import { CATEGORIES } from "../../shared/categories.js";
 import { localToday } from "../../shared/months.js";
 import { clearServiceCategory, hasRule, setServiceCategories } from "../banks/ingest.js";
@@ -30,13 +36,15 @@ import * as decisionsRepo from "./decisions_repo.js";
 import type { Decision } from "./decisions_repo.js";
 import * as memory from "./memory.js";
 import { SORTING_AGENT } from "./prompts/sorting_agent.js";
+import { APP_MAP } from "./prompts/app_map.js";
+import * as chat from "./service.js";
 import { categoryList, describe, facts } from "./sorter.js";
 
-const BATCH = 12;         // payees a run looks at
-const MAX_ROUNDS = 6;     // model calls a run makes at most
-const LATER_DAYS = 7;     // a payee left undecided is looked at again after this
-const CORRECTIONS = 20;   // the person's latest corrections, read on every run
-const SEARCH_ROWS = 15;
+const BATCH = 12;          // payees a run looks at
+const REVIEW = 8;          // payments that look misfiled, a run
+const MAX_ROUNDS = 10;     // model calls a run makes at most
+const LATER_DAYS = 7;      // a payee left undecided is looked at again after this
+const REVIEW_DAYS = 365;   // how far back it looks for misfiled payments
 
 type Message = Anthropic.Beta.BetaMessageParam;
 type Reply = { content: Anthropic.Beta.BetaContentBlock[]; stop_reason: string | null };
@@ -51,13 +59,17 @@ const PAYEE = { type: "string", description: "The payee exactly as listed" };
 const REASON = { type: "string", description: "One short sentence for the person, naming the clue" };
 const CATEGORY = { type: "string", enum: Object.keys(CATEGORIES) };
 
+const CHAT_TOOLS = new Set(["read_app", "describe_change", "propose_change", "find_payments", "totals",
+  "propose_set_payment_category", "propose_set_category", "propose_commitment"]);
+
 const TOOLS = [
-  tool("search_payments", "This person's payments from the last 18 months whose payee or bank text contains the words, newest first, with the category each is in. To see how they sorted similar payees.",
-    { text: { type: "string", description: "A word or two of a payee's name" } }),
-  tool("sort_payee", "Move every payment to this payee, now and later, to a category. Only when the clues settle it.",
+  tool("sort_payee", "Move every payment to a listed payee, now and later, to a category. Only when the clues settle it.",
     { payee: PAYEE, category: CATEGORY, reason: REASON }),
-  tool("ask_person", "Ask the person where this payee goes, offering your guesses as the answers.",
+  tool("ask_person", "Ask the person where a listed payee goes, in things to check, offering your guesses as the answers.",
     { payee: PAYEE, guesses: { type: "array", items: CATEGORY, description: "One to three categories, likeliest first" }, reason: REASON }),
+  // The chat's, for what sorting needs: reading anything the app shows, and drafts, which wait in things to check
+  // for a yes. Not all of them: a request takes only so many strict tools.
+  ...chat.TOOLS.filter((t) => CHAT_TOOLS.has(t.name)),
 ];
 
 /** Whether a payee is due a look: never looked at, or left for later over a week ago. */
@@ -81,47 +93,64 @@ export async function waiting(conn: Conn, limit = BATCH): Promise<SortItem[]> {
   return out;
 }
 
-/** What the person said back to earlier decisions, newest first, as the agent reads it. */
-function corrections(decisions: Decision[]): string[] {
-  const name = (c: string | null) => (c && CATEGORIES[c]?.[0]) || c;
-  return decisions.filter((d) => d.answer && d.answer !== d.category).slice(0, CORRECTIONS).map((d) =>
-    d.answer === "undone" ? `You sorted "${d.service}" as ${name(d.category)}; they undid it.`
-      : d.answer === "none" ? `You asked about "${d.service}" (${JSON.parse(d.guesses).map(name).join(", ")}); none of those was right.`
-      : `You ${d.action === "sorted" ? "sorted" : "guessed"} "${d.service}" as ${name(d.category)}; they put it in ${name(d.answer)}.`);
-}
+export interface Suspect { id: string; payee: string; date: string; amount: number; category: string; usual: string; others: number }
 
-async function briefing(conn: Conn, batch: SortItem[]): Promise<string> {
-  const parts = [`Today is ${localToday().isoformat()}.`];
-  const remembered = (await memory.list(conn)).map((m) => `- ${m.text}${m.service ? ` (said about ${m.service})` : ""}`);
-  if (remembered.length) parts.push(`What the person told you to remember:\n${remembered.join("\n")}`);
-  const fixed = corrections(await decisionsRepo.all(conn));
-  if (fixed.length) parts.push(`How they corrected you before:\n${fixed.map((l) => `- ${l}`).join("\n")}`);
-  parts.push(`Payees waiting in Other (${batch.length}):\n\n${batch.map(facts).join("\n\n")}`);
-  return parts.join("\n\n");
-}
-
-async function searchPayments(text: string): Promise<string> {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return "Give a word to look for.";
-  const from = localToday().addDays(-548).isoformat();
-  const rows = await db.connect((conn) => transactionsRepo.search(conn, { from }));
-  const out = [];
+/** Spending payments filed apart from the rest of their payee's: at least two thirds of its payments in one category,
+ * this one in another. Never one the person filed by hand, nor one already reviewed. Biggest first. */
+export async function suspects(conn: Conn, limit = REVIEW): Promise<Suspect[]> {
+  const today = localToday();
+  const rows = await transactionsRepo.spendRows(conn, today.addDays(-REVIEW_DAYS).isoformat(), today.isoformat());
+  const rules = await rulesRepo.all(conn);
+  const seen = new Set((await decisionsRepo.all(conn)).map((d) => d.service));
+  const byPayee = new Map<string, typeof rows>();
   for (const r of rows) {
-    const payee = serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc);
-    const hay = `${payee} ${r.merchant || ""} ${r.description || ""}`.toLowerCase();
-    if (!words.every((w) => hay.includes(w))) continue;
-    out.push(`${r.date} | ${fmt2(r.amount)} | ${payee} | ${r.category}`);
-    if (out.length >= SEARCH_ROWS) break;
+    const name = serviceName(r.merchant, r.description, Boolean(r.is_card), r.mcc);
+    byPayee.set(name, [...(byPayee.get(name) ?? []), r]);
   }
-  return out.length ? out.join("\n") : "No payments match.";
+  const out: Suspect[] = [];
+  for (const [payee, rs] of byPayee) {
+    if (rs.length < 3) continue;
+    const counts = new Map<string, number>();
+    for (const r of rs) counts.set(r.category, (counts.get(r.category) ?? 0) + 1);
+    const [usual, n] = sorted(counts.entries(), ([c, k]) => [-k, c])[0];
+    if (n * 3 < rs.length * 2) continue;
+    for (const r of rs) {
+      if (r.category === usual || r.category === "other" || `tx:${r.id}` in rules || seen.has(`tx:${r.id}`)) continue;
+      out.push({ id: r.id, payee, date: r.date, amount: r.amount, category: r.category, usual, others: n });
+    }
+  }
+  return sorted(out, (s) => [-s.amount, s.id]).slice(0, limit);
+}
+
+const label = (c: string | null) => (c && CATEGORIES[c]?.[0]) || c || "";
+
+async function briefing(conn: Conn, batch: SortItem[], review: Suspect[]): Promise<string> {
+  const parts = [`Today is ${localToday().isoformat()}.`];
+  const lines = await memory.promptLines(conn);
+  if (lines.text) parts.push(`What the person told you, and what you learned from their answers (id, then the line):\n${lines.text}`);
+  if (batch.length) parts.push(`Payees waiting in Other (${batch.length}):\n\n${batch.map(facts).join("\n\n")}`);
+  if (review.length) {
+    parts.push(`Payments that may be in the wrong place (${review.length}): draft a move with propose_set_payment_category when it's `
+      + `plainly misfiled; leave it when it could be right.\n`
+      + review.map((s) => `- id ${chat.ref(s.id)}: ${s.payee}, €${fmt2(s.amount)} on ${s.date}, in ${label(s.category)}; `
+        + `${s.others} other payments to ${s.payee} are in ${label(s.usual)}.`).join("\n"));
+  }
+  return parts.join("\n\n");
 }
 
 type Outcome = { action: "sorted" | "asked"; category: string; guesses: string[]; reason: string };
 
-/** Runs one tool call, recording a decision in outcomes. Returns what the model is told. */
-async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, SortItem>, outcomes: Map<string, Outcome>): Promise<[string, boolean]> {
-  const args = use.input as Row;
-  if (use.name === "search_payments") return [await searchPayments(String(args.text ?? "")), false];
+/** Runs one tool call. Sorting and asking are recorded in outcomes; drafts are stored at once, waiting in things to
+ * check, and their ids kept in drafts. Returns what the model is told. */
+async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, SortItem>, outcomes: Map<string, Outcome>, drafts: number[]): Promise<[string, boolean]> {
+  const args = { ...(use.input as Row) };
+  if (chat.readOf(use.name)) return [pyDumps(await db.connect((conn) => chat.runRead(conn, use.name, args)), { ensureAscii: false }), false];
+  if (use.name.startsWith("propose_")) {
+    const out = await db.connect((conn) => chat.propose(conn, chat.AGENT_CONVERSATION, use.name, args));
+    if (out.error) return [String(out.error), true];
+    drafts.push(out.action_id);
+    return ["Added to things to check.", false];
+  }
   // The name as listed; a model may change its case or spacing.
   const key = (n: string) => n.toLowerCase().replace(/\s+/g, " ").trim();
   const payee = [...batch.keys()].find((p) => key(p) === key(String(args.payee ?? "")));
@@ -137,7 +166,7 @@ async function call(use: Anthropic.Beta.BetaToolUseBlock, batch: Map<string, Sor
     const guesses = [...new Set<string>((args.guesses ?? []).filter((g: string) => g in CATEGORIES && g !== "other"))].slice(0, 3);
     if (!guesses.length) return ["Give at least one category to offer.", true];
     outcomes.set(payee, { action: "asked", category: guesses[0], guesses, reason });
-    return ["Asked.", false];
+    return ["Added to things to check.", false];
   }
   return [`No tool named ${use.name}.`, true];
 }
@@ -149,18 +178,20 @@ async function claudeModel(): Promise<Model> {
   return async (system, tools, messages) => {
     const response = await claude.client.beta.messages.create({
       model, max_tokens: 8000, system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], tools: tools as any, messages,
-      output_config: { effort: "low" }, ...ai.fallback(model),
+      output_config: { effort: "low" }, cache_control: { type: "ephemeral" }, ...ai.fallback(model),
     } as any) as Anthropic.Beta.BetaMessage;
     await ai.record(claude, model, response.usage);
     return response;
   };
 }
 
-/** One run for the current person. Returns how many payees it sorted and asked about; nothing when there was nothing
- * to look at, or no Claude to ask (no key, or the allowance is spent). */
-export async function run(model: Model | null = null): Promise<{ sorted: number; asked: number } | null> {
-  const items = await db.connect((conn) => waiting(conn));
-  if (!items.length) return null;
+export type RunResult = { sorted: number; asked: number; drafted: number };
+
+/** One run for the current person. Returns what it did; null when there was nothing to look at, or no Claude to ask
+ * (no key, or the allowance is spent). */
+export async function run(model: Model | null = null): Promise<RunResult | null> {
+  const [items, review] = await db.connect(async (conn) => [await waiting(conn), await suspects(conn)] as const);
+  if (!items.length && !review.length) return null;
   if (!model) {
     if (!(await ai.available())) return null;
     try {
@@ -171,11 +202,13 @@ export async function run(model: Model | null = null): Promise<{ sorted: number;
     }
   }
   const batch = new Map(items.map((i) => [i.service, i]));
-  const system = SORTING_AGENT.replace("{categories}", categoryList());
-  const messages: Message[] = [{ role: "user", content: await db.connect((conn) => briefing(conn, items)) }];
+  const system = SORTING_AGENT.replace("{categories}", categoryList()).replace("{app}", APP_MAP);
+  const messages: Message[] = [{ role: "user", content: await db.connect((conn) => briefing(conn, items, review)) }];
   const outcomes = new Map<string, Outcome>();
+  const drafts: number[] = [];
+  let note = "";
   let failed = false;
-  for (let round = 0; round < MAX_ROUNDS && outcomes.size < batch.size; round++) {
+  for (let round = 0; round < MAX_ROUNDS; round++) {
     let reply: Reply;
     try {
       reply = await model(system, TOOLS, messages);
@@ -185,25 +218,36 @@ export async function run(model: Model | null = null): Promise<{ sorted: number;
       break;
     }
     messages.push({ role: "assistant", content: reply.content as any });
+    note = reply.content.filter((b) => b.type === "text").map((b) => (b as Anthropic.Beta.BetaTextBlock).text).join("\n").trim() || note;
     const uses = reply.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
     if (!uses.length) break;
     const results = [];
     for (const u of uses) {
-      const [content, isError] = await call(u, batch, outcomes);
+      const [content, isError] = await call(u, batch, outcomes, drafts);
       results.push({ type: "tool_result" as const, tool_use_id: u.id, content, ...(isError ? { is_error: true } : {}) });
     }
     const left = [...batch.keys()].filter((p) => !outcomes.has(p));
-    if (left.length && round < MAX_ROUNDS - 1) results.push({ type: "text", text: `Still to decide: ${left.map((p) => `"${p}"`).join(", ")}.` } as any);
+    const nudge = left.length ? `Still to decide: ${left.map((p) => `"${p}"`).join(", ")}.` : "Every payee is decided. Write the note for the person.";
+    if (round < MAX_ROUNDS - 1) results.push({ type: "text", text: nudge } as any);
     messages.push({ role: "user", content: results });
   }
-  return db.connect((conn) => save(conn, failed ? items.filter((i) => outcomes.has(i.service)) : items, outcomes));
+  // A run cut short keeps what it decided; the rest, payments to review too, are looked at next time.
+  return db.connect((conn) => save(conn, failed ? items.filter((i) => outcomes.has(i.service)) : items, failed ? [] : review, outcomes, drafts, note));
 }
 
-/** Applies a run's decisions: the payees it sorted move (the history sorted again once), the rest are kept as asked
- * or for later. */
-async function save(conn: Conn, items: SortItem[], outcomes: Map<string, Outcome>): Promise<{ sorted: number; asked: number }> {
+/** A note as the post shows it: its first line, when short, is the headline. */
+function split(note: string, fallback: string): { headline: string; text: string } {
+  const lines = note.split("\n").map((l) => l.replace(/^[#*\s]+|\*+$/g, "").trim()).filter(Boolean);
+  if (lines.length && lines[0].length <= 64) return { headline: lines[0], text: lines.slice(1).join(" ") };
+  return { headline: fallback, text: lines.join(" ") };
+}
+
+/** Applies a run's decisions: the payees it sorted move (the history sorted again once), the rest are kept as asked or
+ * for later, the payments it reviewed are marked so, and it posts what it did in the chat. */
+async function save(conn: Conn, items: SortItem[], review: Suspect[], outcomes: Map<string, Outcome>, drafts: number[], note: string): Promise<RunResult> {
   const at = isoUtc(clock.now(), "seconds");
   const moves = [];
+  const checks: { title: string; detail: string | null }[] = [];
   for (const item of items) {
     const o = outcomes.get(item.service);
     // The person may have placed it while the agent was thinking: theirs wins.
@@ -213,9 +257,22 @@ async function save(conn: Conn, items: SortItem[], outcomes: Map<string, Outcome
       guesses: pyDumps(o?.guesses ?? []), reason: o?.reason ?? "", created_at: at,
     });
     if (o?.action === "sorted") moves.push({ name: item.service, category: o.category });
+    if (o?.action === "asked") checks.push({ title: `What was ${item.service}?`, detail: `€${fmt2c(item.amount)} · ${dayMonth(PyDate.fromisoformat(item.date.slice(0, 10)), true)}` });
+  }
+  for (const s of review) {
+    await decisionsRepo.put(conn, { service: `tx:${s.id}`, tx_id: s.id, action: "reviewed", category: null, guesses: "[]", reason: "", created_at: at });
   }
   await setServiceCategories(conn, moves);
-  return { sorted: moves.length, asked: [...outcomes.values()].filter((o) => o.action === "asked").length };
+  for (const d of await chat.agentDrafts(conn)) if (drafts.includes(d.id)) checks.push({ title: d.summary, detail: d.detail });
+  const result = { sorted: moves.length, asked: [...outcomes.values()].filter((o) => o.action === "asked").length, drafted: drafts.length };
+  if (moves.length || checks.length) {
+    const fallback = moves.length ? `Sorted ${moves.length} ${moves.length === 1 ? "payee" : "payees"}` : `${checks.length} ${checks.length === 1 ? "thing" : "things"} to check`;
+    await chat.post(conn, {
+      ...split(note, fallback), checks,
+      sorted: moves.map((m) => ({ service: m.name, category: m.category, label: label(m.category), undone: false })),
+    });
+  }
+  return result;
 }
 
 // ---------- what the person sees and says ----------
@@ -239,21 +296,30 @@ export async function openAsks(conn: Conn): Promise<(Decision & { guessed: strin
   return out;
 }
 
-/** The person placed a payee (from a question, the sorter or anywhere a payee is moved): the agent's decision about
- * it is answered, so it learns from it and doesn't ask again. */
+const now = () => isoUtc(clock.now(), "seconds");
+
+/** The person placed a payee (from a question, the sorter or anywhere a payee is moved): the agent's decision about it
+ * is answered. When that isn't what the agent sorted or guessed first, it learns the line. */
 export async function answered(conn: Conn, service: string, category: string) {
-  await decisionsRepo.answer(conn, service, category, isoUtc(clock.now(), "seconds"));
+  const d = await decisionsRepo.of(conn, service);
+  if (!d || d.answer != null || (d.action !== "sorted" && d.action !== "asked")) return;
+  await decisionsRepo.answer(conn, service, category, now());
+  if (category !== d.category) await memory.learn(conn, service, `${service} goes in ${label(category)}.`);
 }
 
 /** "None of these": the payee stays in Other for the person to sort, and the agent doesn't ask again. */
 export async function noneOfThese(conn: Conn, service: string) {
-  await decisionsRepo.answer(conn, service, "none", isoUtc(clock.now(), "seconds"));
+  const d = await decisionsRepo.of(conn, service);
+  await decisionsRepo.answer(conn, service, "none", now());
+  if (d) await memory.learn(conn, service, `${service} isn't ${(JSON.parse(d.guesses) as string[]).map(label).join(" or ")}.`);
 }
 
-/** Takes back what the agent sorted: the payee's payments go back to Other, and it won't sort that payee again. */
+/** Takes back what the agent sorted: the payee's payments go back to Other, it won't sort that payee again, and it
+ * learns not to sort it so. */
 export async function undoSorted(conn: Conn, service: string): Promise<number> {
   const d = await decisionsRepo.of(conn, service);
   if (!d || d.action !== "sorted" || d.answer != null) return 0;
-  await decisionsRepo.answer(conn, service, "undone", isoUtc(clock.now(), "seconds"));
+  await decisionsRepo.answer(conn, service, "undone", now());
+  await memory.learn(conn, service, `Don't sort ${service} as ${label(d.category)}.`);
   return clearServiceCategory(conn, service);
 }

@@ -110,7 +110,7 @@ export const PhoneKept = z.strictObject({
 
 /** Something ebby can't tell on its own, with its guess as the primary choice. */
 export const PhoneQuestion = z.strictObject({
-  id: z.string(), kind: z.enum(["bill", "same_bill", "one_off"]), title: z.string(), detail: z.string(), amount: z.number(),
+  id: z.string(), kind: z.enum(["bill", "same_bill", "one_off", "category", "change"]), title: z.string(), detail: z.string(), amount: z.number(),
   /** A question about one payment says whom it went to and when; the others are about a payee over months. */
   payee: z.string().nullable(), date: z.string().nullable(),
   /** hint: what that answer changes, in a line under it. */

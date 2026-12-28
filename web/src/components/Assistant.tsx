@@ -128,6 +128,8 @@ function ChatRow({ it, onDone, onFail }: { it: ChatItem; onDone: (items: ChatIte
   if (it.type !== "action") {
     if (it.type === "me") return <div className="me">{it.text}</div>;
     if (it.type === "bot") return <div className="bot">{it.text}</div>;
+    // ebby's own note after it sorted on its own; the phone shows its cards, here the words are enough.
+    if (it.type === "post") return <div className="bot"><b>{it.headline}</b>{it.text && <><br />{it.text}</>}</div>;
     return <div className="note-line">{it.text.replace(/^I confirmed: .*?Result: /, "").replace(/^I cancelled: /, "Cancelled: ")}</div>;
   }
   const pending = it.status === "pending";

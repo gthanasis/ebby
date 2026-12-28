@@ -59,7 +59,7 @@ async function syncIfDue() {
  * left one undecided. It returns at once when nothing is waiting, so every round can check. */
 async function sortPayments() {
   const done = await agent.run();
-  if (done && (done.sorted || done.asked)) console.info(`user ${db.currentUser()}: sorting agent sorted ${done.sorted}, asked about ${done.asked}`);
+  if (done && (done.sorted || done.asked || done.drafted)) console.info(`user ${db.currentUser()}: sorting agent sorted ${done.sorted}, asked about ${done.asked}, drafted ${done.drafted}`);
 }
 
 /** Also flushes alerts held back during quiet hours. */

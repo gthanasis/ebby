@@ -14,6 +14,10 @@ export type ChatItem = z.infer<typeof S.ChatItem>;
 export type Conversation = z.infer<typeof S.Conversation>;
 export type SortItem = z.infer<typeof S.SortItem>;
 export type MemoryLine = z.infer<typeof S.MemoryLine>;
+export type Post = z.infer<typeof S.Post>;
+
+/** The stored block type of the sorting agent's post in the chat: shown, never sent to Claude. */
+export const POST = "ebby_post";
 
 export function toMemoryLine(r: { id: number; text: string; source: string; service: string | null; created_at: string; used: number }): MemoryLine {
   return { id: r.id, text: r.text, source: r.source as MemoryLine["source"], service: r.service, created_at: r.created_at, used: r.used };
@@ -21,13 +25,20 @@ export function toMemoryLine(r: { id: number; text: string; source: string; serv
 
 /** How the assistant's context note starts; it's stored with your message but never shown. */
 export const CONTEXT = "[Context";
+/** How the note for Claude beside an agent's post starts; never shown either. */
+export const AGENT_NOTE = "[ebby's own run";
 
 export function toChatAction(r: Pick<AssistantAction, "id" | "kind" | "summary" | "status">, detail: string | null): ChatAction {
   return { type: "action", id: r.id, kind: r.kind, summary: r.summary, status: r.status as ChatAction["status"], detail };
 }
 
-/** One stored content block as the tab shows it, or null when it isn't shown. */
-export function toChatItem(role: string, block: Row, actions: Map<number, ChatAction>): ChatItem | null {
+/** One stored content block as the tab shows it, or null when it isn't shown. undone: payees whose sorting the person
+ * took back, so the agent's post shows them so. */
+export function toChatItem(role: string, block: Row, actions: Map<number, ChatAction>, undone: Set<string> = new Set()): ChatItem | null {
+  if (block.type === POST) {
+    return { type: "post", at: block.at, headline: block.headline, text: block.text, checks: block.checks,
+      sorted: block.sorted.map((s: Row) => ({ service: s.service, category: s.category, label: s.label, undone: undone.has(s.service) })) };
+  }
   if (role === "assistant") return block.type === "text" && (block.text || "").trim() ? { type: "bot", text: block.text } : null;
   if (role !== "user") return null;
   if (block.type === "tool_result") {
@@ -35,7 +46,7 @@ export function toChatItem(role: string, block: Row, actions: Map<number, ChatAc
     try { res = typeof block.content === "string" ? JSON.parse(block.content) : {}; } catch { res = {}; }
     return res && typeof res === "object" && actions.has(res.action_id) ? actions.get(res.action_id)! : null;
   }
-  if (block.type !== "text" || block.text.startsWith(CONTEXT)) return null;
+  if (block.type !== "text" || block.text.startsWith(CONTEXT) || block.text.startsWith(AGENT_NOTE)) return null;
   if (block.text.startsWith("[I ")) return { type: "note", text: block.text.replace(/^\[+|\]+$/g, "") };
   return { type: "me", text: block.text };
 }
