@@ -187,6 +187,7 @@ export interface Transactions {
   not_fixed: Generated<boolean>;
   one_off: string | null;
   raw: string;
+  regular_pay: boolean | null;
   status: string;
   user_id: Generated<number>;
 }

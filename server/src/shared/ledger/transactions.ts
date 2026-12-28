@@ -315,17 +315,31 @@ export async function fixedRows(conn: Conn, firstDay: string, lastDay: string): 
 export async function detail(conn: Conn, id: string): Promise<(PayeeFields & {
   id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
   account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-  one_off: OneOff | null; as_pay: boolean | null;
+  one_off: OneOff | null; as_pay: boolean | null; regular_pay: boolean | null;
 }) | undefined> {
   return (await conn.execute<PayeeFields & {
     id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
     account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-    one_off: OneOff | null; as_pay: boolean | null;
+    one_off: OneOff | null; as_pay: boolean | null; regular_pay: boolean | null;
   }>(`SELECT t.id, t.date, t.amount, t.currency, t.category, t.status, t.merchant, t.description, t.mcc, a.is_card,
         NULLIF(t.raw::json->>'booking_date', t.date) AS booked, a.name AS account_name, a.bank, a.last4,
         t.commitment_id, c.name AS commitment, (t.commitment_pinned IS NOT NULL OR t.not_fixed) AS pinned,
-        t.one_off, t.as_pay
+        t.one_off, t.as_pay, t.regular_pay
       FROM transactions t JOIN accounts a ON a.id = t.account LEFT JOIN commitments c ON c.id = t.commitment_id WHERE t.id = ?`, [id])).one();
+}
+
+/** Income with who paid it, for telling pay from the rest. */
+export async function incomeRows(conn: Conn): Promise<{ id: string; account: string; date: string; merchant: string; description: string }[]> {
+  return (await conn.execute<{ id: string; account: string; date: string; merchant: string; description: string }>(`
+    SELECT id, account, date, merchant, description FROM transactions
+    WHERE category = 'income' AND amount > 0 AND currency = 'EUR' AND duplicate_of IS NULL ORDER BY date, id`)).rows;
+}
+
+/** Marks which income is pay (from a regular payer) and which isn't; everything else isn't income, so isn't either. */
+export async function setRegularPay(conn: Conn, regular: string[], irregular: string[]) {
+  await conn.execute("UPDATE transactions SET regular_pay = NULL WHERE regular_pay IS NOT NULL AND NOT (id = ANY(?) OR id = ANY(?))", [regular, irregular]);
+  await conn.execute("UPDATE transactions SET regular_pay = true WHERE id = ANY(?) AND regular_pay IS DISTINCT FROM true", [regular]);
+  await conn.execute("UPDATE transactions SET regular_pay = false WHERE id = ANY(?) AND regular_pay IS DISTINCT FROM false", [irregular]);
 }
 
 /** Says whether money that came in counts as pay; null goes back to its category deciding (income counts). */
@@ -339,7 +353,7 @@ export type MoneyIn = PayeeFields & { id: string; date: string; amount: number; 
 export async function moneyIn(conn: Conn, start: string, end: string): Promise<MoneyIn[]> {
   return (await conn.execute<MoneyIn>(`
     SELECT t.id, t.date, t.amount, t.category, t.merchant, t.description, t.mcc, a.is_card, a.name AS account_name,
-      COALESCE(${PAY_SQL.replace(/\b(as_pay|category|currency)\b/g, "t.$1")}, false) AS counted
+      COALESCE(${PAY_SQL.replace(/\b(as_pay|regular_pay|category|currency)\b/g, "t.$1")}, false) AS counted
     FROM transactions t JOIN accounts a ON a.id = t.account
     WHERE t.date >= ? AND t.date < ? AND t.amount > 0 AND t.duplicate_of IS NULL AND t.currency = 'EUR'
     ORDER BY t.date, t.amount DESC, t.id`, [start, end])).rows;

@@ -12,6 +12,7 @@ import { categorize, merchantName, TOP_UP_MCC } from "../../shared/categories.js
 import { accountNumbers, NOBODY, type Own } from "../../shared/names.js";
 import { assignCommitments, renameService } from "../commitments/service.js";
 import { serviceIdsAnywhere, serviceName } from "../spending/services.js";
+import * as clock from "../../shared/clock.js";
 
 export async function upsertAccount(conn: Conn, acc: Row, bank: string) {
   const iban: string = acc.account_id?.iban || "";
@@ -127,7 +128,33 @@ export async function recategorize(conn: Conn) {
     const row = txRow(r.account, cards[r.account] ?? false, JSON.parse(r.raw), rules, r.mcc, own, names);
     await transactionsRepo.setSorted(conn, r.id, row[6], row[7], row[9]);
   }
+  await markRegularPay(conn);
   await assignCommitments(conn);
+}
+
+// Pay comes from a payer who pays most months: in at least this many months, and in at least this share of the months
+// since it first paid. A refund, a friend paying you back or a one-off transfer doesn't.
+export const PAY_MONTHS = 3;
+export const PAY_SHARE = 0.5;
+
+/** Works out which income is pay. A payer is the account it went into and who paid, references left out (a salary's
+ * text carries a new reference every month). */
+export async function markRegularPay(conn: Conn) {
+  const rows = await transactionsRepo.incomeRows(conn);
+  const byPayer = new Map<string, typeof rows>();
+  for (const r of rows) {
+    const payer = `${r.account}\u0000${serviceName(r.merchant, r.description, false, null)}`;
+    byPayer.set(payer, [...(byPayer.get(payer) ?? []), r]);
+  }
+  const month = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+  const now = month(clock.today().isoformat());
+  const regular: string[] = [], irregular: string[] = [];
+  for (const paid of byPayer.values()) {
+    const months = new Set(paid.map((r) => month(r.date)));
+    const since = now - Math.min(...months) + 1;
+    (months.size >= PAY_MONTHS && months.size >= since * PAY_SHARE ? regular : irregular).push(...paid.map((r) => r.id));
+  }
+  await transactionsRepo.setRegularPay(conn, regular, irregular);
 }
 
 // A debit card's purchase shows up twice: on the card (category code, no name) and a few days later on its

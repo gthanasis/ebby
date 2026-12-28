@@ -7,6 +7,8 @@ import { CATEGORIES, categorize, merchantName, SPENDING } from "../src/shared/ca
 import { pyDumps } from "../src/shared/utils/python.js";
 import { users } from "./fixtures.js";
 import * as ingest from "../src/modules/banks/ingest.js";
+import * as transactionsRepo from "../src/shared/ledger/transactions.js";
+import { PAY_SQL } from "../src/shared/spend_sql.js";
 
 beforeAll(users);
 const out = (description: string, mcc: string | null = null, card = false) => categorize(description, mcc, true, card);
@@ -86,6 +88,31 @@ describe("categories", () => {
       return Object.fromEntries((await conn.execute("SELECT id, category FROM transactions")).rows.map((r) => [r.id, r.category]));
     }));
     expect(cats).toEqual({ "acc-R:0": "insurance", "acc-R:1": "health" });
+  });
+
+  it("pay is income from a payer who pays most months; a friend paying back or a one-off isn't, unless you say", async () => {
+    const me = await ensureUser("regular-pay@example.com");
+    process.env.EBBY_NOW = "2026-12-28T12:00:00Z";
+    try {
+      const pay = await db.asUser(me, () => db.connect(async (conn) => {
+        await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('acc-P', 'uid-P', 'Payroll', 0, 'Alpha Bank')");
+        const add = (id: string, date: string, amount: number, text: string) => conn.execute(`INSERT INTO transactions(id, account, date,
+          amount, currency, status, description, merchant, category, raw) VALUES(?, 'acc-P', ?, ?, 'EUR', 'BOOK', ?, ?, 'income', '{}')`,
+          [id, date, amount, text, text]);
+        // A salary with a new reference each month, four months running (one missed); a friend twice; a one-off.
+        for (const [i, month] of ["08", "09", "11", "12"].entries()) await add(`acc-P:s${i}`, `2026-${month}-25`, 2400, `ΕΝΤ.2026${month}25000000Ξ00${i}`);
+        await add("acc-P:f1", "2026-10-11", 30, "ΔΗΜΟΥ ΕΛΕΝΗ");
+        await add("acc-P:f2", "2026-12-11", 30, "ΔΗΜΟΥ ΕΛΕΝΗ");
+        await add("acc-P:o1", "2026-12-13", 500, "ΑWΒ 999001234567890");
+        await ingest.markRegularPay(conn);
+        const counted = () => conn.execute(`SELECT id FROM transactions WHERE ${PAY_SQL} ORDER BY id`).then((r) => r.rows.map((x) => x.id));
+        const before = await counted();
+        await transactionsRepo.setAsPay(conn, "acc-P:o1", true);  // you said the one-off was pay
+        return { before, after: await counted() };
+      }));
+      expect(pay.before).toEqual(["acc-P:s0", "acc-P:s1", "acc-P:s2", "acc-P:s3"]);
+      expect(pay.after).toEqual(["acc-P:o1", "acc-P:s0", "acc-P:s1", "acc-P:s2", "acc-P:s3"]);
+    } finally { delete process.env.EBBY_NOW; }
   });
 
   it("moving card payments that have no name saves one rule for their type of shop, which new ones follow", async () => {
