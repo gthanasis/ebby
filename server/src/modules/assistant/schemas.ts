@@ -35,7 +35,7 @@ export const ChatEvent = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("done"), conversation: z.number(), items: z.array(ChatItem) }),
 ]);
 
-/** Claude's guess for a payee, kept once made. */
+/** The sorting agent's guess for a payee it asked about, and why. */
 export const SortGuess = z.strictObject({ category: z.string(), reason: z.string(), at: z.string(), remembered: z.array(z.string()).optional() });
 
 /** One thing the assistant remembers. source: typed in Settings ("you"), kept from a payment, or agreed in chat. */
@@ -53,6 +53,9 @@ export const SortItem = z.strictObject({
 
 export const Sorter = z.strictObject({ items: z.array(SortItem), ai: z.boolean() });
 
+/** A payee the sorting agent moved by itself, with the reason it gives. */
+export const AgentSorted = z.strictObject({ service: z.string(), category: z.string(), reason: z.string(), at: z.string() });
+
 export const Finding = z.strictObject({ title: z.string(), detail: z.string(), amount: z.number(), unit: z.string(), category: z.string() });
 
 export const WeeklyRead = z.strictObject({
@@ -65,7 +68,7 @@ export const Explanation = z.strictObject({ headline: z.string(), points: z.arra
 
 const Moved = z.strictObject({ moved: z.number() });
 
-export const schemas = { ChatAction, ChatItem, Conversation, AssistantState, ChatEvent, SortGuess, MemoryLine, SortItem, Sorter, Finding, WeeklyRead, Explanation };
+export const schemas = { ChatAction, ChatItem, Conversation, AssistantState, ChatEvent, SortGuess, MemoryLine, SortItem, Sorter, AgentSorted, Finding, WeeklyRead, Explanation };
 
 export const responses = {
   "GET /api/assistant": AssistantState,
@@ -76,7 +79,8 @@ export const responses = {
   "POST /api/assistant/answer": z.strictObject({ moved: z.number(), questions: z.array(Question) }),
   "GET /api/sorter": Sorter,
   "POST /api/sorter/undo": Moved,
-  "POST /api/sorter/guess": SortGuess,
+  "GET /api/assistant/sorted": z.strictObject({ items: z.array(AgentSorted) }),
+  "POST /api/assistant/sorted/undo": z.strictObject({ moved: z.number(), items: z.array(AgentSorted) }),
   "GET /api/assistant/memory": z.array(MemoryLine),
   "POST /api/assistant/memory": z.array(MemoryLine),
   "PUT /api/assistant/memory/:id": z.array(MemoryLine),

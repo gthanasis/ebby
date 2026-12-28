@@ -28,7 +28,7 @@ const READS = [
   "/api/plan", "/api/goals", "/api/goals/overview",
   "/api/commitments", "/api/commitments/services", "/api/commitments/services?transfers=true",
   "/api/habits", "/api/habits/weekly", "/api/habits/rules/{habit}",
-  "/api/assistant", "/api/sorter", "/api/assistant/memory",
+  "/api/assistant", "/api/sorter", "/api/assistant/memory", "/api/assistant/sorted",
   "/api/fixed", "/api/fixed?month=2026-09", "/api/kept", "/api/kept?months=2", "/api/payment?id={payment}",
   "/api/phone/month", "/api/phone/bills", "/api/phone/bills?month=2026-09", "/api/phone/spending", "/api/phone/spending?month=2026-09",
   "/api/phone/category?category=delivery", "/api/phone/category?category=groceries&month=2026-09", "/api/phone/kept", "/api/phone/pay", "/api/phone/pay?month=2026-09",

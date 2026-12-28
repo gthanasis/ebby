@@ -221,10 +221,25 @@ export async function moveService(conn: Conn, ids: string[], category: string): 
 
 /** All payments to a service go to category, now and in future (rules keyed by merchant). */
 export async function setServiceCategory(conn: Conn, name: string, category: string): Promise<number> {
-  const rows = await serviceIdsAnywhere(conn, name);
-  for (const key of new Set(rows.map(serviceRuleKey))) await rulesRepo.set(conn, key, category);
-  await recategorize(conn);
-  return rows.length;
+  return (await setServiceCategories(conn, [{ name, category }]))[0];
+}
+
+/** Several payees at once, sorting the history again only once. Returns how many payments each moved. */
+export async function setServiceCategories(conn: Conn, moves: { name: string; category: string }[]): Promise<number[]> {
+  const moved = [];
+  for (const m of moves) {
+    const rows = await serviceIdsAnywhere(conn, m.name);
+    for (const key of new Set(rows.map(serviceRuleKey))) await rulesRepo.set(conn, key, m.category);
+    moved.push(rows.length);
+  }
+  if (moves.length) await recategorize(conn);
+  return moved;
+}
+
+/** Whether the person has already said where a payee goes: a rule of theirs covers any of its payments. */
+export async function hasRule(conn: Conn, name: string): Promise<boolean> {
+  const rules = await rulesRepo.all(conn);
+  return (await serviceIdsAnywhere(conn, name)).some((r) => serviceRuleKey(r) in rules || `tx:${r.id}` in rules);
 }
 
 /** Gives the payee of payment txId your own name, for every payment to it now and in future; an empty name gives it

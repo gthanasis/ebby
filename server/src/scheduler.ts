@@ -5,6 +5,7 @@ import * as clock from "./shared/clock.js";
 import { config } from "./config.js";
 import * as ai from "./modules/assistant/ai.js";
 import * as aiUsage from "./modules/assistant/ai_usage.js";
+import * as agent from "./modules/assistant/agent.js";
 import * as alerts from "./modules/alerts/service.js";
 import * as push from "./modules/alerts/push.js";
 import * as ingest from "./modules/banks/ingest.js";
@@ -54,6 +55,13 @@ async function syncIfDue() {
   if (due) await sync();
 }
 
+/** The sorting agent looks at what the rules left in Other: after a sync brought new payments, or a week after it
+ * left one undecided. It returns at once when nothing is waiting, so every round can check. */
+async function sortPayments() {
+  const done = await agent.run();
+  if (done && (done.sorted || done.asked)) console.info(`user ${db.currentUser()}: sorting agent sorted ${done.sorted}, asked about ${done.asked}`);
+}
+
 /** Also flushes alerts held back during quiet hours. */
 async function sendAlerts() {
   await alerts.check();
@@ -72,7 +80,7 @@ async function sendWeeklyRead() {
 }
 
 /** One person's scheduled work, in order. A step that throws skips the rest for that person this round. */
-const STEPS = [recategorizeIfStale, redateIfStale, syncIfDue, sendAlerts, sendWeeklyRead];
+const STEPS = [recategorizeIfStale, redateIfStale, syncIfDue, sortPayments, sendAlerts, sendWeeklyRead];
 
 async function forUser() {
   for (const step of STEPS) await step();
@@ -81,7 +89,7 @@ async function forUser() {
 let started = false;
 
 /** Background loop, for each active person: sync every SYNC_HOURS (banks allow about 4 unattended fetches a day),
- * then cool-down alerts, and the weekly read on Monday mornings. */
+ * the sorting agent, then cool-down alerts, and the weekly read on Monday mornings. */
 export function runScheduler() {
   // The demo's banks are made up: nothing to sync, no alerts to send. EBBY_SCHEDULER=off keeps tests' data still.
   if (config.DEMO || started || !config.SCHEDULER) return;

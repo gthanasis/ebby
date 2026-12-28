@@ -9,6 +9,7 @@ import * as ai from "./ai.js";
 import * as assistant from "./service.js";
 import { CATEGORIES } from "../../shared/categories.js";
 import * as sorter from "./sorter.js";
+import * as agent from "./agent.js";
 import * as memory from "./memory.js";
 import { pyDumps } from "../../shared/utils/python.js";
 import { body, fail, int, mapErrors } from "../../shared/http.js";
@@ -64,7 +65,11 @@ export function routes(app: Hono) {
   app.post("/api/assistant/answer", async (c) => {
     const b = await body(c, z.object({ service: z.string(), category: z.string() }));
     if (!(b.category in CATEGORIES)) fail(400, "Unknown category");
-    return c.json(await db.connect(async (conn) => ({ moved: await setServiceCategory(conn, b.service, b.category), questions: await questions(conn) })));
+    return c.json(await db.connect(async (conn) => {
+      const moved = await setServiceCategory(conn, b.service, b.category);
+      await agent.answered(conn, b.service, b.category);
+      return { moved, questions: await questions(conn) };
+    }));
   });
 
   app.get("/api/sorter", async (c) => c.json({ items: await db.connect((conn) => sorter.items(conn)), ai: await ai.available() }));
@@ -73,6 +78,15 @@ export function routes(app: Hono) {
   app.post("/api/sorter/undo", async (c) => {
     const b = await body(c, z.object({ service: z.string() }));
     return c.json({ moved: await db.connect((conn) => clearServiceCategory(conn, b.service)) });
+  });
+
+  /** What the sorting agent moved by itself lately, with why. */
+  app.get("/api/assistant/sorted", async (c) => c.json({ items: await db.connect((conn) => agent.recentlySorted(conn)) }));
+
+  /** Take back what the agent sorted: the payee goes back to Other, and the agent won't sort it again. */
+  app.post("/api/assistant/sorted/undo", async (c) => {
+    const b = await body(c, z.object({ service: z.string() }));
+    return c.json(await db.connect(async (conn) => ({ moved: await agent.undoSorted(conn, b.service), items: await agent.recentlySorted(conn) })));
   });
 
   app.get("/api/assistant/memory", async (c) => c.json(await db.connect((conn) => memory.list(conn))));
@@ -91,10 +105,4 @@ export function routes(app: Hono) {
   app.delete("/api/assistant/memory/:id", async (c) =>
     c.json(await db.connect((conn) => memory.forget(conn, int(c.req.param("id"), "id", 0)))));
 
-  app.post("/api/sorter/guess", async (c) => {
-    const b = await body(c, z.object({ service: z.string() }));
-    const g = await db.connect((conn) => sorter.guess(conn, b.service));
-    if (!g) fail(502, "The assistant couldn't make a guess for this one.");
-    return c.json(g);
-  });
 }

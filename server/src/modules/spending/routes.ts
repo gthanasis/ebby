@@ -7,6 +7,7 @@ import * as clock from "../../shared/clock.js";
 import * as db from "../../shared/db.js";
 import * as ai from "../assistant/ai.js";
 import * as aiUsage from "../assistant/ai_usage.js";
+import * as agent from "../assistant/agent.js";
 import { CATEGORIES } from "../../shared/categories.js";
 import * as spending from "./service.js";
 import * as accountSettings from "../account/settings.js";
@@ -91,7 +92,9 @@ export function routes(app: Hono) {
     const b = await body(c, z.object({ category: z.string(), name: z.string(), to: z.string() }));
     if (!(b.to in CATEGORIES)) fail(400, "Unknown category");
     const moved = await db.connect(async (conn) => {
-      return ingest.moveService(conn, await serviceTransactionIds(conn, b.category, b.name), b.to);
+      const n = await ingest.moveService(conn, await serviceTransactionIds(conn, b.category, b.name), b.to);
+      await agent.answered(conn, b.name, b.to);  // a payee the sorting agent placed, placed elsewhere: it learns from it
+      return n;
     });
     return c.json({ moved });
   });

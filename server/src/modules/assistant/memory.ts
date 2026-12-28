@@ -2,27 +2,23 @@
  * chats. Nothing goes in without the person saying so. */
 
 import * as clock from "../../shared/clock.js";
-import * as db from "../../shared/db.js";
 import type { Conn } from "../../shared/db.js";
 import { fail } from "../../shared/http.js";
 import { isoUtc } from "../../shared/utils/python.js";
 import { type MemoryLine, toMemoryLine } from "./converters.js";
 import * as memoryRepo from "./memory_repo.js";
-
-const GUESS_KEY = "sorter_guesses";
+import * as decisionsRepo from "./decisions_repo.js";
 
 export const list = async (conn: Conn): Promise<MemoryLine[]> => (await memoryRepo.all(conn)).map(toMemoryLine);
 
-/** Keeps a line. Guesses already made for its payee (or every guess, for a line about no payee) are dropped, so the
- * next one reads it. */
+/** Keeps a line. The sorting agent's open questions and payees it left for later, about its payee (or all of them,
+ * for a line about no payee), are forgotten, so its next run reads the line. */
 export async function remember(conn: Conn, text: string, source: "you" | "payment" | "chat", service: string | null = null): Promise<MemoryLine[]> {
   const clean = text.trim().replace(/\s+/g, " ");
   if (!clean) fail(400, "Write what the assistant should remember");
   if (clean.length > 300) fail(400, "Keep it to a sentence or two");
   await memoryRepo.add(conn, { text: clean, source, service, created_at: isoUtc(clock.now(), "seconds") });
-  const guesses = (await db.getMeta(conn, GUESS_KEY)) || {};
-  if (service) delete guesses[service];
-  await db.setMeta(conn, GUESS_KEY, service ? guesses : {});
+  await decisionsRepo.forget(conn, service);
   return list(conn);
 }
 
