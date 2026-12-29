@@ -3,7 +3,7 @@
  * and what a month kept uses KEPT_SQL, which leaves out what savings paid for. */
 
 import { first, type Conn, type Row } from "../db.js";
-import { COMMITTED_SQL, FREE_SQL, KEPT_SQL, SPEND_ARGS, SPEND_SQL, type OneOff } from "../spend_sql.js";
+import { COMMITTED_SQL, FREE_SQL, KEPT_SQL, PAY_SQL, SPEND_ARGS, SPEND_SQL, type OneOff } from "../spend_sql.js";
 
 // SPEND_SQL for queries that join accounts.
 let T = SPEND_SQL;
@@ -46,7 +46,7 @@ export async function spentAndIncomeByDay(conn: Conn, start: string, end: string
   return (await conn.execute<{ date: string; spent: number; income: number }>(`
     SELECT date,
       -SUM(CASE WHEN ${SPEND_SQL} THEN amount ELSE 0 END) AS spent,
-      SUM(CASE WHEN category = 'income' AND currency = 'EUR' THEN amount ELSE 0 END) AS income
+      SUM(CASE WHEN ${PAY_SQL} THEN amount ELSE 0 END) AS income
     FROM transactions WHERE date >= ? AND date < ? GROUP BY date
   `, [...SPEND_ARGS, start, end])).rows;
 }
@@ -60,7 +60,7 @@ export async function topMerchants(conn: Conn, start: string, end: string): Prom
 }
 
 export async function income(conn: Conn, start: string, end: string): Promise<number> {
-  return first((await conn.execute("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND category = 'income' AND currency = 'EUR'",
+  return first((await conn.execute(`SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE date >= ? AND date < ? AND ${PAY_SQL}`,
     [start, end])).one());
 }
 
@@ -122,9 +122,11 @@ export async function countByMerchant(conn: Conn, merchant: string): Promise<num
     WHERE merchant = ? AND duplicate_of IS NULL AND status != 'OFFSET'`, [merchant])).one()!.n);
 }
 
-export async function merchantsOf(conn: Conn, ids: string[]): Promise<{ id: string; merchant: string }[]> {
+export async function merchantsOf(conn: Conn, ids: string[]): Promise<{ id: string; merchant: string; mcc: string | null; is_card: number }[]> {
   if (!ids.length) return [];
-  return (await conn.execute<{ id: string; merchant: string }>(`SELECT id, merchant FROM transactions WHERE id IN (${ids.map(() => "?").join(",")})`, ids)).rows;
+  return (await conn.execute<{ id: string; merchant: string; mcc: string | null; is_card: number }>(`
+    SELECT t.id, t.merchant, t.mcc, a.is_card FROM transactions t JOIN accounts a ON a.id = t.account
+    WHERE t.id IN (${ids.map(() => "?").join(",")})`, ids)).rows;
 }
 
 /** Other payments to a payee still in a different category and without a rule of their own. */
@@ -313,17 +315,48 @@ export async function fixedRows(conn: Conn, firstDay: string, lastDay: string): 
 export async function detail(conn: Conn, id: string): Promise<(PayeeFields & {
   id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
   account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-  one_off: OneOff | null;
+  one_off: OneOff | null; as_pay: boolean | null; regular_pay: boolean | null;
 }) | undefined> {
   return (await conn.execute<PayeeFields & {
     id: string; date: string; amount: number; currency: string; category: string; status: string; booked: string | null;
     account_name: string; bank: string | null; last4: string | null; commitment_id: number | null; commitment: string | null; pinned: boolean;
-    one_off: OneOff | null;
+    one_off: OneOff | null; as_pay: boolean | null; regular_pay: boolean | null;
   }>(`SELECT t.id, t.date, t.amount, t.currency, t.category, t.status, t.merchant, t.description, t.mcc, a.is_card,
         NULLIF(t.raw::json->>'booking_date', t.date) AS booked, a.name AS account_name, a.bank, a.last4,
         t.commitment_id, c.name AS commitment, (t.commitment_pinned IS NOT NULL OR t.not_fixed) AS pinned,
-        t.one_off
+        t.one_off, t.as_pay, t.regular_pay
       FROM transactions t JOIN accounts a ON a.id = t.account LEFT JOIN commitments c ON c.id = t.commitment_id WHERE t.id = ?`, [id])).one();
+}
+
+/** Income with who paid it, for telling pay from the rest. */
+export async function incomeRows(conn: Conn): Promise<{ id: string; account: string; date: string; merchant: string; description: string }[]> {
+  return (await conn.execute<{ id: string; account: string; date: string; merchant: string; description: string }>(`
+    SELECT id, account, date, merchant, description FROM transactions
+    WHERE category = 'income' AND amount > 0 AND currency = 'EUR' AND duplicate_of IS NULL ORDER BY date, id`)).rows;
+}
+
+/** Marks which income is pay (from a regular payer) and which isn't; everything else isn't income, so isn't either. */
+export async function setRegularPay(conn: Conn, regular: string[], irregular: string[]) {
+  await conn.execute("UPDATE transactions SET regular_pay = NULL WHERE regular_pay IS NOT NULL AND NOT (id = ANY(?) OR id = ANY(?))", [regular, irregular]);
+  await conn.execute("UPDATE transactions SET regular_pay = true WHERE id = ANY(?) AND regular_pay IS DISTINCT FROM true", [regular]);
+  await conn.execute("UPDATE transactions SET regular_pay = false WHERE id = ANY(?) AND regular_pay IS DISTINCT FROM false", [irregular]);
+}
+
+/** Says whether money that came in counts as pay; null goes back to its category deciding (income counts). */
+export async function setAsPay(conn: Conn, id: string, asPay: boolean | null): Promise<number> {
+  return (await conn.execute("UPDATE transactions SET as_pay = ? WHERE id = ? AND amount > 0", [asPay, id])).rowCount;
+}
+
+export type MoneyIn = PayeeFields & { id: string; date: string; amount: number; category: string; account_name: string; counted: boolean };
+
+/** Everything that came in from first up to (not including) end, card copies left out, biggest first within a day. */
+export async function moneyIn(conn: Conn, start: string, end: string): Promise<MoneyIn[]> {
+  return (await conn.execute<MoneyIn>(`
+    SELECT t.id, t.date, t.amount, t.category, t.merchant, t.description, t.mcc, a.is_card, a.name AS account_name,
+      COALESCE(${PAY_SQL.replace(/\b(as_pay|regular_pay|category|currency)\b/g, "t.$1")}, false) AS counted
+    FROM transactions t JOIN accounts a ON a.id = t.account
+    WHERE t.date >= ? AND t.date < ? AND t.amount > 0 AND t.duplicate_of IS NULL AND t.currency = 'EUR'
+    ORDER BY t.date, t.amount DESC, t.id`, [start, end])).rows;
 }
 
 /** Links one payment to a fixed cost by hand, or with null marks it as spending whatever its payee. */
@@ -528,7 +561,7 @@ export async function upsertBankRow(conn: Conn, row: unknown[]): Promise<number>
   return (await conn.execute(`
     INSERT INTO transactions(id, account, date, amount, currency, status, description, merchant, mcc, category, raw)
     VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id, id) DO UPDATE SET amount = excluded.amount, status = excluded.status,
+    ON CONFLICT(user_id, id) DO UPDATE SET amount = excluded.amount, status = excluded.status, description = excluded.description,
       date = CASE WHEN EXISTS (SELECT 1 FROM transactions c WHERE c.duplicate_of = transactions.id
                                AND c.user_id = transactions.user_id) THEN transactions.date ELSE excluded.date END,
       raw = excluded.raw
@@ -547,8 +580,23 @@ export async function setDate(conn: Conn, id: string, date: string): Promise<num
   return (await conn.execute("UPDATE transactions SET date = ? WHERE id = ?", [date, id])).rowCount;
 }
 
-export async function setMerchantAndCategory(conn: Conn, id: string, merchant: string, category: string) {
-  await conn.execute("UPDATE transactions SET merchant = ?, category = ? WHERE id = ?", [merchant, category, id]);
+export async function setSorted(conn: Conn, id: string, description: string, merchant: string, category: string) {
+  await conn.execute("UPDATE transactions SET description = ?, merchant = ?, category = ? WHERE id = ?", [description, merchant, category, id]);
+}
+
+/** Your own accounts' IBANs, as banks show them on your side of a payment. */
+export async function ownIbans(conn: Conn): Promise<string[]> {
+  return (await conn.execute<{ iban: string }>(`
+    SELECT DISTINCT CASE WHEN amount < 0 THEN raw::jsonb->'debtor_account'->>'iban' ELSE raw::jsonb->'creditor_account'->>'iban' END AS iban
+    FROM transactions WHERE raw LIKE '%iban%' ORDER BY 1`)).rows.map((r) => r.iban).filter(Boolean);
+}
+
+/** The stored text of each of these rows that exists. */
+export async function descriptionsOf(conn: Conn, ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map();
+  const rows = (await conn.execute<{ id: string; description: string }>(
+    "SELECT id, description FROM transactions WHERE id = ANY(?)", [ids])).rows;
+  return new Map(rows.map((r) => [r.id, r.description]));
 }
 
 // ---------- pairing debit-card rows with their account copies ----------
@@ -558,9 +606,17 @@ export async function clearOrphanDuplicates(conn: Conn) {
                       AND duplicate_of NOT IN (SELECT id FROM transactions)`);
 }
 
-export async function cardPurchases(conn: Conn, account: string): Promise<{ id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null }[]> {
-  return (await conn.execute<{ id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null }>(
+type CardRow = { id: string; date: string; amount: number; mcc: string | null; duplicate_of: string | null };
+
+export async function cardPurchases(conn: Conn, account: string): Promise<CardRow[]> {
+  return (await conn.execute<CardRow>(
     "SELECT id, date, amount, mcc, duplicate_of FROM transactions WHERE account = ? AND amount < 0 ORDER BY date, id", [account])).rows;
+}
+
+/** Money back on a card: refunds, and on a credit card its repayments, which have no account copy to pair with. */
+export async function cardRefunds(conn: Conn, account: string): Promise<CardRow[]> {
+  return (await conn.execute<CardRow>(
+    "SELECT id, date, amount, mcc, duplicate_of FROM transactions WHERE account = ? AND amount > 0 ORDER BY date, id", [account])).rows;
 }
 
 /** Account rows already paired with a card row. */
@@ -569,13 +625,16 @@ export async function paired(conn: Conn): Promise<Set<string>> {
 }
 
 /** Account rows at the same bank for the same amount, from a day before to six days after, nearest first.
- * ownTransfers: a card top-up of a wallet (Revolut, PayPal) whose account copy reads as moving your own money, so a
- * copy sorted as an own transfer counts too; a purchase never pairs with one, so a same-day transfer can't hide it. */
-export async function accountCopies(conn: Conn, bank: string, amount: number, date: string, ownTransfers = false): Promise<{ id: string }[]> {
+ * topUp: a card top-up of a wallet (Revolut, PayPal) whose account copy reads as moving your own money, so a copy
+ * sorted as an own transfer counts too; a purchase never pairs with one, so a same-day transfer can't hide it.
+ * refund: money back, whose account copy reads as money in until it's paired. */
+export async function accountCopies(conn: Conn, bank: string, amount: number, date: string,
+                                    kind: "purchase" | "topUp" | "refund" = "purchase"): Promise<{ id: string }[]> {
+  const excluded = ["investments", "card_payment", ...(kind === "topUp" ? [] : ["transfer"]), ...(kind === "refund" ? [] : ["income"])];
   return (await conn.execute<{ id: string }>(`
     SELECT t.id FROM transactions t JOIN accounts a ON a.id = t.account
     WHERE a.is_card = 0 AND a.bank = ? AND t.amount = ?
-      AND t.category NOT IN (${ownTransfers ? "" : "'transfer', "}'investments', 'card_payment', 'income')
+      AND t.category NOT IN (${excluded.map((c) => `'${c}'`).join(", ")})
       AND t.date::date - ?::date BETWEEN -1 AND 6
     ORDER BY abs(t.date::date - ?::date), t.id
   `, [bank, amount, date, date])).rows;

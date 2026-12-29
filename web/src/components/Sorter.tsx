@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { answerQuestion, guessCategory, undoAnswer, useApi, type SortGuess, type SortItem } from "../lib/api";
+import { answerQuestion, undoAnswer, useApi, type SortItem } from "../lib/api";
 import { euro } from "../lib/format";
 import { hrefFor, type ScreenProps } from "./App";
 import { Card, Crumbs, Icon } from "./ui";
@@ -9,12 +9,11 @@ const SPENDING_ORDER = ["groceries", "eating_out", "delivery", "coffee_bars", "c
 const NOT_SPENDING = ["income", "transfer", "investments", "card_payment"];
 const DAY = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
-/** One payment at a time: what can be told about it, Assistant's guess with a reason, and one tap to
- * accept it. Answering moves every payment to that payee, now and later. */
+/** One payment at a time: what can be told about it, the guess the sorting agent left with its reason, and one tap
+ * to accept it. Answering moves every payment to that payee, now and later. */
 export function Sorter({ byId, version, onChanged }: ScreenProps & { onChanged: () => void }) {
   const { data, error, reload } = useApi<{ items: SortItem[]; ai: boolean }>("/api/sorter", version);
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [guesses, setGuesses] = useState<Record<string, SortGuess | "busy" | "failed">>({});
   const [sheet, setSheet] = useState(false);
   // What you picked in the sheet: it replaces the guess on the confirm button, and nothing is saved until you tap it.
   const [chosen, setChosen] = useState<string | null>(null);
@@ -26,17 +25,6 @@ export function Sorter({ byId, version, onChanged }: ScreenProps & { onChanged: 
   const item = left[0];
   useEffect(() => { if (data && total == null) setTotal(data.items.length); }, [data, total]);
   useEffect(() => setChosen(null), [item?.service]);
-
-  // Ask Claude for this payment's guess, and the next one's while you read.
-  useEffect(() => {
-    if (!data?.ai) return;
-    for (const it of left.slice(0, 2)) {
-      if (it.guess || guesses[it.service]) continue;
-      setGuesses((g) => ({ ...g, [it.service]: "busy" }));
-      guessCategory(it.service).then((r) => setGuesses((g) => ({ ...g, [it.service]: r })))
-        .catch(() => setGuesses((g) => ({ ...g, [it.service]: "failed" })));
-    }
-  }, [data, item?.service]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 6000); return () => clearTimeout(t); }, [toast]);
 
@@ -59,8 +47,7 @@ export function Sorter({ byId, version, onChanged }: ScreenProps & { onChanged: 
   };
 
   const done = (total ?? 0) - left.length;
-  const g = item ? (item.guess ?? guesses[item.service]) : undefined;
-  const guess = g && typeof g === "object" ? g : null;
+  const guess = item?.guess ?? null;
   const answer = chosen ?? guess?.category ?? null;
 
   return (
@@ -98,15 +85,11 @@ export function Sorter({ byId, version, onChanged }: ScreenProps & { onChanged: 
               <span>{item.history.length ? <>Paid before: {item.history.slice(0, 3).map((h) => `${euro(h.amount)} on ${DAY.format(new Date(`${h.date}T12:00:00`))}`).join(", ")}.</> : <>First payment to {item.service}.</>}</span>
             </div>
           </div>
-          {data?.ai && (
+          {guess && (
             <div className="so-guess">
               <div className="so-gh"><Icon icon="mdi:creation-outline" />Assistant's guess</div>
-              {guess ? <>
-                  <p>{guess.reason}</p>
-                  {guess.remembered?.map((r) => <p key={r} className="so-mem"><Icon icon="mdi:history" /><span>You told it: “{r}”</span></p>)}
-                </>
-                : g === "failed" ? <p className="muted">The assistant couldn't guess this one. Pick it below.</p>
-                : <><div className="sp-skel" /><div className="sp-skel short" /></>}
+              <p>{guess.reason}</p>
+              {guess.remembered?.map((r) => <p key={r} className="so-mem"><Icon icon="mdi:history" /><span>You told it: “{r}”</span></p>)}
             </div>
           )}
           {answer && (

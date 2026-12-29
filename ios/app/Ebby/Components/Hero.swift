@@ -31,26 +31,24 @@ struct Hero: View {
     }
 }
 
-/// Spent against a budget, with a mark where the spending should be by today. Past the budget it fills and stops:
-/// the words say by how much.
-struct BudgetBar: View {
-    let spent: Double
-    let budget: Double
-    /// 0…1: how far through the month today is.
-    let today: Double
+/// One mark per day of the pay month: the days gone filled, today outlined.
+struct DayDots: View {
+    /// Days in the pay month, and how many of them have gone (today not among them).
+    let days: Int
+    let gone: Int
+    var over = false
 
     var body: some View {
-        GeometryReader { g in
-            let w = g.size.width
-            let share = budget > 0 ? min(1, spent / budget) : 1
-            ZStack(alignment: .leading) {
-                Capsule().fill(.quaternary)
-                Capsule().fill(spent > budget ? Color.red : Color.accentColor).frame(width: max(8, w * share))
-                Rectangle().fill(.primary.opacity(0.6)).frame(width: 2, height: 14).offset(x: min(w - 2, w * today))
+        HStack(spacing: 3) {
+            ForEach(0..<days, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(i < gone ? (over ? Color.red : Color.accentColor) : Color.secondary.opacity(0.2))
+                    .overlay { if i == gone { RoundedRectangle(cornerRadius: 2).stroke(Color.accentColor, lineWidth: 1.5) } }
+                    .frame(height: 8)
             }
         }
-        .frame(height: 10)
-        .accessibilityLabel("Spent \(Money.whole(spent)) of \(Money.whole(budget))")
+        .accessibilityElement()
+        .accessibilityLabel("Day \(gone + 1) of \(days)")
     }
 }
 

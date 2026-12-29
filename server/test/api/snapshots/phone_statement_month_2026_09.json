@@ -5,6 +5,7 @@
   "from_savings": 0,
   "goal": 0,
   "kept": 564.23,
+  "left_out": false,
   "month": "2026-09",
   "partial": false,
   "pay": 2400,

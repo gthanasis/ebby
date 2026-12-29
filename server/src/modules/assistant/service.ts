@@ -20,7 +20,8 @@ import * as rulesRepo from "../../shared/ledger/rules.js";
 import * as transactionsRepo from "../../shared/ledger/transactions.js";
 import { dayMonth, fmt0, fmt2, fmt2c, isoUtc, PyDate, pyDumps, pyRound, sorted, sum } from "../../shared/utils/python.js";
 import * as ai from "./ai.js";
-import { type ChatAction, type ChatItem, CONTEXT, type Conversation, toChatAction, toChatItem } from "./converters.js";
+import { type ChatAction, type ChatItem, CONTEXT, type Conversation, POST, type Post, toChatAction, toChatItem } from "./converters.js";
+import * as decisionsRepo from "./decisions_repo.js";
 import * as aiUsage from "./ai_usage.js";
 import { CATEGORIES, SPENDING } from "../../shared/categories.js";
 import { ASSISTANT } from "./prompts/assistant.js";
@@ -49,8 +50,10 @@ const SPEND_IDS = sorted(SPENDING);
 
 
 type Schema = Record<string, unknown>;
+/** Drafts are strict, so a change is always well formed. Reads aren't: a request compiles only so much strict schema
+ * (Haiku refuses the whole set), and a read with a bad filter just comes back with an error to correct. */
 const tool = (name: string, description: string, props: Record<string, Schema>, required?: string[]) => ({
-  name, description, strict: true,
+  name, description, strict: name.startsWith("propose_"),
   input_schema: { type: "object", properties: props, required: required ?? Object.keys(props), additionalProperties: false },
 });
 const opt = (kind: string, description?: string): Schema => ({ type: [kind, "null"], ...(description ? { description } : {}) });
@@ -64,7 +67,9 @@ const CATEGORY = opt("string", "A category id");
 const SUMMARY = { type: "string", description: "One sentence shown on the confirm button" };
 const METHOD = { type: "string", enum: ["POST", "PUT", "PATCH", "DELETE"] };
 const PATH = { type: "string", description: "The route's path with its ids filled in, e.g. /api/commitments/9" };
-const TOOLS = [
+/** Every tool the chat has: reading anything the app shows, and drafting any change it can make. The sorting agent
+ * uses them too. */
+export const TOOLS = [
   tool("read_app", "GET any screen's data, exactly as the app shows it: a route from the app map with its query, "
     + "e.g. /api/fixed?month=2026-11. Returns the JSON.", { path: { type: "string" } }),
   tool("describe_change", "The JSON schema of the body a change route takes, before drafting it with propose_change.",
@@ -169,7 +174,7 @@ async function totals(conn: Conn, args: Row): Promise<Row> {
 }
 
 /** A short stand-in for a transaction id (the bank's ids run to 150 characters), stable across calls. */
-const ref = (txId: string) => createHash("sha1").update(txId).digest("hex").slice(0, 10);
+export const ref = (txId: string) => createHash("sha1").update(txId).digest("hex").slice(0, 10);
 
 async function txFromRef(conn: Conn, r: string): Promise<string | null> {
   const want = r.trim().toLowerCase();
@@ -227,9 +232,9 @@ const READS: Record<string, Read> = {
   list_goals: { status: "Checking your goals", run: (conn) => goals(conn) },
 };
 
-const readOf = (name: string): Read | undefined => (Object.hasOwn(READS, name) ? READS[name] : undefined);
+export const readOf = (name: string): Read | undefined => (Object.hasOwn(READS, name) ? READS[name] : undefined);
 
-async function runRead(conn: Conn, name: string, args: Row): Promise<unknown> {
+export async function runRead(conn: Conn, name: string, args: Row): Promise<unknown> {
   const read = readOf(name);
   if (!read) throw new Error(name);
   return read.run(conn, args);
@@ -369,30 +374,60 @@ export async function propose(conn: Conn, conversation: number, name: string, ar
   return { status: "waiting for the user's confirmation", action_id: await assistantRepo.addAction(conn, conversation, kind, pyDumps(args), summary, now()) };
 }
 
+/** Drafts the sorting agent makes belong to no conversation: they wait in things to check, not in the chat. */
+export const AGENT_CONVERSATION = 0;
+
 /** Executes a confirmed proposal. Returns a short result line for the chat. */
 export async function runAction(actionId: number): Promise<string> {
-  return db.connect(async (conn) => {
-    const row = await assistantRepo.action(conn, actionId);
-    if (!row || row.status !== "pending") throw new Error("That change was already handled.");
-    const p = JSON.parse(row.params);
-    const kind: string = row.kind;
-    const action = actionOf(kind);
-    if (!action) throw new Error(`Unknown change: ${kind}`);
-    const result = await action.run(conn, p);
-    await assistantRepo.setActionStatus(conn, actionId, "done");
-    await store(conn, row.conversation, "user", [{ type: "text", text: `[I confirmed: ${row.summary}. Result: ${result}]` }]);
-    return result;
-  });
+  return db.connect((conn) => runActionIn(conn, actionId));
+}
+
+export async function runActionIn(conn: Conn, actionId: number): Promise<string> {
+  const row = await assistantRepo.action(conn, actionId);
+  if (!row || row.status !== "pending") throw new Error("That change was already handled.");
+  const p = JSON.parse(row.params);
+  const kind: string = row.kind;
+  const action = actionOf(kind);
+  if (!action) throw new Error(`Unknown change: ${kind}`);
+  const result = await action.run(conn, p);
+  await assistantRepo.setActionStatus(conn, actionId, "done");
+  await store(conn, await noteTo(conn, row.conversation), "user", [{ type: "text", text: `[I confirmed: ${row.summary}. Result: ${result}]` }]);
+  return result;
 }
 
 export async function cancelAction(actionId: number) {
-  await db.connect(async (conn) => {
-    const row = await assistantRepo.pendingAction(conn, actionId);
-    if (row) {
-      await assistantRepo.setActionStatus(conn, actionId, "cancelled");
-      await store(conn, row.conversation, "user", [{ type: "text", text: `[I cancelled: ${row.summary}]` }]);
-    }
-  });
+  await db.connect((conn) => cancelActionIn(conn, actionId));
+}
+
+export async function cancelActionIn(conn: Conn, actionId: number) {
+  const row = await assistantRepo.pendingAction(conn, actionId);
+  if (row) {
+    await assistantRepo.setActionStatus(conn, actionId, "cancelled");
+    await store(conn, await noteTo(conn, row.conversation), "user", [{ type: "text", text: `[I cancelled: ${row.summary}]` }]);
+  }
+}
+
+/** Where the note of an answer goes: its own chat, or, for the agent's drafts, the chat as it is now, so the
+ * assistant knows. */
+const noteTo = async (conn: Conn, conversation: number) => conversation === AGENT_CONVERSATION ? currentConversation(conn) : conversation;
+
+/** The sorting agent's drafts still waiting for an answer, with the line that says which payment each is about. */
+export async function agentDrafts(conn: Conn): Promise<{ id: number; kind: string; summary: string; detail: string | null }[]> {
+  const out = [];
+  for (const r of await assistantRepo.actions(conn, AGENT_CONVERSATION)) {
+    if (r.status === "pending") out.push({ id: r.id, kind: r.kind, summary: r.summary, detail: await detail(conn, r.kind, r.params) });
+  }
+  return out;
+}
+
+/** What the sorting agent tells the person after a run: a post in the chat, with what it moved and what it asks.
+ * The model reads the first block; the second is only for the screen, and never sent. */
+export async function post(conn: Conn, p: Omit<Post, "type" | "at">) {
+  const conv = await currentConversation(conn);
+  const facts = [`[ebby's own run: ${p.headline}. ${p.text}`,
+    p.sorted.length ? `Sorted: ${p.sorted.map((s) => `${s.service} → ${s.label}`).join("; ")}.` : "",
+    p.checks.length ? `Added to things to check: ${p.checks.map((c) => c.title).join("; ")}.` : ""].filter(Boolean).join(" ") + "]";
+  await store(conn, conv, "user", [{ type: "text", text: facts }, { type: POST, at: now(), ...p }]);
 }
 
 // ---------- conversation ----------
@@ -409,11 +444,13 @@ export async function newConversation() {
   await db.connect(async (conn) => db.setMeta(conn, "assistant_conversation", (await currentConversation(conn)) + 1));
 }
 
-/** API messages, merging consecutive same-role turns (confirm notes follow tool results). */
+/** API messages, merging consecutive same-role turns (confirm notes follow tool results). The agent's posts are
+ * sent as their note only. */
 async function history(conn: Conn, conversation: number): Promise<Anthropic.Beta.BetaMessageParam[]> {
   const msgs: any[] = [];
   for (const r of await assistantRepo.messages(conn, conversation)) {
-    const content = JSON.parse(r.content);
+    const content = JSON.parse(r.content).filter((b: Row) => b.type !== POST);
+    if (!content.length) continue;
     if (msgs.length && msgs[msgs.length - 1].role === r.role) msgs[msgs.length - 1].content = [...msgs[msgs.length - 1].content, ...content];
     else msgs.push({ role: r.role, content });
   }
@@ -431,10 +468,11 @@ export async function display(conversation: number | null = null): Promise<Conve
     const conv = conversation || await currentConversation(conn);
     const actions = new Map<number, ChatAction>();
     for (const r of await assistantRepo.actions(conn, conv)) actions.set(r.id, toChatAction(r, await detail(conn, r.kind, r.params)));
+    const undone = new Set((await decisionsRepo.all(conn)).filter((d) => d.answer === "undone").map((d) => d.service));
     const items: ChatItem[] = [];
     for (const r of await assistantRepo.messages(conn, conv)) {
       for (const block of JSON.parse(r.content)) {
-        const item = toChatItem(r.role, block, actions);
+        const item = toChatItem(r.role, block, actions, undone);
         if (item) items.push(item);
       }
     }

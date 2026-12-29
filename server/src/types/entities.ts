@@ -64,7 +64,8 @@ export interface Settings {
   extra_pay?: boolean;
   /** Your names as banks print them: transfers to these are your own. */
   owner_names?: string[];
-  /** When a new month starts: on the payday ("payday", the default) or when the pay arrives ("pay"). */
+  /** When a new month starts: on the payday ("payday") or when the pay arrives ("pay"). Unset: when the pay arrives,
+   * unless there's no payday (calendar months). See startsOnPay in shared/months.ts. */
   month_start?: "payday" | "pay";
   /** With month_start "pay": the most days after the payday a month waits for pay. */
   pay_wait_days?: number;
@@ -80,7 +81,7 @@ export interface WeeklyRead {
   budgets: Record<string, number> | null;
 }
 
-/** remembered: the lines of what the assistant remembers that the guess leaned on. */
+/** The sorting agent's guess for a payee it asked about. remembered: lines of what the assistant remembers it leaned on. */
 export interface SorterGuess { category: string; reason: string; at: string; remembered?: string[] }
 
 /** Every key meta holds, and what's stored under it (explain:<range>:<start> keys hold an Explanation). */
@@ -99,13 +100,13 @@ export interface MetaDocuments {
   /** Accounts chosen as savings; unset means the ones named like savings. */
   savings_accounts: string[];
   assistant_conversation: number;
-  /** Claude's guess per payee in the sorter, made once. */
-  sorter_guesses: Record<string, SorterGuess>;
   /** Cool-down alerts sent: pay month → category → level reached. */
   alerts_sent: Record<string, Record<string, number>>;
   /** Commitment alerts sent: pay month → commitment ids. */
   commitment_alerts: Record<string, number[]>;
   /** Questions answered No on the phone (phone/questions.ts ids), never asked again. */
   declined_questions: string[];
+  /** Pay months left out of what Kept adds up (their history is missing something), by key: "2026-03". */
+  kept_left_out: string[];
 }
 export type MetaKey = keyof MetaDocuments;

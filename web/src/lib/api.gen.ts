@@ -8,7 +8,8 @@ export type ChatItem =
       type: "me" | "bot" | "note";
       text: string;
     }
-  | ChatAction;
+  | ChatAction
+  | Post;
 export type ChatEvent =
   | {
       type: "text";
@@ -329,6 +330,7 @@ export interface KeptMonth {
   fixed: number;
   kept: number;
   projected: number | null;
+  left_out: boolean;
 }
 export interface Kept {
   goal: number | null;
@@ -516,6 +518,22 @@ export interface PhoneStatement {
   projected: number | null;
   goal: number | null;
   from_savings: number;
+  left_out: boolean;
+}
+export interface PhonePay {
+  month: string;
+  start: string;
+  end: string;
+  total: number;
+  items: {
+    id: string;
+    date: string;
+    name: string;
+    account: string;
+    amount: number;
+    kind: "income" | "transfer" | "other";
+    counted: boolean;
+  }[];
 }
 export interface PhoneKept {
   goal: number | null;
@@ -529,11 +547,12 @@ export interface PhoneKept {
     partial: boolean;
     kept: number;
     projected: number | null;
+    left_out: boolean;
   }[];
 }
 export interface PhoneQuestion {
   id: string;
-  kind: "bill" | "same_bill" | "one_off";
+  kind: "bill" | "same_bill" | "one_off" | "category" | "change";
   title: string;
   detail: string;
   amount: number;
@@ -853,6 +872,22 @@ export interface ChatAction {
   status: "pending" | "done" | "cancelled" | "expired";
   detail: string | null;
 }
+export interface Post {
+  type: "post";
+  at: string;
+  headline: string;
+  text: string;
+  sorted: {
+    service: string;
+    category: string;
+    label: string;
+    undone: boolean;
+  }[];
+  checks: {
+    title: string;
+    detail: string | null;
+  }[];
+}
 export interface Conversation {
   conversation: number;
   items: ChatItem[];
@@ -885,7 +920,7 @@ export interface SortGuess {
 export interface MemoryLine {
   id: number;
   text: string;
-  source: "you" | "payment" | "chat";
+  source: "you" | "payment" | "chat" | "learned";
   service: string | null;
   created_at: string;
   used: number;
@@ -915,6 +950,12 @@ export interface SortItem {
 export interface Sorter {
   items: SortItem[];
   ai: boolean;
+}
+export interface AgentSorted {
+  service: string;
+  category: string;
+  reason: string;
+  at: string;
 }
 export interface Finding {
   title: string;
@@ -1183,4 +1224,6 @@ export interface Payment {
     amount: number;
     date: string;
   } | null;
+  counts_as_pay: boolean | null;
+  as_pay: boolean | null;
 }

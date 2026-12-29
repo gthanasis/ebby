@@ -113,6 +113,8 @@ struct KeptScreen: Codable, Hashable {
         let partial: Bool
         let kept: Double
         let projected: Double?
+        /// Left out of the total and average by hand. Nil from a server older than the switch.
+        let leftOut: Bool?
         var id: String { month }
     }
     let goal: Double?
@@ -129,7 +131,27 @@ struct Statement: Codable, Hashable {
     let projected, goal: Double?
     /// One-offs savings paid for: spending, but in no line here.
     let fromSavings: Double
+    /// Left out of Kept's total and average by hand. Nil from a server older than the switch.
+    let leftOut: Bool?
 }
+
+/// Everything that came in during a pay month, and whether each counts as pay: GET /api/phone/pay.
+struct PayScreen: Codable, Hashable {
+    struct Item: Codable, Hashable, Identifiable {
+        let id, date, name, account: String
+        let amount: Double
+        /// "income", "transfer" or "other".
+        let kind: String
+        let counted: Bool
+    }
+    let month, start, end: String
+    let total: Double
+    let items: [Item]
+}
+
+struct PayAnswer: Encodable { let month, id: String; let counted: Bool }
+struct LeftOutAnswer: Encodable { let month: String; let leftOut: Bool }
+struct AsPayAnswer: Encodable { let id: String; let asPay: Bool }
 
 /// A big payment the month's budget leaves out. Still spending in its category.
 struct OneOff: Codable, Hashable, Identifiable {
@@ -152,6 +174,14 @@ struct Question: Codable, Hashable, Identifiable {
 
 struct Questions: Codable, Hashable { let items: [Question] }
 
+/// A payee the sorting agent moved by itself, and why: GET /api/assistant/sorted, shared with the web.
+struct AgentSorted: Codable, Hashable, Identifiable {
+    let service, category, reason, at: String
+    var id: String { service }
+}
+struct AgentSortedList: Codable, Hashable { let items: [AgentSorted] }
+struct UndoSorted: Encodable { let service: String }
+
 struct SearchResults: Codable, Hashable {
     let q: String
     let items: [Payment]
@@ -171,6 +201,8 @@ struct PaymentDetail: Codable, Hashable {
     let costs: [Cost]
     /// "savings", "pay", "no", or nil until said.
     let oneOff: String?
+    /// Money in: whether it counts as pay. Nil for money out.
+    let countsAsPay: Bool?
 }
 
 struct OneOffAnswer: Codable, Hashable { let id: String; let oneOff: String }
@@ -179,3 +211,74 @@ struct CategoryMove: Codable, Hashable { let others: Int }
 
 struct Answer: Encodable { let id, choice: String }
 struct NewCategory: Encodable { let category: String; let allFromMerchant: Bool }
+
+// MARK: - The ebby tab: GET /api/assistant, shared with the web
+
+/// One thing in the conversation with ebby.
+enum ChatItem: Decodable, Hashable {
+    /// What you wrote.
+    case me(String)
+    /// What ebby answered.
+    case bot(String)
+    /// A line about a change you confirmed or cancelled.
+    case note(String)
+    /// A change ebby drafted, waiting for Do it (or done, cancelled, expired).
+    case action(ChatAction)
+    /// What ebby did on its own after a bank sync.
+    case post(ChatPost)
+
+    private enum Keys: String, CodingKey { case type, text }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        switch try c.decode(String.self, forKey: .type) {
+        case "me": self = .me(try c.decode(String.self, forKey: .text))
+        case "bot": self = .bot(try c.decode(String.self, forKey: .text))
+        case "action": self = .action(try ChatAction(from: decoder))
+        case "post": self = .post(try ChatPost(from: decoder))
+        default: self = .note((try? c.decode(String.self, forKey: .text)) ?? "")
+        }
+    }
+}
+
+struct ChatAction: Decodable, Hashable {
+    let id: Int
+    let kind, summary, status: String
+    let detail: String?
+}
+
+struct ChatPost: Decodable, Hashable {
+    struct Sorted: Decodable, Hashable, Identifiable {
+        let service, category, label: String
+        let undone: Bool
+        var id: String { service }
+    }
+    struct Check: Decodable, Hashable { let title: String; let detail: String? }
+    let at, headline, text: String
+    let sorted: [Sorted]
+    let checks: [Check]
+}
+
+struct Chat: Decodable, Hashable {
+    let conversation: Int
+    let items: [ChatItem]
+    var ai: Bool? = nil
+}
+
+/// One event of POST /api/assistant/chat/stream.
+struct ChatEvent: Decodable {
+    let type: String
+    let text: String?
+    let items: [ChatItem]?
+}
+
+struct ChatIn: Encodable { let text: String }
+struct NoBody: Encodable {}
+
+/// One thing ebby remembers. source "learned": from your answers and undos; the rest you told it.
+struct MemoryLine: Decodable, Hashable, Identifiable {
+    let id: Int
+    let text, source: String
+    let service: String?
+}
+struct MemoryIn: Encodable { let text: String; let service: String? }

@@ -37,6 +37,13 @@ export async function oneOff(conn: Conn, id: string, value: OneOff): Promise<Pay
   return payment(conn, id);
 }
 
+/** Says whether money that came in counts as pay: a transfer passing on pay from a bank that isn't connected does,
+ * a friend paying back doesn't. null goes back to the category deciding. What each pay month kept follows. */
+export async function asPay(conn: Conn, id: string, value: boolean | null): Promise<Payment> {
+  if (!(await tx.setAsPay(conn, id, value))) fail(404, "No such money in");
+  return payment(conn, id);
+}
+
 /** Links a payment to a fixed cost whatever its payee (a transfer to a landlord, a nameless card charge), or with
  * null marks it as spending even when its payee pays a fixed cost (a game bought where a subscription is paid). Spending and the fixed costs' months follow at once. */
 export async function pin(conn: Conn, id: string, commitmentId: number | null): Promise<Payment> {

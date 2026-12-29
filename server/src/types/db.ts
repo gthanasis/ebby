@@ -170,9 +170,24 @@ export interface Sessions {
   user_id: number;
 }
 
+export interface SortingDecisions {
+  action: string;
+  answer: string | null;
+  answered_at: string | null;
+  category: string | null;
+  created_at: string;
+  guesses: Generated<string>;
+  id: Generated<number>;
+  reason: string;
+  service: string;
+  tx_id: string;
+  user_id: Generated<number>;
+}
+
 export interface Transactions {
   account: string;
   amount: number;
+  as_pay: boolean | null;
   category: string;
   commitment_id: number | null;
   commitment_pinned: number | null;
@@ -186,6 +201,7 @@ export interface Transactions {
   not_fixed: Generated<boolean>;
   one_off: string | null;
   raw: string;
+  regular_pay: boolean | null;
   status: string;
   user_id: Generated<number>;
 }
@@ -238,6 +254,7 @@ export interface DB {
   push_subscriptions: PushSubscriptions;
   rules: Rules;
   sessions: Sessions;
+  sorting_decisions: SortingDecisions;
   transactions: Transactions;
   users: Users;
   wishlist: Wishlist;

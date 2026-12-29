@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The first screen: what's left to spend until payday. Under it one line each for bills, what the month is keeping,
+/// The first screen: what can be spent each day until payday. Under it one line each for bills, what the month is keeping,
 /// and the questions, when there are some.
 struct MonthView: View {
     @State private var settings = false
@@ -29,10 +29,13 @@ private struct MonthContent: View {
         List {
             Section {
                 hero
-                if let left = m.left {
-                    BudgetBar(spent: left.spent, budget: left.budget, today: progress)
-                        .listRowSeparator(.hidden)
-                        .padding(.bottom, 4)
+                if m.left != nil {
+                    VStack(alignment: .leading, spacing: 8) {
+                        DayDots(days: days, gone: days - m.daysLeft, over: (m.left?.amount ?? 0) < 0)
+                        if let start = startedAt { Text(start).font(.subheadline).foregroundStyle(.secondary) }
+                    }
+                    .listRowSeparator(.hidden)
+                    .padding(.bottom, 4)
                 }
             }
 
@@ -109,8 +112,9 @@ private struct MonthContent: View {
         let days = m.daysLeft == 1 ? "today" : "\(m.daysLeft) days"
         if let left = m.left {
             if left.amount >= 0 {
-                Hero(caption: "Left to spend", number: Money.whole(left.amount), tint: .accentColor,
-                     sentence: "\(Money.whole(left.perDay)) a day for \(days), until payday on \(payday).")
+                Hero(caption: "You can spend", number: "\(Money.whole(left.perDay)) a day", tint: .accentColor,
+                     sentence: m.daysLeft == 1 ? "Today, until payday tomorrow · \(Money.whole(left.amount)) left."
+                        : "For \(m.daysLeft) more days, until payday on \(payday) · \(Money.whole(left.amount)) left.")
             } else {
                 Hero(caption: "Over this month's budget", number: Money.whole(-left.amount), tint: .red,
                      sentence: "You've spent \(Money.whole(left.spent)) of \(Money.whole(left.budget)). Payday is in \(days), on \(payday).")
@@ -121,9 +125,16 @@ private struct MonthContent: View {
         }
     }
 
-    private var progress: Double {
-        guard let a = Day.date(m.start), let b = Day.date(m.end), let t = Day.date(m.today) else { return 0 }
-        return min(1, max(0, (t.timeIntervalSince(a) + 86_400) / b.timeIntervalSince(a)))
+    /// Days in this pay month.
+    private var days: Int {
+        guard let a = Day.date(m.start), let b = Day.date(m.end) else { return max(1, m.daysLeft) }
+        return max(m.daysLeft, Int((b.timeIntervalSince(a) / 86_400).rounded()))
+    }
+
+    /// What a day was worth when the month began: today's allowance above it means spending is under pace.
+    private var startedAt: String? {
+        guard let left = m.left, left.amount >= 0, m.daysLeft < days else { return nil }
+        return "It was \(Money.whole(left.budget / Double(days))) a day when the month began."
     }
 
     private func line(_ due: MonthScreen.Bills) -> String {

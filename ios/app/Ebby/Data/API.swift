@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 /// What went wrong talking to the server, in words a person can read.
 enum APIError: LocalizedError, Equatable {
@@ -21,22 +22,18 @@ enum APIError: LocalizedError, Equatable {
 @MainActor
 @Observable
 final class API {
-    private static let serverKey = "server"
-    #if DEBUG
-    nonisolated static let defaultServer = "http://localhost:8010"
-    #else
-    nonisolated static let defaultServer = ""
-    #endif
+    nonisolated static let defaultServer = Shared.defaultServer
 
     /// Goes up after every write: screens reload with `.task(id: api.version)`.
     private(set) var version = 0
 
     var server: String {
         didSet {
-            UserDefaults.standard.set(server.trimmingCharacters(in: .whitespaces), forKey: Self.serverKey)
+            Shared.server = server.trimmingCharacters(in: .whitespaces)
             token = Keychain.token(for: base)
             needsSignIn = false
             version += 1
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -46,12 +43,14 @@ final class API {
     private(set) var needsSignIn = false
 
     init() {
-        server = UserDefaults.standard.string(forKey: Self.serverKey) ?? Self.defaultServer
+        server = Shared.server
+        Shared.server = server
+        Keychain.share(for: Shared.base(server))
         token = Keychain.token(for: base)
     }
 
     /// The server's address with no trailing slash.
-    var base: String { server.trimmingCharacters(in: CharacterSet(charactersIn: "/ ")) }
+    var base: String { Shared.base(server) }
 
     /// Where the sign-in sheet starts: the server's own Google sign-in, ending back in the app.
     var signInURL: URL? { URL(string: base + "/auth/google?app=ios") }
@@ -62,6 +61,7 @@ final class API {
         self.token = token
         needsSignIn = false
         version += 1
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Ends this phone's session on the server, then forgets it here.
@@ -70,6 +70,7 @@ final class API {
         Keychain.set(nil, for: base)
         token = nil
         needsSignIn = true
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     @ObservationIgnored private let session: URLSession = {
@@ -79,7 +80,7 @@ final class API {
         return URLSession(configuration: config)
     }()
 
-    private func request(_ method: String, _ path: String, body: Data? = nil) async throws -> Data {
+    private func urlRequest(_ method: String, _ path: String, body: Data?) throws -> URLRequest {
         guard let url = URL(string: base + path) else { throw APIError.status(0, "That server address doesn't look right.") }
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -89,6 +90,11 @@ final class API {
         // own origin, and the phone is that origin's app.
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         request.setValue(base, forHTTPHeaderField: "Origin")
+        return request
+    }
+
+    private func request(_ method: String, _ path: String, body: Data? = nil) async throws -> Data {
+        let request = try urlRequest(method, path, body: body)
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: request) } catch { throw APIError.offline }
         guard let http = response as? HTTPURLResponse else { throw APIError.offline }
@@ -109,6 +115,24 @@ final class API {
         let data = try await request(method, path, body: try JSON.encoder.encode(body))
         version += 1
         return try JSON.decoder.decode(T.self, from: data)
+    }
+
+    /// A write answered as server-sent events, each handed on as it arrives: the chat with ebby, word by word.
+    func events<T: Decodable, B: Encodable>(_ path: String, body: B, as: T.Type = T.self, each: (T) -> Void) async throws {
+        var request = try urlRequest("POST", path, body: try JSON.encoder.encode(body))
+        request.timeoutInterval = 120
+        let bytes: URLSession.AsyncBytes, response: URLResponse
+        do { (bytes, response) = try await session.bytes(for: request) } catch { throw APIError.offline }
+        guard let http = response as? HTTPURLResponse else { throw APIError.offline }
+        if http.statusCode == 401 { needsSignIn = true }
+        guard (200..<300).contains(http.statusCode) else { throw APIError.status(http.statusCode, "The server said no (\(http.statusCode)).") }
+        do {
+            for try await line in bytes.lines where line.hasPrefix("data:") {
+                let json = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+                if let event = try? JSON.decoder.decode(T.self, from: Data(json.utf8)) { each(event) }
+            }
+        } catch { throw APIError.offline }
+        version += 1
     }
 
     private struct Detail: Decodable { let detail: String }

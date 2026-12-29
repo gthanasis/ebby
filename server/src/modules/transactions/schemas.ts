@@ -45,6 +45,9 @@ export const Payment = z.strictObject({
   named: z.boolean(),  // its payee shows under a name you gave it
   one_off: z.enum(["savings", "pay", "no"]).nullable(),
   savings_move: z.strictObject({ account: z.string(), amount: z.number(), date: z.string() }).nullable(),
+  // Money in: whether it counts as pay (income does unless said otherwise; a transfer passing on pay can be said to).
+  // as_pay: what was said, null if nothing. Both null for money out.
+  counts_as_pay: z.boolean().nullable(), as_pay: z.boolean().nullable(),
 });
 
 export const schemas = { Category, Overview, Transaction, TransactionPage, CategoryMove, PayeeName, Payment };
@@ -58,4 +61,5 @@ export const responses = {
   "GET /api/payment": Payment,
   "PUT /api/payment/commitment": Payment,
   "PUT /api/payment/one-off": Payment,
+  "PUT /api/payment/as-pay": Payment,
 };

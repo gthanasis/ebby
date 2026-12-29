@@ -10,6 +10,7 @@ import { users } from "./fixtures.js";
 import * as ingest from "../src/modules/banks/ingest.js";
 import * as rulesRepo from "../src/shared/ledger/rules.js";
 import * as transactionsRepo from "../src/shared/ledger/transactions.js";
+import { NOBODY } from "../src/shared/names.js";
 
 type Row = Record<string, any>;
 const tx = (day: string, amount: number, text: string, out = true, extra: Row = {}): Row => ({
@@ -82,11 +83,11 @@ describe("fetching from the bank", () => {
   it("a payee you named shows your name, and keeps a rule made before you named it", () => {
     const iris = tx("2026-10-27", 60, "ΙRΙS 6900000001", true);
     expect(ingest.bankPayee(false, iris)).toBe("Iris 6900000001");
-    const named = ingest.txRow("acc", false, iris, {}, null, [], { "Iris 6900000001": "Maria" });
+    const named = ingest.txRow("acc", false, iris, {}, null, NOBODY, { "Iris 6900000001": "Maria" });
     expect([named[6], named[7], named[9]]).toEqual(["ΙRΙS 6900000001", "Maria", "people"]);  // the bank's text stays as it was
-    const ruled = ingest.txRow("acc", false, iris, { "Iris 6900000001": "bills" }, null, [], { "Iris 6900000001": "Maria" });
+    const ruled = ingest.txRow("acc", false, iris, { "Iris 6900000001": "bills" }, null, NOBODY, { "Iris 6900000001": "Maria" });
     expect(ruled[9]).toBe("bills");
-    expect(ingest.txRow("acc", false, iris, { Maria: "leisure", "Iris 6900000001": "bills" }, null, [], { "Iris 6900000001": "Maria" })[9]).toBe("leisure");
+    expect(ingest.txRow("acc", false, iris, { Maria: "leisure", "Iris 6900000001": "bills" }, null, NOBODY, { "Iris 6900000001": "Maria" })[9]).toBe("leisure");
   });
 
   it("a payment is dated the day you paid, not the day the bank booked it", () => {
@@ -167,6 +168,21 @@ describe("payments stored before the day-you-paid rule", () => {
   });
 });
 
+describe("a bank that changes a payment's text", () => {
+  it("has the payment sorted again from the new text", async () => {
+    const user = await ensureUser("retext@example.com");
+    const row = (text: string) => tx("2026-12-01", 80, text, true, { entry_reference: "202612010000000001" });
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('acc', 'u', 'Current', 0, 'Alpha Bank')");
+      await ingest.saveWindow(conn, "acc", false, "2026-12-01", "2026-12-31", [row("ΕΞΟΔΑ ΙΝSΤΑΝΤ ΤRΑΝSF")]);
+      const stored = () => conn.execute("SELECT description, category FROM transactions").then((r) => r.one());
+      expect(await stored()).toEqual({ description: "ΕΞΟΔΑ ΙΝSΤΑΝΤ ΤRΑΝSF", category: "fees" });
+      await ingest.saveWindow(conn, "acc", false, "2026-12-01", "2026-12-31", [row("ΕΝΤΟΛΗ ΙΝSΤΑΝΤ ΤRΑΝS")]);
+      expect(await stored()).toEqual({ description: "ΕΝΤΟΛΗ ΙΝSΤΑΝΤ ΤRΑΝS", category: "people" });
+    }));
+  });
+});
+
 describe("debit cards", () => {
   it("a paired purchase keeps the day you paid, across syncs", async () => {
     const t = (entry: string, amount: number, booked: string, value: string, text: string, mcc: string | null = null) => ({
@@ -206,8 +222,10 @@ describe("debit cards", () => {
     // also moved €50 to your savings.
     const card = [t("c1", 66.91, "2026-10-01", "2026-10-03", "Αγορά", "5411"), t("c2", 23.1, "2026-10-02", "2026-10-04", "Αγορά", "5812"),
       t("c3", 50, "2026-10-03", "2026-10-03", "Αγορά", "6012"), t("c4", 50, "2026-10-10", "2026-10-12", "Αγορά", "5411")];
-    const account = [t("a1", 66.91, "2026-10-03", "2026-10-01", "AB VASILOPOULOS S.A."), t("a2", 23.1, "2026-10-04", "2026-10-02", "WOLT"),
-      t("a3", 50, "2026-10-03", "2026-10-03", "REVOLUT**7587*"), t("a4", 50, "2026-10-10", "2026-10-10", "ΑWΒ 325002101055185")];
+    // The bank shows your savings account's IBAN on your side of a payment; the transfer's text names its number.
+    const account = [{ ...t("a1", 66.91, "2026-10-03", "2026-10-01", "AB VASILOPOULOS S.A."), debtor_account: { iban: "GR9601401230123004567890123" } },
+      t("a2", 23.1, "2026-10-04", "2026-10-02", "WOLT"),
+      t("a3", 50, "2026-10-03", "2026-10-03", "REVOLUT**7587*"), t("a4", 50, "2026-10-10", "2026-10-10", "ΑWΒ 123004567890123")];
     await db.asUser(user, () => db.connect(async (conn) => {
       await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('card', 'u1', 'Enter Visa', 1, 'Alpha Bank')");
       await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('current', 'u2', 'Savings', 0, 'Alpha Bank')");
@@ -223,6 +241,29 @@ describe("debit cards", () => {
       await rulesRepo.set(conn, `tx:${(await conn.execute("SELECT id FROM transactions WHERE id LIKE '%c3'")).one()!.id}`, "pets");
       await ingest.recategorize(conn);
       expect(await counted()).toEqual([{ amount: -66.91, category: "groceries" }, { amount: -50, category: "groceries" }, { amount: -23.1, category: "delivery" }]);
+    }));
+  });
+
+  it("a refund counts once, back in its purchase's category, not as income", async () => {
+    const t = (entry: string, amount: number, day: string, text: string, out: boolean, mcc: string | null = null) => ({
+      entry_reference: entry, merchant_category_code: mcc, credit_debit_indicator: out ? "DBIT" : "CRDT", status: "BOOK",
+      transaction_amount: { currency: "EUR", amount: String(amount) }, booking_date: day, value_date: day, remittance_information: [text],
+    });
+    const user = await ensureUser("dedupe-refund@example.com");
+    const card = [t("c1", 66.91, "2026-10-01", "Αγορά", true, "5411"), t("c2", 7.94, "2026-10-02", "Αγορά", true, "5734"),
+      t("c3", 7.94, "2026-10-14", "Επιστροφή", false, "5734")];
+    const account = [t("a1", 66.91, "2026-10-01", "AB VASILOPOULOS S.A.", true), t("a2", 7.94, "2026-10-02", "MYSOFTWARE LTD", true),
+      t("a3", 7.94, "2026-10-14", "MYSOFTWARE LTD", false)];
+    await db.asUser(user, () => db.connect(async (conn) => {
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('card', 'u1', 'Enter Visa', 1, 'Alpha Bank')");
+      await conn.execute("INSERT INTO accounts(id, uid, name, is_card, bank) VALUES('current', 'u2', 'Savings', 0, 'Alpha Bank')");
+      await ingest.saveWindow(conn, "card", true, "2026-10-01", "2026-10-31", card);
+      await ingest.saveWindow(conn, "current", false, "2026-10-01", "2026-10-31", account);
+      expect((await conn.execute("SELECT category FROM transactions WHERE id LIKE '%a3'")).one()!.category).toBe("income");
+      expect(await ingest.dedupe(conn)).toBe(3);
+      const counted = (await conn.execute(`SELECT amount, category FROM transactions WHERE duplicate_of IS NULL ORDER BY amount`)).rows;
+      expect(counted).toEqual([{ amount: -66.91, category: "groceries" }, { amount: -7.94, category: "subscriptions" },
+        { amount: 7.94, category: "subscriptions" }]);
     }));
   });
 

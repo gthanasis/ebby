@@ -94,6 +94,7 @@ export async function syncBank(client: Client, connRow: Row, psu: Psu = null): P
     }
     const pairs = await db.connect(async (conn) => {
       const made = await ingest.dedupe(conn);
+      await ingest.markRegularPay(conn);  // new income from this sync
       await assignCommitments(conn);  // new rows from this sync
       await autofill(conn);  // first import: set the plan up from the transactions
       await db.updateConnection(conn, bank, { last_sync: nowIso(), last_error: null, backfill: 0 });

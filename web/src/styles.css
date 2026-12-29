@@ -249,6 +249,7 @@ a.pill.sel { color: var(--tg-accent); }
 .bar i.over, .bar i.ahead { background: var(--tg-warn); }
 .over-txt { color: var(--tg-warn); }
 .ricon.warn { background: color-mix(in srgb, var(--tg-warn) 16%, transparent); color: var(--tg-warn); }
+.ricon.ai { background: var(--tg-ai-soft); color: var(--tg-ai); }
 .amt span { display: block; font-weight: 400; font-size: 12px; color: var(--tg-muted); }
 .back { display: inline-flex; align-items: center; gap: 2px; color: var(--tg-accent); font-size: 15px; margin: 0 0 8px -6px; text-decoration: none; min-height: 36px; }
 
@@ -604,6 +605,13 @@ a.part .icon:last-child { color: var(--tg-muted); }
 .so-entry { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--tg-radius); background: var(--tg-card); border: var(--tg-border); color: inherit; text-decoration: none; margin-bottom: 12px; }
 .so-entry .t { flex: 1; display: flex; flex-direction: column; } .so-entry .t b { font-weight: 500; }
 .so-entry > .icon { color: var(--tg-muted); }
+.ag-sorted { border-radius: var(--tg-radius); background: var(--tg-card); border: var(--tg-border); margin-bottom: 12px; overflow: hidden; }
+.ag-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: inherit; text-align: left; cursor: pointer; }
+.ag-head .t, .ag-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ag-head .t b { font-weight: 500; }
+.ag-head > .icon { color: var(--tg-muted); transition: transform .15s; } .ag-head > .icon.flip { transform: rotate(180deg); }
+.ag-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--tg-divider); }
+.ag-row > .icon { width: 20px; height: 20px; flex: none; color: var(--tg-muted); }
+.ag-row .t b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .so-dots { display: flex; gap: 4px; margin: -6px 0 14px; }
 .so-dots i { flex: 1; height: 4px; border-radius: 2px; background: var(--tg-chip); }
 .so-dots i.done { background: var(--tg-accent); } .so-dots i.cur { background: var(--tg-text); }
